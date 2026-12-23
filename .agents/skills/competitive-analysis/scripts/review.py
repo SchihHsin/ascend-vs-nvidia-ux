@@ -1,0 +1,150 @@
+"""Check research records and render a Markdown handoff. No file writes or network."""
+import argparse
+import json
+import re
+from pathlib import Path
+
+
+def require(valid, message):
+    if not valid:
+        raise ValueError(message)
+
+
+def unique_keys(pairs):
+    item = {}
+    for key, value in pairs:
+        require(key not in item, f"重复字段：{key}")
+        item[key] = value
+    return item
+
+
+def text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def fields(item, keys, label):
+    require(isinstance(item, dict), f"{label} 需要一个对象")
+    for key in keys.split():
+        require(text(item.get(key)), f"{label} 缺少 {key}")
+
+
+def names(item, key, allow_empty=False):
+    values = item.get(key)
+    require(isinstance(values, list) and (allow_empty or values)
+            and all(text(v) and v == v.strip() for v in values)
+            and len(set(values)) == len(values), f"{key} 需要无重复、无空项的列表")
+    return set(values)
+
+
+def validate(doc):
+    require(isinstance(doc, dict), "需要 JSON 对象")
+    scope = doc.get("scope")
+    fields(scope, "decision role conditions acceptance", "范围")
+    products = names(scope, "products")
+    tasks = names(scope, "tasks")
+    excluded = names(scope, "exclude", True)
+    require(not (products | tasks) & excluded, "入选项与排除项冲突")
+    evidence, findings = doc.get("evidence"), doc.get("findings")
+    for group in (evidence, findings):
+        require(isinstance(group, dict) and group, "evidence 和 findings 均需记录")
+        for key in group:
+            require(re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", key), f"无效编号：{key}")
+    require(not evidence.keys() & findings.keys(), "证据与结论不能重号")
+    for key, row in evidence.items():
+        fields(row, "product task kind source location date context observed", key)
+        require(row["product"] in products and row["task"] in tasks, f"{key} 超出范围")
+        require(row["kind"] in ("截图", "文档", "实操", "视频", "抽帧", "字幕", "宣传", "受阻", "未找到"),
+                f"{key} 未区分证据类型")
+        if row["kind"] in ("实操", "视频", "抽帧"):
+            fields(row, "before action feedback after", key)
+        if row["kind"] in ("视频", "抽帧"):
+            times = row.get("seconds")
+            require(isinstance(times, list) and len(times) == 3 and
+                    all(type(t) in (int, float) for t in times)
+                    and 0 <= times[0] < times[1] < times[2] < float("inf"),
+                    f"{key} 需要递增的起点、动作、终点（秒）")
+    covered = set()
+    for key, row in findings.items():
+        fields(row, "task status claim impact advice condition fallback verify", key)
+        refs = names(row, "refs")
+        require(refs <= evidence.keys(), f"{key} 引用不存在：{sorted(refs - evidence.keys())}")
+        require(all(evidence[r]["task"] == row["task"] for r in refs), f"{key} 混合不同任务")
+        covered.add(row["task"])
+        require(row["status"] in ("观察", "操作实测", "假设", "证据不足"), f"{key} 判断类型无效")
+        direct = {"实操", "视频", "截图", "文档", "抽帧"}
+        if row["status"] == "操作实测":
+            direct = {"实操"}
+        if row["status"] in ("观察", "操作实测"):
+            supported = {evidence[r]["product"] for r in refs if evidence[r]["kind"] in direct}
+            require(products <= supported, f"{key} 缺对应产品的直接依据，需缩小判断或标明证据不足")
+    require(tasks == covered, f"遗漏任务：{sorted(tasks - covered)}")
+
+
+def read(path):
+    data = json.loads(Path(path).read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
+    validate(data)
+    return data
+
+
+def compare(old, new, approved, rescope):
+    scope_change = old["scope"] != new["scope"]
+    require(not scope_change or rescope, "范围改变，需要业务方重新确认")
+    def changed(group):
+        left, right = old[group], new[group]
+        return {k for k in left.keys() | right.keys() if left.get(k) != right.get(k)}
+    sources = changed("evidence")
+    review = changed("findings")
+    for doc in (old, new):
+        for key, row in doc["findings"].items():
+            if scope_change or sources.intersection(row["refs"]):
+                review.add(key)
+    require(not review - approved, f"未获准修改或受影响，需复核：{sorted(review - approved)}")
+    return sorted(review)
+
+
+def render(doc):
+    def row(*values):
+        return "| " + " | ".join(str(v).replace("|", "\\|").replace("\n", " ") for v in values) + " |"
+    s = doc["scope"]
+    yield "## " + s["decision"]
+    yield f'{s["role"]} · {s["conditions"]}。验收：{s["acceptance"]}'
+    if s["exclude"]:
+        yield "\n不含：" + "、".join(s["exclude"])
+    yield "\n| 任务 / 判断 | 证据 | 影响 | 建议与前提 | 备选 | 验证 |"
+    yield "|---|---|---|---|---|---|"
+    for key, v in doc["findings"].items():
+        yield row(f'{key} {v["task"]}（{v["status"]}）{v["claim"]}', "、".join(v["refs"]),
+                  v["impact"], f'{v["condition"]}：{v["advice"]}', v["fallback"], v["verify"])
+    yield "\n| 证据 / 对象 | 类型与上下文 | 可复核位置 | 实际所见及局限 |"
+    yield "|---|---|---|---|"
+    for key, v in doc["evidence"].items():
+        loc = v["source"] + " · " + v["location"]
+        if v["kind"] in ("抽帧", "视频"):
+            loc += " · 起/动作/止（秒）：" + "/".join(map(str, v["seconds"]))
+        seen = v["observed"]
+        if v["kind"] in ("实操", "视频", "抽帧"):
+            seen += "；" + " → ".join(v[f] for f in ("before", "action", "feedback", "after"))
+        yield row(key + " " + v["product"], " · ".join(v[f] for f in ("kind", "date", "context")), loc, seen)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("record")
+    parser.add_argument("--previous")
+    parser.add_argument("--change", action="append", default=[], metavar="ID")
+    parser.add_argument("--rescope", action="store_true")
+    args = parser.parse_args()
+    try:
+        doc = read(args.record)
+        if args.previous:
+            affected = compare(read(args.previous), doc, set(args.change), args.rescope)
+            print("本次需复核：" + ("、".join(affected) or "无关联变更") + "\n")
+        else:
+            require(not args.rescope and not args.change, "修订检查必须提供 --previous")
+        print("\n".join(render(doc)))
+    except (ValueError, OSError) as e:
+        parser.error(str(e))
+
+
+if __name__ == "__main__":
+    main()
