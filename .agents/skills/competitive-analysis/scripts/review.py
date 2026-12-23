@@ -1,4 +1,4 @@
-"""Check research records and render a Markdown handoff. No file writes or network."""
+"""检查研究记录和修订边界。用 --html 生成正式报告；不指定时仅预览核对表。"""
 import argparse
 import json
 import re
@@ -133,6 +133,12 @@ def main():
     parser.add_argument("--previous")
     parser.add_argument("--change", action="append", default=[], metavar="ID")
     parser.add_argument("--rescope", action="store_true")
+    parser.add_argument("--html", type=Path, help="新报告路径（.html），不覆盖已有文件")
+    parser.add_argument("--image", action="append", default=[], metavar="ID=PATH",
+                        help="显式附上允许分享的证据图，可重复传入")
+    parser.add_argument("--summary", default="", help="已核对的摘要")
+    parser.add_argument("--notes", default="", help="页尾的证据局限与共同验证条件")
+    parser.add_argument("--edition", default="", help="日期、版本与复核状态")
     args = parser.parse_args()
     try:
         doc = read(args.record)
@@ -141,7 +147,16 @@ def main():
             print("本次需复核：" + ("、".join(affected) or "无关联变更") + "\n")
         else:
             require(not args.rescope and not args.change, "修订检查必须提供 --previous")
-        print("\n".join(render(doc)))
+        if args.html:
+            from report_html import build
+            require(args.html.suffix.lower() == ".html", "正式交付需要 .html 文件")
+            page = build(doc, args.image, args.summary, args.edition, args.notes)
+            with args.html.open("x", encoding="utf-8") as output:
+                output.write(page)
+            print(f"HTML 报告：{args.html}")
+        else:
+            require(not (args.image or args.summary or args.edition or args.notes), "请同时提供 --html 报告路径")
+            print("\n".join(render(doc)))
     except (ValueError, OSError) as e:
         parser.error(str(e))
 

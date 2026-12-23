@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>$title · $names</title>
+<style>
+:root{--paper:#f8f7f3;--card:#fff;--ink:#201e1a;--text:#49463f;--muted:#686560;--line:#dedbd2;--red:#a43724;--warm:#f5e9e2;--space:clamp(18px,5vw,76px);--bar:68px}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--bar) + 15px)}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.65 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+a,button{color:inherit}a{text-decoration:none}
+button{border:0;padding:0;background:transparent;font:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+h1,h2,h3,p,figure{margin:0}
+small,.meta,.eyebrow{font-size:13px;font-weight:400;line-height:1.65;color:var(--muted)}
+:where(p,small):empty{display:none}
+.wrap{width:min(1200px,100% - var(--space)*2);margin:auto}
+.bar{position:sticky;z-index:2;top:0;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar .wrap,.brand,nav,.legend,header,.bar button,.eyebrow{display:flex;align-items:center}
+.bar .wrap{height:var(--bar);gap:28px}
+.brand{flex:none;gap:10px;font-size:17px;font-weight:650}
+.mark{display:flex;gap:3px;align-items:end;height:22px}
+.mark i{width:5px;height:70%;background:var(--red);border-radius:1px}
+.mark i:nth-child(2){height:100%}
+.mark i:last-child{height:48%}
+nav{margin-left:auto;gap:26px;overflow:auto;white-space:nowrap;min-width:0;font-size:14px}
+nav a{padding:11px 0;color:var(--muted);border-bottom:2px solid transparent}
+nav a:hover,nav [aria-current]{color:var(--red);border-color:currentColor}
+.bar button{flex:none;gap:8px;font-size:14px;color:var(--text);padding-left:24px;border-left:1px solid var(--line)}
+.bar button:hover,.meta a:hover,footer a:hover{color:var(--red)}
+.intro{padding:clamp(38px,5vh,68px) 0 32px}
+.eyebrow{justify-content:space-between;gap:16px;margin-bottom:14px;font-variant-numeric:tabular-nums}
+.eyebrow b{color:var(--red);font-size:15px;letter-spacing:.02em}
+h1{font-size:clamp(31px,3.35vw,50px);font-weight:680;line-height:1.28;letter-spacing:-.035em;text-wrap:balance}
+.intro p{margin-top:15px;font-size:clamp(17px,1.5vw,21px);color:var(--text);max-width:54em}
+.intro .context{margin-top:14px;display:block}
+aside{padding:22px clamp(18px,2vw,32px) 14px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.legend{justify-content:space-between;gap:15px;font-size:17px;font-weight:600}
+figure{display:grid;grid-template-columns:116px minmax(0,1fr);align-items:center;gap:22px;padding:18px 0}
+figure+figure{border-top:1px solid var(--line)}
+figcaption{display:grid;gap:3px}
+figcaption small{font:12px/1.5 ui-monospace,monospace}
+.zoom{display:block;cursor:zoom-in;border:1px solid var(--line);background:var(--paper);border-radius:7px;overflow:hidden}
+.zoom:hover{border-color:var(--red)}
+.zoom img{display:block;width:100%;height:auto;max-height:320px;object-fit:contain}
+section{padding:50px 0 56px}
+section+section{border-top:1px solid var(--line)}
+header{gap:16px}
+.number{color:var(--red);font:italic 40px/1 Georgia,serif}
+h2{font-size:clamp(25px,2.2vw,33px);line-height:1.3;font-weight:650}
+header small{margin-left:auto;flex:none}
+.claim{font-size:clamp(18px,1.45vw,21px);margin:16px 0 24px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+article{padding:24px;background:var(--card);border-radius:12px;border:1px solid var(--line)}
+article p{margin:10px 0 14px;color:var(--text)}
+.meta{border-top:1px solid var(--line);padding-top:12px}
+.meta a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.sequence{color:var(--red)}
+.decision{margin-top:24px;display:grid;grid-template-columns:1fr 1.3fr 1fr;color:var(--text)}
+.decision div{padding:8px 26px}
+.decision div:first-child{padding-left:0}
+.decision div:last-child{padding-right:0}
+.decision div+div{border-left:1px solid var(--line)}
+h3{color:var(--red);font-size:15px;letter-spacing:.04em;margin-bottom:10px}
+strong{color:var(--ink)}
+.alt{font-size:14px;margin-top:10px;color:var(--muted)}
+footer{display:flex;justify-content:space-between;gap:20px;padding:25px 0 44px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer a{flex:none}
+.notes:not(:empty){max-width:65em;margin:0 0 12px;color:var(--text);font-size:15px}
+dialog{padding:0;width:min(94vw,1800px);border:0;border-radius:14px;color:var(--ink)}
+dialog::backdrop{background:#0f1015cd}
+dialog header{padding:12px 20px;justify-content:space-between;flex-wrap:wrap}
+dialog button{font-size:14px;padding:5px 12px;background:var(--paper);border-radius:6px}
+dialog .tools{display:flex;gap:12px}
+.viewport{overflow:auto;max-height:70vh;background:var(--paper)}
+.viewport img{display:block;max-width:100%;margin:auto}
+.viewport.full img{max-width:none}
+@media(max-width:840px){
+  :root{--bar:98px}
+  .bar .wrap{flex-wrap:wrap;gap:0;justify-content:space-between}
+  .bar button{border:0;padding:0}
+  nav{order:3;width:100%;gap:20px}
+  .decision{grid-template-columns:1fr;gap:18px}
+  .decision div,.decision div+div{padding:0;border:none}
+  section{padding:34px 0}
+  header{gap:10px}
+  .eyebrow{flex-wrap:wrap;gap:4px 12px}
+  figure{grid-template-columns:1fr;gap:8px}
+  figcaption{display:flex;align-items:center;gap:10px}
+  article{padding:18px}
+}
+@media print{
+  body{background:white;font-size:11pt}
+  .wrap{width:100%}
+  .bar,dialog,footer a,aside .legend small{display:none}
+  section{break-before:page;padding:8mm 0}
+  article,figure,.decision div{break-inside:avoid}
+  .intro{padding:8mm 0}
+}
+</style>
+</head>
+<body id="overview">
+<div class="bar"><div class="wrap">
+<a class="brand" href="#overview"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>竞品分析</a>
+<nav aria-label="报告章节"><a href="#overview" aria-current="location">概览</a>$nav</nav>
+<button id="print"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2"/></svg>打印</button>
+</div></div>
+<main class="wrap">
+<div class="intro">
+<div class="eyebrow"><b>$names</b><small>$edition</small></div>
+<h1>$title</h1>
+<p>$summary</p>
+<small class="context">$role · $conditions</small>
+</div>
+$gallery
+$findings
+<footer><div><p class="notes">$notes</p><p>验收要求：$acceptance</p><p>$excluded</p></div><a href="#overview">返回顶部 ↑</a></footer>
+</main>
+<dialog aria-labelledby="caption">
+<header><b id="caption"></b><div class="tools"><button id="size">查看原尺寸</button><button id="close">关闭</button></div></header>
+<div class="viewport" tabindex="0"><img alt=""></div>
+</dialog>
+<script>
+const dialog=document.querySelector("dialog"),pane=dialog.querySelector(".viewport"),size=document.querySelector("#size");
+document.querySelector("#print").onclick=()=>window.print();
+function reset(full){
+  pane.classList.toggle("full",full);
+  size.textContent=full?"适应窗口":"查看原尺寸";
+  pane.scrollTo(0,0);
+}
+for(const button of document.querySelectorAll(".zoom")){
+  button.onclick=()=>{
+    const img=button.querySelector("img");
+    pane.querySelector("img").src=img.src;
+    pane.querySelector("img").alt=img.alt;
+    document.querySelector("#caption").textContent=img.alt;
+    dialog.showModal();
+    reset(false);
+  };
+}
+size.onclick=()=>reset(!pane.classList.contains("full"));
+document.querySelector("#close").onclick=()=>dialog.close();
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+const links=Array.from(document.querySelectorAll("nav a"));
+function highlight(){
+  const offset=document.querySelector(".bar").getBoundingClientRect().bottom+35;
+  const bottom=window.scrollY+innerHeight>=document.documentElement.scrollHeight-2;
+  let active=links[0];
+  for(const link of links.slice(1)){
+    if(bottom||document.querySelector(link.hash).getBoundingClientRect().top<=offset)active=link;
+  }
+  for(const link of links){
+    if(link===active)link.setAttribute("aria-current","location");
+    else link.removeAttribute("aria-current");
+  }
+}
+window.addEventListener("scroll",highlight,{passive:true});
+window.addEventListener("resize",highlight);
+window.addEventListener("load",highlight);
+</script>
+</body>
+</html>
