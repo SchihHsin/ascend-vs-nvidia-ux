@@ -19,7 +19,13 @@
 
 > $competitive-analysis continue 课程建议原字保留。只改论坛，给入口旁加一句说明，更新验证办法。
 
-其他项目可把 [独立压缩包](../../../output/competitive-analysis-qcc.zip) 解到项目的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code），确保下一层是 `competitive-analysis/SKILL.md`。原有同名版本请先备份，勿叠放。脚本要求 Python 3.9+；本地视频抽帧另需 FFmpeg，字幕定位和其他脚本不需要。包内没有测试题、业务数据或视频。包校验值 SHA-256：`ef585ada05e665134a5bea3c7a2344e8ea59456098fe63a16a544023087aedb9`。
+其他项目可把 [独立压缩包](../../../output/competitive-analysis-qcc.zip) 解到项目的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code），确保下一层是 `competitive-analysis/SKILL.md`。原有同名版本请先备份，勿叠放。脚本要求 Python 3.9+；本地视频抽帧另需 FFmpeg，字幕定位和其他脚本不需要。包内没有测试题、业务数据或视频。包校验值 SHA-256：`18015fbda39a2e82069b40447bc4adcb7e6fcfcb7dd3f255579dcf71f998eaae`。
+
+### 计算运维 · 图文修订
+
+[B 版修订稿](../../../reports/ict-competitive-analysis-compute-ops/b-v2.html) 复用 [B 初稿](../../../reports/ict-competitive-analysis-compute-ops/b-v1.html) 的六张原图和模拟拓扑。按三个问题各展示两张图，局部放大可切回原图，文档默认收起，证据局限常显。这是盲审后根据读者反馈做的版式修订，不回填 [A/B 实验](../../../reports/ict-competitive-analysis-compute-ops/index.html) 的轮数、用量或分数。实验时的 Skill 见提交 `da48eaa`，上方试用包已更新为图文修订版。
+
+在仓库根目录运行 `python3 -B materials/ict-competitive-analysis/compute-ops/render_b_v2.py`，用 [核对记录](../compute-ops/review-v2.json) 和 B 初稿离线复现；默认核对已有成品，不覆盖。可在命令末尾追加新的输出文件名。当前回归共 29 项，其中 8 项为 HTML 测试；附图检查以每个分析项为单位，覆盖重复引用、选区、文档和缺图说明。
 
 ## 版本和方法
 

@@ -33,18 +33,25 @@ runpy.run_path(sys.argv[0], run_name="__main__")
 
 
 class Page(HTMLParser):
-    """只检查正文和资源引用，不绑定报告的样式、层级或组件名称。"""
+    """记录正文、资源引用及每项任务中证据与图片的归属。"""
 
     def __init__(self, html):
         super().__init__()
         self.texts = []
         self.external = []
+        self.cards = {}
+        self.images = []
+        self.finding = self.card = None
+        self.zoom = False
+        self.details = 0
         self.feed(html)
         self.close()
 
     def handle_data(self, data):
         if self.lasttag not in ("style", "script"):
             self.texts.append(data)
+            if self.card is not None:
+                self.cards[self.card]["text"].append(data)
 
     def handle_starttag(self, tag, attrs):
         for name, value in attrs:
@@ -52,6 +59,30 @@ class Page(HTMLParser):
                     (tag, name) in (("link", "href"), ("object", "data"))):
                 if value and not value.startswith(("data:", "#")):
                     self.external.append(value)
+        attrs = dict(attrs)
+        if tag == "section" and attrs.get("id", "").startswith("finding-"):
+            self.finding = attrs["id"]
+        elif tag == "details":
+            self.details += 1
+        elif tag == "article" and self.finding and "data-ref" in attrs:
+            self.card = (self.finding, attrs["data-ref"])
+            self.cards[self.card] = {"text": [], "in_details": self.details > 0, "regions": []}
+        elif tag == "button":
+            self.zoom = "zoom" in attrs.get("class", "").split()
+        elif tag == "img" and self.finding:
+            self.images.append((self.card, self.zoom, attrs))
+        if self.card is not None and "data-region" in attrs:
+            self.cards[self.card]["regions"].append([int(x) for x in attrs["data-region"].split(",")])
+
+    def handle_endtag(self, tag):
+        if tag == "section":
+            self.finding = None
+        elif tag == "details":
+            self.details -= 1
+        elif tag == "article":
+            self.card = None
+        elif tag == "button":
+            self.zoom = False
 
 
 class HtmlExportTest(unittest.TestCase):
@@ -83,10 +114,10 @@ class HtmlExportTest(unittest.TestCase):
             return
         self.assertEqual(run.returncode, 0, run.stderr)
         html = self.output.read_text(encoding="utf-8")
-        page = Page(html)
-        self.assertEqual(page.external, [])
+        self.page = Page(html)
+        self.assertEqual(self.page.external, [])
         self.assertNotRegex(html, r"""(?i)@import\s|url\(\s*['"]?(?:https?:|file:|//)""")
-        body = "".join(page.texts)
+        body = "".join(self.page.texts)
         for row in self.doc["findings"].values():
             self.assertIn(row["advice"], body)
             self.assertIn(row["verify"], body)
@@ -102,15 +133,73 @@ class HtmlExportTest(unittest.TestCase):
             args.extend(["--image", f"{key}={path}"])
             expected.add(path.read_bytes())
         html = self.export(V1, *args)
-        # 两项任务共用原图，允许导出器对相同图像去重。
+        # 两项任务共用原图。每张原图只编码一次，四处点击放大都应指向正确原图。
         images = re.findall(r"data:image/png;base64,([A-Za-z0-9+/=]+)", html)
+        self.assertEqual(len(images), len(expected))
         self.assertEqual({base64.b64decode(data, validate=True) for data in images}, expected)
+        cards = [(f"finding-{key}", ref) for key, row in self.doc["findings"].items()
+                 for ref in row["refs"]]
+        self.assertCountEqual([card for card, _, _ in self.page.images], cards)
+        originals = {}
+        for card, zoom, attrs in self.page.images:
+            with self.subTest(card=card):
+                self.assertTrue(zoom)
+                row = self.doc["evidence"][card[1]]
+                text = "".join(self.page.cards[card]["text"])
+                self.assertIn(row["location"], text)
+                self.assertIn(row["observed"], text)
+                if attrs.get("src"):
+                    self.assertNotIn(attrs["id"], originals)
+                    self.assertTrue(attrs["src"].startswith("data:image/png;base64,"))
+                    data = base64.b64decode(attrs["src"].split(",", 1)[1], validate=True)
+                    originals[attrs["id"]] = data
+                else:
+                    self.assertIn(attrs.get("data-copy"), originals)
+                    data = originals[attrs["data-copy"]]
+                self.assertTrue(data == (SHOTS / row["source"]).read_bytes(), "图片与证据不符")
+
+    def test_partial_images_and_document(self):
+        evidence = self.doc["evidence"]
+        evidence["A1"]["regions"] = [[0, 0, 1, 1], [2, 3, 4, 5]]
+        evidence["N1"]["image_gap"] = "截图未获分享许可"
+        evidence["A2"].update(kind="抽帧", seconds=[0, 1, 2], before="首页", action="移动指针",
+                              feedback="导航可见", after="未展开", image_gap="录屏尚未脱敏")
+        evidence["N2"].update(kind="文档", source="导航说明.md", location="第 3 节，社区入口")
+        self.export(self.modified_record(), "--image", f"A1={SHOTS / evidence['A1']['source']}")
+        # 两处局部只共用 A1 原图。A2 和 A1 来源相同，但未显式授权 A2。
+        first = ("finding-F1", "A1")
+        self.assertEqual(self.page.cards[first]["regions"], evidence["A1"]["regions"])
+        self.assertEqual([card for card, _, _ in self.page.images], [first, first])
+        original, copy = [attrs for _, _, attrs in self.page.images]
+        self.assertEqual(copy["data-copy"], original["id"])
+        for finding, ref in [("finding-F1", "N1"), ("finding-F2", "A2")]:
+            text = "".join(self.page.cards[finding, ref]["text"])
+            self.assertIn(evidence[ref]["image_gap"], text)
+        doc = self.page.cards["finding-F2", "N2"]
+        self.assertTrue(doc["in_details"])
+        self.assertIn(evidence["N2"]["location"], "".join(doc["text"]))
+        self.assertIn(evidence["N2"]["observed"], "".join(doc["text"]))
+
+    def test_invalid_image_metadata(self):
+        for field, values in [
+            ("image_gap", ["  ", 1]),
+            ("regions", [None, [], [0, 0, 1, 1], [[0, 0, 1]], [[-1, 0, 1, 1]],
+                         [[0, -1, 1, 1]], [[0, 0, 0, 1]], [[0, 0, 1, -1]],
+                         [[0, 0, 1, 1], [0, 0, 1.5, 1]], [[False, 0, 1, 1]]]),
+        ]:
+            for value in values:
+                with self.subTest(field=field, value=value):
+                    self.doc["evidence"]["A1"][field] = value
+                    self.export(self.modified_record(), reject=True)
+                    self.assertFalse(self.output.exists())
+            del self.doc["evidence"]["A1"][field]
 
     def test_no_implicit_images(self):
         for row in self.doc["evidence"].values():
             row["source"] = str(SHOTS / row["source"])
         html = self.export(self.modified_record(), watch_images=True)
         self.assertNotIn("data:image/", html.lower())
+        self.assertEqual(self.page.images, [])
 
     def test_revision_requires_approval(self):
         self.export(V2, "--previous", str(V1), reject=True)

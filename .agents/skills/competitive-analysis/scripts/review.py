@@ -52,6 +52,15 @@ def validate(doc):
     require(not evidence.keys() & findings.keys(), "证据与结论不能重号")
     for key, row in evidence.items():
         fields(row, "product task kind source location date context observed", key)
+        for field in ("caption", "image_gap"):
+            if field in row:
+                fields(row, field, key)
+        if "regions" in row:
+            boxes = row["regions"]
+            require(isinstance(boxes, list) and boxes and all(
+                isinstance(box, list) and len(box) == 4 and all(type(v) is int for v in box)
+                and min(box[:2]) >= 0 and min(box[2:]) > 0 for box in boxes),
+                f"{key} 的 regions 需要原图像素坐标列表 [[左, 上, 宽, 高], …]")
         require(row["product"] in products and row["task"] in tasks, f"{key} 超出范围")
         require(row["kind"] in ("截图", "文档", "实操", "视频", "抽帧", "字幕", "宣传", "受阻", "未找到"),
                 f"{key} 未区分证据类型")
@@ -66,6 +75,8 @@ def validate(doc):
     covered = set()
     for key, row in findings.items():
         fields(row, "task status claim impact advice condition fallback verify", key)
+        if "image_gap" in row:
+            fields(row, "image_gap", key)
         refs = names(row, "refs")
         require(refs <= evidence.keys(), f"{key} 引用不存在：{sorted(refs - evidence.keys())}")
         require(all(evidence[r]["task"] == row["task"] for r in refs), f"{key} 混合不同任务")
@@ -154,6 +165,13 @@ def main():
             with args.html.open("x", encoding="utf-8") as output:
                 output.write(page)
             print(f"HTML 报告：{args.html}")
+            bound = {pair.partition("=")[0] for pair in args.image}
+            for key, row in doc["findings"].items():
+                missing = [ref for ref in row["refs"] if ref not in bound
+                           and doc["evidence"][ref]["kind"] in ("截图", "抽帧")
+                           and not doc["evidence"][ref].get("image_gap")]
+                if missing:
+                    print(f"交付前检查：{key} 的 {'、'.join(missing)} 未附图，请绑定 --image 或用 image_gap 说明原因。")
         else:
             require(not (args.image or args.summary or args.edition or args.notes), "请同时提供 --html 报告路径")
             print("\n".join(render(doc)))

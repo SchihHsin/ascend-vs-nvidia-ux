@@ -19,9 +19,9 @@ def image_url(path):
     return f"data:image/{mime};base64," + base64.b64encode(data).decode("ascii")
 
 
-def gallery(evidence, arguments):
+def image_index(evidence, arguments):
     """Only embed images explicitly provided by the analyst, never paths in research data."""
-    by_ref, groups = {}, {}
+    by_ref, numbers = {}, {}
     for pair in arguments:
         key, _, filename = pair.partition("=")
         if key not in evidence or key in by_ref or not filename:
@@ -29,24 +29,35 @@ def gallery(evidence, arguments):
         path = Path(filename).resolve(strict=True)
         if not path.is_file():
             raise ValueError("只可附加本地图片文件")
-        if path not in groups:
-            groups[path] = []
-        groups[path].append(key)
-        by_ref[key] = list(groups).index(path) + 1
-    body = []
-    for number, (path, keys) in enumerate(groups.items(), 1):
-        title = "、".join(dict.fromkeys(evidence[k]["product"] for k in keys))
-        label = escape(f"{title} · {path.name}")
-        body.append(f"""
-        <figure id="source-{number}">
-          <figcaption><b>{escape(title)}</b><small>{' / '.join(keys)}</small></figcaption>
-          <button class="zoom" aria-label="放大 {label}" aria-haspopup="dialog">
-            <img src="{image_url(path)}" alt="{label}"></button>
-        </figure>""")
-    if not body:
-        return "", by_ref
-    return ('<aside aria-label="原始画面"><div class="legend">原始画面'
-            '<small>点击图片放大</small></div>' + "".join(body) + '</aside>'), by_ref
+        by_ref[key] = (numbers.setdefault(path, len(numbers) + 1), path)
+    return by_ref
+
+
+def picture(key, item, image, embedded):
+    """Show one or more details of the same source. Keep one original per file."""
+    number, path = image
+    label = escape(f"{item['product']} · {key} · {item['location']}")
+    anchor = '' if number in embedded else f' id="source-{number}"'
+    regions = item.get("regions", [])
+    views = []
+    for box in regions or [None]:
+        if number in embedded:
+            src = f'data-copy="image-{number}"'
+        else:
+            src = f'id="image-{number}" src="{image_url(path)}"'
+            embedded.add(number)
+        region = f' data-region="{",".join(map(str, box))}"' if box else ""
+        views.append(f'<span class="view"{region}><img {src} alt="{label}"></span>')
+    mode = "原图" if not regions else ("局部" if len(regions) == 1 else f"{len(regions)} 处局部")
+    caption = escape(item.get("caption", ""))
+    return f"""<figure{anchor}>
+        <button class="zoom" aria-label="查看原图：{label}" aria-haspopup="dialog">
+          {''.join(views)}
+          <span class="caption"><b>{caption}</b><span>{mode} · 放大
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>
+          </span></span>
+        </button>
+      </figure>"""
 
 
 def source_label(value):
@@ -58,10 +69,14 @@ def source_label(value):
     return escape(value)
 
 
-def observation(key, item, images):
+def observation(key, item, images, embedded):
     loc = escape(item["location"])
+    visual = ""
     if key in images:
-        loc = f'<a href="#source-{images[key]}">{loc} ↑</a>'
+        visual = picture(key, item, images[key], embedded)
+    elif item["kind"] in ("截图", "抽帧") or "regions" in item or "image_gap" in item:
+        reason = escape(item.get("image_gap", "本报告未附原图，请按下方出处核对。"))
+        visual = f'<p class="gap-note">未附图 · {reason}</p>'
     note = ""
     if item["kind"] in ("抽帧", "视频", "实操"):
         note = '<p class="sequence">' + " → ".join(
@@ -69,28 +84,52 @@ def observation(key, item, images):
     if item["kind"] in ("抽帧", "视频"):
         note += '<small>起点 / 动作 / 终点（秒） ' + " / ".join(map(str, item["seconds"])) + "</small>"
     detail = " · ".join(escape(item[k]) for k in ("date", "context"))
-    return f"""<article>
+    return f"""<article data-ref="{key}">
       <div class="legend"><b>{escape(item['product'])}</b><small>{key} · {escape(item['kind'])}</small></div>
-      <p>{escape(item['observed'])}</p>{note}
-      <div class="meta">{loc}<br>{source_label(item['source'])} · {detail}</div>
+      {visual}<p>{escape(item['observed'])}</p>{note}
+      <div class="meta"><span>{loc}</span><br>{source_label(item['source'])} · {detail}</div>
     </article>"""
+
+
+def comparison(row, evidence, images, embedded):
+    primary, documents = [], []
+    for key in row["refs"]:
+        item = evidence[key]
+        card = observation(key, item, images, embedded)
+        if item["kind"] == "文档" and key not in images and "image_gap" not in item:
+            documents.append(card)
+        else:
+            primary.append(card)
+    body = f'<div class="facts">{"".join(primary)}</div>' if primary else ""
+    if "image_gap" in row:
+        body += f'<p class="gap-note"><b>画面限制</b>　{escape(row["image_gap"])}</p>'
+    if documents:
+        # If documents are the only evidence, don't hide the actual comparison.
+        opened = "" if primary else " open"
+        body += (f'<details class="docs"{opened}><summary>文档依据 · {len(documents)} 条</summary>'
+                 f'{"".join(documents)}</details>')
+    return body
 
 
 def build(doc, images, summary, edition, notes=""):
     template = Path(__file__).resolve().parents[1] / "assets/task-report.html"
     scope = doc["scope"]
-    sources, index = gallery(doc["evidence"], images)
+    index = image_index(doc["evidence"], images)
+    unused = index.keys() - {ref for row in doc["findings"].values() for ref in row["refs"]}
+    if unused:
+        raise ValueError(f"附图没有对应的分析项，请核对引用：{sorted(unused)}")
+    embedded = set()
     nav, parts = [], []
     for n, (key, row) in enumerate(doc["findings"].items(), 1):
         text = {k: escape(v) for k, v in row.items() if isinstance(v, str)}
         nav.append(f'<a href="#finding-{key}">{text["task"]}</a>')
-        refs = "".join(observation(r, doc["evidence"][r], index) for r in row["refs"])
+        refs = comparison(row, doc["evidence"], index, embedded)
         parts.append(f"""
         <section id="finding-{key}">
           <header><span class="number">{n:02}</span><h2>{text['task']}</h2>
             <small>{key} · {text['status']}</small></header>
           <p class="claim">{text['claim']}</p>
-          <div class="facts">{refs}</div>
+          {refs}
           <div class="decision">
             <div><h3>对用户的影响</h3><p>{text['impact']}</p></div>
             <div><h3>设计建议</h3><p>{text['condition']}，<strong>{text['advice']}</strong></p>
@@ -103,6 +142,6 @@ def build(doc, images, summary, edition, notes=""):
         title=escape(scope["decision"]), names=escape(" × ".join(scope["products"])),
         role=escape(scope["role"]), conditions=escape(scope["conditions"]),
         edition=escape(edition), summary=escape(summary), notes=escape(notes), nav="".join(nav),
-        gallery=sources, findings="".join(parts),
+        findings="".join(parts),
         excluded=escape("不含：" + excluded if excluded else ""),
         acceptance=escape(scope["acceptance"]))

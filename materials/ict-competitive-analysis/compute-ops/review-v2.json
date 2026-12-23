@@ -1,0 +1,286 @@
+{
+  "scope": {
+    "decision": "训练变慢，拓扑上先查哪个端口？",
+    "role": "值班网络工程师",
+    "conditions": "桌面只读 · RoCEv2 以太网 · 训练变慢事件 → 拓扑 → 端口详情",
+    "acceptance": "能分清各跳暂停方向、证据边界、首查理由与下一步，并按图和文档复核。",
+    "products": [
+      "Cisco Nexus Dashboard",
+      "NVIDIA NetQ"
+    ],
+    "tasks": [
+      "锁定事件窗口",
+      "辨认逐跳方向",
+      "选定首查端口"
+    ],
+    "exclude": [
+      "InfiniBand",
+      "调参",
+      "隔离",
+      "自动修复"
+    ]
+  },
+  "evidence": {
+    "C1": {
+      "product": "Cisco Nexus Dashboard",
+      "task": "锁定事件窗口",
+      "kind": "截图",
+      "source": "https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/detecting-anomalies.html#_analyze_anomalies",
+      "location": "Analyze anomalies › Active now › Time Selection",
+      "date": "2026-12-23 获取",
+      "context": "4.3.1 · 官网示例",
+      "observed": "时间弹窗可见 Active now、Date and Time Range；顶部说明提示所选区间可能没有完整数据。示例日期为 2025 年，画面可能已过时。",
+      "caption": "选择时段时提示数据可能不完整",
+      "regions": [
+        [
+          574,
+          350,
+          1412,
+          656
+        ]
+      ]
+    },
+    "N1": {
+      "product": "NVIDIA NetQ",
+      "task": "锁定事件窗口",
+      "kind": "截图",
+      "source": "https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-53/Manage-Events-and-Notifications/Monitor-System-Events/#monitor-events-in-the-ui",
+      "location": "Monitor Events in the UI › Events 顶栏",
+      "date": "2026-12-23 获取",
+      "context": "5.3 · 官网示例",
+      "observed": "Past 24H、Hostname、Type 与时间线同屏，示例是设备事件，并非训练变慢事件。",
+      "caption": "按时间、主机和事件类型筛选",
+      "regions": [
+        [
+          0,
+          95,
+          1378,
+          270
+        ],
+        [
+          880,
+          428,
+          1378,
+          357
+        ]
+      ]
+    },
+    "C5": {
+      "product": "Cisco Nexus Dashboard",
+      "task": "锁定事件窗口",
+      "kind": "文档",
+      "source": "https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/detecting-anomalies.html#_analyze_anomalies",
+      "location": "Analyze anomalies › Time Selection 段",
+      "date": "2026-12-23 获取",
+      "context": "4.3.1 · 官网示例",
+      "observed": "在异常页选日期和时间范围，表格按范围显示异常。未核实进入拓扑后是否保留筛选。"
+    },
+    "N8": {
+      "product": "NVIDIA NetQ",
+      "task": "锁定事件窗口",
+      "kind": "文档",
+      "source": "https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-53/Manage-Events-and-Notifications/Monitor-System-Events/#monitor-events-in-the-ui",
+      "location": "Monitor Events in the UI › 首段及时间线",
+      "date": "2026-12-23 获取",
+      "context": "5.3 · 官网示例",
+      "observed": "从菜单进入 Events，按时间与主机等筛选，切换页签更新图表。是否携带时间跳入拓扑未核实。"
+    },
+    "C2": {
+      "product": "Cisco Nexus Dashboard",
+      "task": "辨认逐跳方向",
+      "kind": "截图",
+      "source": "https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/exploring-your-nd.html#_link_aggregation",
+      "location": "Link aggregation › Connection 图右下",
+      "date": "2026-12-23 获取",
+      "context": "4.3.1 · 官网示例",
+      "observed": "Source 与 Destination 各列交换机名和接口，两个接口都叫 Ethernet1/53。Healthy 是连接状态，不能当作无 PFC 的证明。",
+      "caption": "按交换机名区分两个同名接口",
+      "regions": [
+        [
+          960,
+          480,
+          430,
+          330
+        ]
+      ]
+    },
+    "N2": {
+      "product": "NVIDIA NetQ",
+      "task": "辨认逐跳方向",
+      "kind": "截图",
+      "source": "https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-53/Monitor-Operations/Topology-View/#view-device-and-link-data",
+      "location": "View Device and Link Data › 链路侧栏",
+      "date": "2026-12-23 获取",
+      "context": "5.3 · 官网示例",
+      "observed": "上方 Source 为 exit-2 / swp7，下方 Peer 为 torc-11 / swp1。两端各分 Transmit 与 Receive，图中是广播、字节和丢弃，并非 PFC。",
+      "caption": "两端分别展示发送与接收",
+      "regions": [
+        [
+          16,
+          294,
+          1343,
+          506
+        ],
+        [
+          16,
+          1023,
+          1343,
+          506
+        ]
+      ]
+    },
+    "C4": {
+      "product": "Cisco Nexus Dashboard",
+      "task": "辨认逐跳方向",
+      "kind": "文档",
+      "source": "https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/analyzing-and-troubleshooting-your-network.html#_monitoring_the_latency_congestion_and_drops_for_your_network_using_traffic_analytics",
+      "location": "Traffic analytics › Congestion 段（ACI 条件）",
+      "date": "2026-12-23 获取",
+      "context": "4.3.1x · ACI",
+      "observed": "文档在 ACI 网络的拥塞度量中写明 PFC 和 ECN 计数器。不能据此推定其他网络的拓扑上有分优先级的 PFC 方向。"
+    },
+    "N6": {
+      "product": "NVIDIA NetQ",
+      "task": "辨认逐跳方向",
+      "kind": "文档",
+      "source": "https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-53/Manage-Events-and-Notifications/TCA-Events-Reference/#roce",
+      "location": "RoCE › Rx / Tx RoCE PFC pause 两组行",
+      "date": "2026-12-23 获取",
+      "context": "5.3 · 官网示例",
+      "observed": "接口阈值事件分别列收、发方向的暂停包速率和暂停时长。不是本例的一分钟帧增量，也未展示自动串跳。"
+    },
+    "C3": {
+      "product": "Cisco Nexus Dashboard",
+      "task": "选定首查端口",
+      "kind": "截图",
+      "source": "https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/exploring-your-nd.html#_link_aggregation",
+      "location": "Link aggregation › Connections 图",
+      "date": "2026-12-23 获取",
+      "context": "4.3.1 · 官网示例",
+      "observed": "浮层有 View all，Ethernet1/49 与 Ethernet1/50 分两行列出对端。不能看出哪一口需要先查。",
+      "caption": "聚合链路下列出两组端口",
+      "regions": [
+        [
+          922,
+          283,
+          433,
+          215
+        ]
+      ]
+    },
+    "N3": {
+      "product": "NVIDIA NetQ",
+      "task": "选定首查端口",
+      "kind": "截图",
+      "source": "https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-53/Monitor-Operations/Monitor-the-RoCE-Service/#view-roce-counters-for-a-given-switch",
+      "location": "View RoCE Counters for a Given Switch › 大卡",
+      "date": "2026-12-23 获取",
+      "context": "5.3 · Spectrum 交换机",
+      "observed": "左侧选中 swp10s0；右侧分 Transmit 和 Receive。可见 Non RoCE buffer max usage 等字段，不是本例出口队列峰值。",
+      "caption": "按端口对照收发统计",
+      "regions": [
+        [
+          24,
+          20,
+          1550,
+          771
+        ]
+      ]
+    },
+    "C6": {
+      "product": "Cisco Nexus Dashboard",
+      "task": "选定首查端口",
+      "kind": "文档",
+      "source": "https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/exploring-your-nd.html#_link_aggregation",
+      "location": "Link aggregation › Click on the line 段",
+      "date": "2026-12-23 获取",
+      "context": "4.3.1 · 官网示例",
+      "observed": "聚合开启时点线看连接摘要；点 View all 转到 Connections 列表。未核到单击直达 PFC 详情。"
+    },
+    "N5": {
+      "product": "NVIDIA NetQ",
+      "task": "选定首查端口",
+      "kind": "文档",
+      "source": "https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-53/Monitor-Operations/Topology-View/#view-device-and-link-data",
+      "location": "View Device and Link Data › Select a link connection",
+      "date": "2026-12-23 获取",
+      "context": "5.3 · 官网示例",
+      "observed": "选择链路打开侧栏，可按端口对查看本端与对端。未核到这一步直接打开 RoCE 卡片。"
+    },
+    "N4": {
+      "product": "NVIDIA NetQ",
+      "task": "选定首查端口",
+      "kind": "文档",
+      "source": "https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-53/Monitor-Operations/Monitor-the-RoCE-Service/#view-roce-counters-for-a-given-switch",
+      "location": "View RoCE Counters for a Given Switch › RoCE tab",
+      "date": "2026-12-23 获取",
+      "context": "5.3 · Spectrum 交换机",
+      "observed": "另一路径从搜索主机名或设备卡开始，打开交换机大卡的 RoCE 页签；最大化后可按 Rx、Tx、Pool 看统计。"
+    },
+    "N7": {
+      "product": "NVIDIA NetQ",
+      "task": "选定首查端口",
+      "kind": "文档",
+      "source": "https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-53/More-Documents/NetQ-CLI-Reference-Manual/show/#netq-show-roce-counters",
+      "location": "netq show roce-counters › Sample Usage › RoCE-specific Rx / Tx",
+      "date": "2026-12-23 获取",
+      "context": "5.3 · 官网示例",
+      "observed": "命令参考示例把 PFC pause packets 与 PFC pause duration 分列。只用来核对字段含义，非图形界面证据，未执行命令。"
+    }
+  },
+  "findings": {
+    "F1": {
+      "task": "锁定事件窗口",
+      "status": "观察",
+      "refs": [
+        "C1",
+        "N1",
+        "C5",
+        "N8"
+      ],
+      "claim": "Cisco 提醒所选时段可能缺数据，NetQ 把时间与设备筛选放在一起。两者都值得放在事件拓扑顶部。",
+      "impact": "如果进入拓扑后回到“当前”，值班员容易把另一个时段的端口读数当作此次异常。",
+      "condition": "事件能提供窗口、路径和流量优先级时",
+      "advice": "把三者固定在拓扑与端口详情上，另标各端实际采集范围。",
+      "fallback": "取不到时先让人确认范围。时间不同或优先级未核齐，只展示各端原值。",
+      "verify": "对比原标红界面，让工程师从历史事件进入；记录能否识别错窗和未采，是否误用当前值。",
+      "image_gap": "公开示例只展示筛选界面，无法确认进入拓扑后是否保留事件时段。"
+    },
+    "F2": {
+      "task": "辨认逐跳方向",
+      "status": "观察",
+      "refs": [
+        "C2",
+        "N2",
+        "C4",
+        "N6"
+      ],
+      "claim": "Cisco 连接提示可核对“哪两个口相连”，NetQ 侧栏还能对看两端收发。连接的源和目的不能代替暂停帧的发送方和接收方。",
+      "impact": "同一交换机可从一个口接收、从另一个口发出 PFC。给整台设备涂红，会丢失这个区别。",
+      "condition": "相邻口对、时间窗口、优先级与有效帧增量可核对时",
+      "advice": "每跳独立画 Tx 指向对端 Rx 的箭头。相符用实线，单侧用虚线并注明缺哪端。",
+      "fallback": "双端冲突标“待核”，保留原数并断开关联；无数不画箭头。仅在同一业务路径上提示相邻候选段。",
+      "verify": "同一组读数对照标红版，要求逐跳口述方向、指出证据在哪中断；记录反读、跨缺口连线和误判时序。",
+      "image_gap": "两张图展示的是连接关系和常规收发统计，均未显示多跳 PFC 暂停方向。"
+    },
+    "F3": {
+      "task": "选定首查端口",
+      "status": "观察",
+      "refs": [
+        "C3",
+        "N3",
+        "C6",
+        "N5",
+        "N4",
+        "N7"
+      ],
+      "claim": "Cisco 从聚合线拆到具体连接；NetQ 的 RoCE 卡片以端口为单位核查统计。建议在图上直接点具体端口，保留相邻连接作为上下文。",
+      "impact": "若只给最大数值，容易把发出暂停的口、下游出口和根因混为一谈。两家资料都未证实自动推荐首查口。",
+      "condition": "能识别同设备上游端口与下游出口，且有出口队列线索时",
+      "advice": "给出口加“建议先查”，点开显示依据、未知和下一步。分别列帧数、时长与队列占用。",
+      "fallback": "队列无法对应时取消出口推荐，回到已配对的端口核查采集与映射；不按帧数排名。",
+      "verify": "与标红版交替给出等价案例。记录首点、找对口用时、能否说出待补数据及把候选当根因的次数。",
+      "image_gap": "公开示例分开展示连接和端口统计，未显示从拓扑直接打开 PFC 详情或自动推荐首查端口。"
+    }
+  }
+}
