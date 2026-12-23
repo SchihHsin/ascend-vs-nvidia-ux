@@ -1,0 +1,94 @@
+{
+  "scope": {
+    "decision": "昇腾首层导航怎么提示课程与社区求助？",
+    "role": "桌面端访客",
+    "conditions": "只看两张原图中未展开的首层导航",
+    "acceptance": "每项一条建议、一种验证办法，能回到双边原图",
+    "products": [
+      "昇腾",
+      "NVIDIA"
+    ],
+    "tasks": [
+      "找入门课程",
+      "找社区求助"
+    ],
+    "exclude": [
+      "展开菜单",
+      "目标页",
+      "站外资料",
+      "可视化"
+    ]
+  },
+  "evidence": {
+    "A1": {
+      "product": "昇腾",
+      "task": "找入门课程",
+      "kind": "截图",
+      "source": "08-ascend-dev-nav.png",
+      "location": "白色主导航，中部",
+      "date": "拍摄日未知",
+      "context": "版本、登录态未知",
+      "observed": "「活动」「学习」「论坛」相邻，左侧还有「文档」。"
+    },
+    "N1": {
+      "product": "NVIDIA",
+      "task": "找入门课程",
+      "kind": "截图",
+      "source": "01-nvidia-nav.png",
+      "location": "黑色主行，Downloads 右侧",
+      "date": "拍摄日未知",
+      "context": "版本、登录态未知",
+      "observed": "可见 Training。"
+    },
+    "A2": {
+      "product": "昇腾",
+      "task": "找社区求助",
+      "kind": "截图",
+      "source": "08-ascend-dev-nav.png",
+      "location": "白色主导航、左上灰条和右侧",
+      "date": "拍摄日未知",
+      "context": "版本、登录态未知",
+      "observed": "「论坛」在「学习」与「博客」间；左上有「昇腾社区首页」，右侧有「支持」。"
+    },
+    "N2": {
+      "product": "NVIDIA",
+      "task": "找社区求助",
+      "kind": "截图",
+      "source": "01-nvidia-nav.png",
+      "location": "黑色主行，Blog 与 Docs 之间",
+      "date": "拍摄日未知",
+      "context": "版本、登录态未知",
+      "observed": "可见 Forums。"
+    }
+  },
+  "findings": {
+    "F1": {
+      "task": "找入门课程",
+      "status": "观察",
+      "claim": "昇腾写「学习」，NVIDIA 写 Training。两图都未直接写「课程」或 Courses。",
+      "refs": [
+        "A1",
+        "N1"
+      ],
+      "impact": "假设：「学习」也可指自学资料，想跟课的新手可能转看「文档」。",
+      "condition": "若「学习」确以课程为主",
+      "advice": "在首层原位试用「课程学习」",
+      "fallback": "职责未明则保留「学习」，先问访客预期看到什么。",
+      "verify": "让新手找一套能跟着练的入门课。对比原版与改名版，观察首选该位置的比例是否上升，并记录首选「文档」的比例。"
+    },
+    "F2": {
+      "task": "找社区求助",
+      "status": "观察",
+      "claim": "两家都写明论坛。昇腾图中还可见「昇腾社区首页」和「支持」。",
+      "refs": [
+        "A2",
+        "N2"
+      ],
+      "impact": "假设：想问同行的访客可能在这三处之间犹豫。",
+      "condition": "若论坛确有面向开发者的问答区",
+      "advice": "在首层原位把「论坛」改为「论坛问答」试测",
+      "fallback": "未确认问答区时保留「论坛」，先让访客说出三处的区别。",
+      "verify": "让访客遇到报错时找其他开发者请教。对比原版与改名版，看首选论坛位置的比例是否上升，分别记录另两处的首选比例。"
+    }
+  }
+}
