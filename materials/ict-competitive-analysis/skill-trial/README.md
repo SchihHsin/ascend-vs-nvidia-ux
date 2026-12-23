@@ -2,6 +2,15 @@
 
 本次实际改动在 [项目级 Skill](../../../.agents/skills/competitive-analysis/SKILL.md)，不是给旧版追加一段提示词。没有替换其他仓库、全局安装或修改汇报。结果仅代表一次受控的 Agent 试用，不是圈员试点。
 
+## 直接打开正式 HTML 报告
+
+- [原版 v5 · 导航体验对比](workflow/upstream.html)：使用上游 visualize 将已审的原版 v2 分析稿制作为四屏报告。
+- [项目版 · 导航体验对比](workflow/project.html)：以“交付正式报告”继续已确认的新版 v2 分析，未额外指定格式。新版默认生成单文件 HTML，保留两条判断与四个证据位置。[v3 记录](workflow/review-v3.json) 仅在原范围中撤销上一轮“不做可视化”的限制。
+
+两版都可离线打开、放大原图。新版浏览器验收后将摘要精简至设计建议，把限制和共同测试条件移至页尾，并用压缩包中的脚本复现最终页。检查桌面 1440×900、1280×720 与手机 390×844 的原图加载、锚点、缩放关闭和横向溢出。两份 HTML 复用各自的修订稿，不把本次生成网页的工作量计入前一轮三道快查的时间，也不据此评估提效。
+
+正式任务与修订默认交付 HTML。下方 Markdown 和 JSON 为此前验证记录，保留用于审计与复核。
+
 ## 怎么试用
 
 在此项目的新会话中选择 `$competitive-analysis`，或明确指定上面的 SKILL.md；不要指向旧材料目录。示例：
@@ -10,12 +19,12 @@
 
 > $competitive-analysis continue 课程建议原字保留。只改论坛，给入口旁加一句说明，更新验证办法。
 
-其他项目可把 [独立压缩包](../../../output/competitive-analysis-qcc.zip) 解到项目的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code），确保下一层是 `competitive-analysis/SKILL.md`。原有同名版本请先备份，勿叠放。脚本要求 Python 3.9+；本地视频抽帧另需 FFmpeg，字幕定位和其他脚本不需要。包内没有测试题、业务数据或视频。包校验值 SHA-256：`eaa190e0c4c27033957e13c3fc6f5cc57c7214147f24f106ddd26a40df7c5fec`。
+其他项目可把 [独立压缩包](../../../output/competitive-analysis-qcc.zip) 解到项目的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code），确保下一层是 `competitive-analysis/SKILL.md`。原有同名版本请先备份，勿叠放。脚本要求 Python 3.9+；本地视频抽帧另需 FFmpeg，字幕定位和其他脚本不需要。包内没有测试题、业务数据或视频。包校验值 SHA-256：`ef585ada05e665134a5bea3c7a2344e8ea59456098fe63a16a544023087aedb9`。
 
 ## 版本和方法
 
 - 基准：[上游 main 对应提交](https://github.com/lw176446/competitive-analysis-skill/tree/0d47f3354f5b1a9ecd148729cc10b347c5609fa2) 中 competitive-analysis.zip 内 `competitive-analysis v5/.claude/skills/competitive-analysis`。原入口 SHA-256：`773f5e7ac736e71320aa79fa86adbe017b5ffaf1cb34e59946bd201fac2abe5f`。没有使用本地旧稿或此前的 fast 实验结果。
-- 新版：本项目 `8408843`，入口 SHA-256：`2bd722b72d15398113dd0841672dd53aee436493c4608a703720825521cf694d`。快查结束后又补了本地字幕定位和媒体说明，入口不变；快查题不含视频，媒体工具另测。
+- 快查时的项目版：本项目 `8408843`，入口 SHA-256：`2bd722b72d15398113dd0841672dd53aee436493c4608a703720825521cf694d`。快查结束后又补了本地字幕定位和媒体说明，入口不变；快查题不含视频，媒体工具另测。
 - 两个独立会话按指定版本完整读取入口，用 query 各做一组三题。题面、顺序、原始截图、文档摘录和交付要求相同。通过匿名标号交给两名独立 Agent 核对，评审次序相反，不告知版本。每题四项全部满足才算通过。两次判断一致。可查 [题面](cases.md)、[预先明确的标准](criteria.md)、[原答、起止时间和逐项评分](answers.json)。
 
 | 快查任务 | 原版 | 项目版 | 核对结果 |
@@ -45,6 +54,6 @@ python3 -B materials/ict-competitive-analysis/skill-trial/verify.py
 python3 -B -m unittest discover -s materials/ict-competitive-analysis/skill-trial/tests -v
 ```
 
-第一条复算已记录分数和用时、检测锁定内容；不重新生成答案。第二条共 21 项，本轮使用临时 FFmpeg 全部通过；未安装时 4 项视频测试会跳过。字幕和视频使用临时合成夹具，不是产品取证。尚未验证在线受限视频、跨行业开放搜集的命中率或 HTML 可视化效果。
+第一条复算已记录分数和用时、检测锁定内容；不重新生成答案。第二条共 27 项（含 6 项 HTML 测试），本轮使用临时 FFmpeg 全部通过；未安装时 4 项视频测试会跳过。字幕和视频使用临时合成夹具，不是产品取证。尚未验证在线受限视频或跨行业开放搜集的命中率。
 
 下一步由六位设计师各做一对难度相当的真实课题，现行方式沿用各自日常 AI 和可用 Skill，改进方式使用项目版。交叉安排顺序、统一验收，按 [计时说明](../../../.agents/skills/competitive-analysis/references/delivery.md) 记录收到需求至验收交付的工作时段，包括必要等待和返工。全部配对完成后才判断平均完整分析时间是否缩短 30%。
