@@ -1,0 +1,130 @@
+{
+  "scope": {
+    "decision": "夜班告警：哪条继续看，哪条现在办？",
+    "role": "模拟需求 · 无线运维值班员与只读人员",
+    "conditions": "桌面告警列表与现有详情。依据公开手册，未实操；下方为提议文案，不是产品截图。",
+    "acceptance": "夜班两例能分清观察和处理；能独立判断恢复、工单与本班权限；未知不当成已确认。",
+    "products": [
+      "AWS Systems Manager Automation",
+      "Tesla Model 3"
+    ],
+    "tasks": [
+      "重试与失败",
+      "何时叫人",
+      "派单边界"
+    ],
+    "exclude": [
+      "改动处置引擎",
+      "基站操作",
+      "倒计时",
+      "无人响应升级",
+      "界面效果评价"
+    ]
+  },
+  "evidence": {
+    "A1": {
+      "product": "AWS Systems Manager Automation",
+      "task": "重试与失败",
+      "kind": "文档",
+      "source": "https://docs.aws.amazon.com/zh_cn/systems-manager/latest/userguide/automation-actions.html#automation-common",
+      "location": "《自动化操作参考》→ 所有操作共享的属性 → maxAttempts、onFailure",
+      "date": "2026-12-23 取阅",
+      "context": "latest · 自动化执行查阅者",
+      "observed": "maxAttempts 大于 1 时，所有重试都失败才判步骤失败。失败后可按配置中止、继续或转至别的步骤；并非必然交给人。"
+    },
+    "A2": {
+      "product": "AWS Systems Manager Automation",
+      "task": "重试与失败",
+      "kind": "文档",
+      "source": "https://docs.aws.amazon.com/systems-manager/latest/userguide/automation-statuses.html#automation-statuses-about",
+      "location": "About automation statuses → Detailed status for actions",
+      "date": "2026-12-23 取阅",
+      "context": "latest · 自动化执行查阅者",
+      "observed": "InProgress 表示步骤在运行；Success 与 Failed 是该步骤的终态。整项自动化与某一步的状态可以不同。不能把 InProgress 直接翻成“重试中”。"
+    },
+    "T1": {
+      "product": "Tesla Model 3",
+      "task": "何时叫人",
+      "kind": "文档",
+      "source": "https://www.tesla.cn/ownersmanual/model3/zh_cn/GUID-20F2262F-CDF6-408E-A752-2AD9B0CC2FD6.html#HANDS_ON_ATTENTIVENESS",
+      "location": "《车主手册》→ 辅助转向 → 驾驶员是否注意力集中",
+      "date": "2026-12-23 取阅",
+      "context": "中国版 · 辅助转向驾驶员",
+      "observed": "已启用辅助转向时，驾驶员须持续注意路况、双手握方向盘。系统会定期提醒“请轻转方向盘”。这是保持注意的提示。"
+    },
+    "T2": {
+      "product": "Tesla Model 3",
+      "task": "何时叫人",
+      "kind": "文档",
+      "source": "https://www.tesla.cn/ownersmanual/model3/zh_cn/GUID-20F2262F-CDF6-408E-A752-2AD9B0CC2FD6.html#GUID-B14FCC93-9772-48CA-A123-49DF986CB29D",
+      "location": "《车主手册》→ 辅助转向 → 立即干预",
+      "date": "2026-12-23 取阅",
+      "context": "中国版 · 辅助转向驾驶员",
+      "observed": "辅助驾驶无法操控车辆时，手册描述警告蜂鸣和触屏消息“立即干预”，要求驾驶员立即干预车辆操控。与定期提醒是不同条件，未验证实车反应。"
+    },
+    "A3": {
+      "product": "AWS Systems Manager Automation",
+      "task": "派单边界",
+      "kind": "文档",
+      "source": "https://docs.aws.amazon.com/systems-manager/latest/userguide/automation-actions.html#automation-common",
+      "location": "Properties shared by all actions → onFailure",
+      "date": "2026-12-23 取阅",
+      "context": "latest · 自动化执行查阅者",
+      "observed": "AWS 的失败分支描述自动化接下来怎么走，不能据此判断基站是否已恢复、有没有工单。"
+    },
+    "T3": {
+      "product": "Tesla Model 3",
+      "task": "派单边界",
+      "kind": "文档",
+      "source": "https://www.tesla.cn/ownersmanual/model3/zh_cn/GUID-20F2262F-CDF6-408E-A752-2AD9B0CC2FD6.html#GUID-B14FCC93-9772-48CA-A123-49DF986CB29D",
+      "location": "辅助转向 → 立即干预",
+      "date": "2026-12-23 取阅",
+      "context": "中国版 · 辅助转向驾驶员",
+      "observed": "手册的动作指向驾驶员操控车辆；没有为值班员提供派单资格的判断依据。"
+    }
+  },
+  "findings": {
+    "F1": {
+      "task": "重试与失败",
+      "status": "假设",
+      "refs": [
+        "A1",
+        "A2"
+      ],
+      "claim": "把“还会试”和“已经试完”写成两种状态。执行成功也不能代替告警恢复。",
+      "impact": "夜班第一条的风险是太早派单；第二条的风险是自动重试已结束，人却继续等。两条都叫“自动处理中”，下一步就只能靠猜。",
+      "condition": "当引擎明确返回重试状态时",
+      "advice": "列表直接写“重试中”或“重试已耗尽”，旁边单列告警状态。详情同时列出两项依据，别用一个成功标记覆盖它们。",
+      "fallback": "回执断了就写“执行状态未知”，引导查看详情核对；不靠经过多久来猜已耗尽。",
+      "verify": "与原卡对照，打乱夜班两例让值班员先说下一步。分别记录重试中误派和耗尽后仍等待。"
+    },
+    "F2": {
+      "task": "何时叫人",
+      "status": "假设",
+      "refs": [
+        "T1",
+        "T2"
+      ],
+      "claim": "需要人处理时，点明现在该做的动作。平常监看和立即处理不共用一句“请接管”。",
+      "impact": "“接管”可能被理解成能手动操作基站，也没告诉只读人员如何帮忙。车上要求的动作不能照搬到工作台。",
+      "condition": "当重试已耗尽、告警仍异常且确认无单时",
+      "advice": "本班有权者看到“请立即处理 · 发起派单”；只读者看到“请联系当班人员”。保留查看详情。",
+      "fallback": "执行成功但告警仍异常，或缺少回执时，先提示核对而非派单；不移植蜂鸣、倒计时或车辆控制逻辑。",
+      "verify": "给两种角色看同一条告警，和笼统“请接管”对照。记录首选入口、是否误以为能控制基站，以及能否说清谁该处理。"
+    },
+    "F3": {
+      "task": "派单边界",
+      "status": "假设",
+      "refs": [
+        "A3",
+        "T3"
+      ],
+      "claim": "派单规则来自本次模拟业务确认，不来自这两个产品。需要人核对，也不代表可以派单。 本次补充：点击提交后，即使列表暂时显示“无单”，也不能把它当作从未提交。",
+      "impact": "缺回执不等于失败；查不到工单状态不等于没有工单。任何一项误判都可能导致重复派单。 区分两路回执：自动处置回执管执行结果，工单回执管这次派单。两者互不代替。",
+      "condition": "仅当仍异常、重试耗尽、明确无单、本班有派单权同时成立时",
+      "advice": "从卡片进入现有详情，复核四项后才发起派单。已有单就展示单号，不再给新派单入口；只读人员只能看详情、联系当班人员。 提交瞬间锁住本次操作，列表和详情都把派单入口换成“等待工单回执，请勿重复派单”。只允许查状态，不自动重发。",
+      "fallback": "若列表不能确定四项，仅引导去详情；详情仍不能确认，就联系当班人员。入口不代表派单成功，界面也不能承诺并发去重。 若可用稳定的告警标识和获准的会话存储，按当前账号与本次告警暂存待确认标记，同标签刷新先恢复标记。否则只能在当前页面拦截连点，重开时须提示先人工核单；不保证跨设备、跨人去重。",
+      "verify": "固定其余条件，每次只改一项：已恢复、还在重试、已有单、只读或状态未知。对照现有入口，记录误派、重复派单意图及正确下一步。 另用模拟工单接口对照原型：提交后连点、回列表、同标签刷新，故意返回旧的“无单”，统计二次点击和提交请求数。目标：待确认期间同一会话只发一次；再分别返回单号、明确未建单或断网，对照上表核验入口。此为计划，未实测。"
+    }
+  }
+}

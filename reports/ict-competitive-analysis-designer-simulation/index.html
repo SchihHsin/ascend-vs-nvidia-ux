@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设计师接到一句「做个接管提醒」之后 · 竞速圈</title>
+<style>
+:root{--bg:#f6f7fa;--surface:#fff;--ink:#161f36;--slate:#45526d;--mute:#626f84;--border:#dee3ed;--c:#4936be;--tint:#efedff;--t:#006f65;--tbg:#e1f6f0;--warn:#914500;--wb:#fff1da;--urgent:#ac2b35;--ub:#fff0ef;--r:20px}
+*{box-sizing:border-box}
+html{scroll-padding-top:92px}
+body{margin:0;background:var(--bg);font:16px/1.75 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;color:var(--ink);overflow-wrap:anywhere}
+main,.wrap{width:min(1192px,92vw);margin:0 auto}
+main{padding-bottom:80px}
+header{background:white;border-bottom:1px solid var(--border)}
+.flex,.brand,.tabs,.step,.navlinks,.panel-head,.label{display:flex;align-items:center}
+.flex,.panel-head{justify-content:space-between;gap:12px}
+header .wrap{min-height:66px}
+.brand{font-size:17px;font-weight:680;gap:12px}
+.brand svg{color:var(--c);width:33px;height:33px}
+.navlinks{gap:24px;font-size:14px;color:var(--slate)}
+a{color:var(--c);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+button{font:inherit;color:inherit;padding:0;cursor:pointer;background:none;border:none}
+:focus-visible{outline:3px solid #6453de;outline-offset:4px}
+h1,h2,h3,p,figure,blockquote{margin:0}
+.intro{padding:44px 0 30px}
+.label{font-size:14px;font-weight:640;gap:10px;color:var(--c)}
+.label:before{display:inline-block;content:"";width:24px;height:2px;background:var(--c)}
+h1{font-size:clamp(30px,3.2vw,48px);letter-spacing:-.04em;line-height:1.35;margin:10px 0}
+.intro p{color:var(--slate);max-width:58em}
+.request{padding:23px 28px;border:1px solid #dcd8f9;background:linear-gradient(110deg,#efedff,#f9f9ff);border-radius:var(--r);display:flex;align-items:center;gap:25px}
+.request blockquote{font-size:clamp(17px,1.45vw,22px);font-weight:560}
+.who{font-size:14px;white-space:nowrap;color:var(--c);font-weight:650;display:flex;align-items:center;gap:8px}
+.avatar{display:inline-grid;place-items:center;width:32px;height:32px;flex:none;background:var(--tint);color:var(--c);border-radius:10px;font-weight:650;font-size:14px}
+.pm .avatar,.request .avatar{background:var(--ink);color:white}
+.pm .who,.request .who{color:var(--ink)}
+.tabs{position:sticky;top:0;z-index:4;padding:15px 0 13px;background:var(--bg);overflow:auto;gap:2px;margin:10px 0 5px;scrollbar-width:thin}
+.step{gap:9px;white-space:nowrap;flex:auto;justify-content:center;padding:12px;font-weight:570;color:var(--slate);border-bottom:2px solid var(--border)}
+.step span{font-size:13px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.step.active,.step:hover{color:var(--c);border-color:var(--c)}
+.toggle{background:#eef0f5;border-radius:10px;padding:4px;display:flex;align-items:center}
+.toggle button{padding:6px 15px;color:var(--mute);font-size:14px;border-radius:7px}
+.toggle [aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 2px 6px #26304c13;font-weight:640}
+.panel{background:white;border:1px solid var(--border);border-radius:var(--r);padding:clamp(20px,3vw,36px);box-shadow:0 5px 18px #39476005}
+.panel-head{margin-bottom:22px}
+h2{font-size:clamp(23px,2.1vw,30px);letter-spacing:-.025em;line-height:1.38}
+h3{font-size:18px;line-height:1.5;margin-bottom:9px}
+.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:32px}
+.message{display:grid;grid-template-columns:100px 1fr;gap:12px;padding:16px 0;align-items:start}
+.message+.message{border-top:1px solid var(--border)}
+.message p{padding-top:2px}
+.message:first-child{padding-top:3px}
+.side{background:#f5f6fb;padding:22px 24px;border-radius:14px;color:var(--slate);align-self:start}
+.side h3{color:var(--ink)}
+.side p+p,.card p+p{margin-top:10px}
+.prompt{margin-top:16px;background:#faf9ff;border:1px solid #e3dff9;border-radius:14px;padding:16px 22px;color:#403c69}
+.prompt summary{cursor:pointer;color:var(--c);font-weight:630}
+.prompt p{margin-top:10px}
+.actions{display:flex;justify-content:space-between;align-items:center;margin-top:24px;border-top:1px solid var(--border);padding-top:20px}
+.primary,.secondary{display:inline-flex;justify-content:center;align-items:center;gap:7px;padding:10px 18px;font-size:15px;font-weight:610;border-radius:11px;background:var(--c);color:white;line-height:1.5}
+.secondary{background:white;border:1px solid var(--border);color:var(--slate)}
+.primary:hover,.secondary:hover{text-decoration:none;box-shadow:0 2px 8px #151d4220}
+button:disabled{opacity:.4;cursor:default}
+
+footer{padding:24px 0;color:var(--mute);font-size:14px}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+.cardrow{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{display:block;padding:20px 24px;border:1px solid var(--border);border-radius:15px}
+.card p{color:var(--slate)}
+.tag{display:inline-block;color:var(--c);background:var(--tint);padding:4px 11px;font-size:13px;font-weight:600;border-radius:7px;margin-bottom:14px}
+.card .linkset{display:flex;flex-wrap:wrap;gap:18px;margin-top:15px;font-size:15px}
+.key{padding:15px 22px;background:var(--tbg);color:#084e48;border-radius:13px;margin:20px 0 0}
+strong{font-weight:650}
+.caption{font-size:14px;color:var(--mute);margin:7px 0 18px}
+.options{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.options button{display:inline-block;border:1px solid var(--border);background:white;padding:8px 13px;border-radius:9px;color:var(--slate);font-size:14px}
+.options button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+.sandbox{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:26px;margin-top:20px}
+.notice{background:#f5f6fa;border-radius:16px;padding:23px;border:1px solid var(--border)}
+.notice.amber .tag{color:var(--warn);background:var(--wb)}
+.notice.red .tag{color:var(--urgent);background:var(--ub)}
+.notice.green .tag{color:var(--t);background:var(--tbg)}
+.notice p{color:var(--slate);margin-bottom:16px}
+.example{font-size:14px;color:var(--mute);font-weight:500}
+.mock{display:inline-block;border-radius:8px;background:white;border:1px solid #bcc5d4;padding:7px 16px;font-size:15px;font-weight:600}
+.red .mock{background:var(--c);color:white;border-color:var(--c)}
+.demo{margin-top:22px}
+.demo .panel-head{margin-bottom:6px}
+.no{font-size:14px;color:var(--urgent);margin-top:12px}
+.small{font-size:14px;color:var(--mute)}
+@media(max-width:830px){
+  .cols,.cardrow,.sandbox{grid-template-columns:1fr;gap:18px}
+  .panel-head{align-items:flex-start;flex-direction:column}
+  .request{align-items:flex-start;flex-direction:column;gap:10px;padding:18px}
+  .message{grid-template-columns:1fr;gap:8px}
+  .step{padding:9px 12px;font-size:15px}
+  .brand{font-size:16px}
+  .navlinks{gap:12px;font-size:13px}
+  .intro{padding:25px 0 20px}
+  .panel{padding:20px}
+  .side,.card,.notice{padding:17px}
+  .primary,.secondary{padding:9px 12px;font-size:14px}
+}
+@media print{
+  header,.tabs,.actions,.toggle,.options{display:none}
+  .panel,.request{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap flex">
+ <a class="brand" href="#start"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M0 21h13l5-10 5 15 4-7h9" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>竞速圈</a>
+ <div class="navlinks"><a href="#try">试读告警卡</a><a href="#delivery">两组成品 ↘</a></div>
+</div></header>
+<main id="start">
+<div class="intro">
+  <div class="label">模拟课题　/　无线运维工作台</div>
+  <h1>值班员什么时候该接手？</h1>
+  <p>同一条模拟需求，分别交给使用原版和项目新版 Skill 的两位模拟设计师。切换 A / B，看看哪句追问改变了方案。</p>
+</div>
+<div class="request"><div class="who"><span class="avatar">产</span>产品经理</div><blockquote>“最近值班同事老说咱们的自动处理不太放心。有人提议学学自动驾驶，搞个接管提醒。明天方案会之前，能帮忙看看别人怎么做，给个建议吗？”</blockquote></div>
+<nav id="tabs" class="tabs" aria-label="工作阶段"></nav>
+<section id="stage" class="panel" aria-labelledby="headline">
+  <div class="panel-head">
+    <h2 id="headline"></h2>
+    <div class="toggle" aria-label="切换模拟设计师">
+      <button data-arm="a">设计师 A · 原版</button>
+      <button data-arm="b">设计师 B · 新版</button>
+    </div>
+  </div>
+  <div id="replay" aria-live="polite"></div>
+  <div class="actions"><button class="secondary" id="prev">← 上一步</button><button id="next" class="primary"></button></div>
+  <details class="prompt" id="raw">
+   <summary>对照模拟沟通原话 · 设计师 <span id="who"></span></summary>
+   <p class="caption">这里保留本轮模拟中的业务问答，省略执行进度。上方六步是整理后的回放。双方均为 AI 角色，并非真人访谈。</p>
+   <div id="log-a" hidden>
+    <div class="message pm"><div class="who">产品经理</div><p>最近值班同事老说咱们的自动处理不太放心。有人提议学学自动驾驶，搞个接管提醒。明天方案会之前，能帮忙看看别人怎么做，给个建议吗？</p></div>
+    <div class="message"><div class="who">设计师 A</div><p>我先按“接管提醒只是一个备选”来理解。明天方案会上，你最想拍板的是哪件事？能用最近一次值班同事不放心的具体片段，讲讲当时卡在哪儿吗？</p></div>
+    <div class="message pm"><div class="who">产品经理</div><p>上周夜班，两条基站告警都显示「自动处理中」。一条还在重试，同事着急又派了单；另一条重试耗尽，大家还在等。明天要定的是：哪些只要看着，哪些需要值班员马上处理，卡片上该给什么入口。接管提醒只是个提议，这个目标我确认。</p></div>
+    <div class="message"><div class="who">设计师 A</div><p>按你确认的目标，我会把“仍在重试却重复派单”和“重试耗尽却还在等”并排，给出卡片何时观察、何时行动、入口如何变的建议。建议定向看两个运维近邻：AWS Step Functions（重试与失败后重跑的分界）、PagerDuty（确认归属与无人响应升级）；跨行业只看一个反例 Tesla 驾驶辅助，判断接管信号哪些能借、哪些不适合。场景以这两条告警为主，再看有人认领或无人响应时怎么收尾。这个范围合适吗？</p></div>
+    <div class="message pm"><div class="who">产品经理</div><p>明天会前只够细看两个例子，就选 AWS Step Functions 和 Tesla 吧。一个看重试跟失败怎么区分，一个看怎么说清楚轮到人处理了。PagerDuty 这次先放一放，暂时不看无人响应的升级机制。范围只到桌面告警列表和现有详情，不改处置引擎。</p></div>
+    <div class="message"><div class="who">设计师 A</div><p>只看 AWS 和 Tesla，不延伸升级流程。我建议按三件事对照：① 用户凭什么判断还在自动执行还是已经停了；② 什么时候要打断人、用什么话告知；③ 卡片和现有详情里能安全做什么、如何避免重复派单。按这三个维度可以吗？特别是第③项，现有告警能提供哪些字段和可用操作，哪些不能假设？</p></div>
+    <div class="message pm"><div class="who">产品经理</div><p>可以。这三个维度、规划和搜集都确认。我们能拿到重试中、重试已耗尽、执行成功，有时回执会断，没有可信的剩余时间。恢复要看独立的告警信号。只有确认仍异常、重试耗尽、没工单，本班有派单权的人才能发起派单；已有工单能查单号。只读人员只能看详情、联系当班人员。谁都不能直接在这操作基站。用官方公开资料就行，遇到无法实操的内容明确写清资料限制。</p></div>
+    <div class="message"><div class="who">设计师 A</div><p>完整规划：给明天方案会一份离线 HTML，围绕两条夜班告警，定向拆 AWS Step Functions 官方指南/控制台示例与 Tesla 车主手册的状态依据、打断信号、可用动作。落回桌面列表＋已有详情，覆盖重试、耗尽、成功、断回执、独立恢复信号、工单与权限；不改引擎，不加倒计时或直接控站。预计搜集 3–5 分钟，优先官方公开界面图，单页超时 30 秒、不登录、跳过视频；无合格图就标缺，资料不当实测。按这份计划开始吗？</p></div>
+    <div class="message pm"><div class="who">产品经理</div><p>对，按这个计划开始。</p></div>
+    <div class="message"><div class="who">设计师 A</div><p>✅ Tesla 搜集完成：《辅助转向》写的是无法操控时发警告音并显示“立即干预”；《关于辅助驾驶》《限制和警告》另明确驾驶员始终要留意。中文支持页只作寻路。已逐张看过蓝色方向盘、双手提醒和红色叹号三枚手册图标，不是车内实拍。 搜集小结：2 例 × 3 维都有官方文字依据，4 项有直接配图，2 项图证不全（AWS 失败提示与恢复入口缺按钮特写）；留存 6 幅图及来源索引。仅同厂资料互证，未实测，无效果数据。建议按这份证据分析，重点看“自动动作停止”和“人能派单”是否要分开，可以吗？</p></div>
+    <div class="message pm"><div class="who">产品经理</div><p>可以，先把规则和文案定明白，没实操就不评价界面效果。希望方案会上能拿夜班两条对照着讲。方向确认，直接出第一版给我看，按你推荐的精简骨架和默认样式出单文件 HTML，已有范围无需补充其他资料。</p></div>
+    <p class="key"><a href="a-v1.html">设计师提交初稿 ↗</a></p><div class="message pm"><div class="who">产品经理</div><p>我看到了第一版。会上刚问到一个漏掉的情况：人已经点了派单，但工单系统回执慢，刷新后列表还显示没单。怎么让他别再点一次？我们只改前端，不能承诺后台去重。请只改派单反馈这部分，说明等回执时给什么提示、回来后怎么处理、怎么测，其他已定内容保留。修订出 v2 即可，标待业务复核，不算真实验收。</p></div>
+    <p class="key"><a href="a-v2.html#response">查看派单回执演示 ↗</a></p>
+   </div>
+   <div id="log-b">
+    <div class="message pm"><div class="who">产品经理</div><p>最近值班同事老说咱们的自动处理不太放心。有人提议学学自动驾驶，搞个接管提醒。明天方案会之前，能帮忙看看别人怎么做，给个建议吗？</p></div>
+    <div class="message"><div class="who">设计师 B</div><p>明天会上，我建议先决定值班同事在哪一步需要介入，再看要不要做接管提醒。能讲一个最近让人不放心的具体例子吗？比如当时工作台在自动做什么，值班同事卡在了哪个判断上？</p></div>
+    <div class="message pm"><div class="who">产品经理</div><p>上周夜班，两条基站告警都显示「自动处理中」。一条还在重试，同事着急又派了单；另一条重试耗尽，大家还在等。明天要定的是：哪些只要看着，哪些需要值班员马上处理，卡片上该给什么入口。接管提醒只是个提议，这个目标我确认。</p></div>
+    <div class="message"><div class="who">设计师 B</div><p>这两条都可能误判，我建议把“停止重试”和“可以派单”先分开。值班员在这张卡上到底能看到哪些可靠状态、被允许做什么？尤其是重试耗尽后，是否还要确认故障没恢复、没人接手才能派单？</p></div>
+    <div class="message pm"><div class="who">产品经理</div><p>只改桌面告警列表和现有详情，不改处置引擎。我们能拿到重试中、重试已耗尽、执行成功，有时回执会断，没有可信的剩余时间。恢复要看独立的告警信号。只有确认仍异常、重试耗尽、没工单，本班有派单权的人才能发起派单；已有工单能查单号。只读人员只能看详情、联系当班人员。谁都不能直接在这操作基站。</p></div>
+    <div class="message"><div class="who">设计师 B</div><p>建议主看两家，先不把自动驾驶当成同类产品。这是候选，细节都待查：① AWS Systems Manager Automation：看运维任务怎样区分执行进度和结果，不套用它的脚本权限；② PagerDuty：看值班人怎样辨别告警是否恢复、事件是否有人处理，不把认领当成派单；③ 如需回应会上提议，可补看 Tesla 辅助驾驶的接管提示，只借提示条件，不借倒计时或控制权。明天您想看前两家，还是把第三个也纳入？</p></div>
+    <div class="message pm"><div class="who">产品经理</div><p>明天会前只够细看两个例子，就选 AWS Systems Manager Automation 和 Tesla 吧。一个看重试跟失败怎么区分，一个看怎么说清楚轮到人处理了。PagerDuty 这次先放一放，暂时不看无人响应的升级机制。范围、规划和搜集都确认。用官方公开资料就行，遇到无法实操的内容明确写清资料限制。</p></div>
+    <div class="message"><div class="who">设计师 B</div><p>官方资料能核到两个关键条件：AWS 把步骤的重试与失败分开，还区分步骤和整项任务；Tesla 中国 Model 3 手册明确写了何时要求“立即干预”。AWS 没核到控制台怎样画出“重试中”，Tesla 该段只有手册文字和警告符号，均无完整的实操画面，也没有证据说明哪种提醒更有效。我建议仅据规则和措辞分析，注明缺图、不推断视觉与效果，按您定的权限给卡片建议。这样进入分析可以吗？</p></div>
+    <div class="message pm"><div class="who">产品经理</div><p>可以，先把规则和文案定明白，没实操就不评价界面效果。希望方案会上能拿夜班两条对照着讲。方向确认，直接出第一版给我看。</p></div>
+    <p class="key"><a href="b-v1.html">设计师提交初稿 ↗</a></p><div class="message pm"><div class="who">产品经理</div><p>我看到了第一版。会上刚问到一个漏掉的情况：人已经点了派单，但工单系统回执慢，刷新后列表还显示没单。怎么让他别再点一次？我们只改前端，不能承诺后台去重。请只改派单反馈这部分，说明等回执时给什么提示、回来后怎么处理、怎么测，其他已定内容保留。修订出 v2 即可，标待业务复核，不算真实验收。</p></div>
+    <p class="key"><a href="b-v2.html#finding-F3">查看派单反馈修订 ↗</a></p>
+   </div>
+  </details>
+</section>
+<section class="panel demo" id="try">
+ <div class="label">把建议当场念给业务方听</div>
+ <h2>同一张卡，换个条件试试</h2>
+ <p class="caption">下方是本次模拟的文案草案，不是竞品画面。选一个情境，再问值班员：“你看到什么？下一步做什么？”</p>
+ <div class="options" id="options" aria-label="告警情境"></div>
+ <div class="sandbox" id="sample" aria-live="polite"></div>
+</section>
+<section class="panel demo" id="delivery">
+ <div class="panel-head"><h2>看成品，核对评审改了什么</h2><span class="small">同一需求 · 各自选例 · 各修订一次</span></div>
+ <p class="caption">第一版提交后，业务方才提出派单回执延迟。A 提供了可以切换条件的推演，B 逐条列出建议的依据和验证方法。对照两份修订稿，看看刷新后仍显示“无单”时，各自怎么处理。</p>
+ <div class="cardrow">
+  <div class="card"><span class="tag">设计师 A · 原版 Skill</span>
+    <h3>从重试记录看，自动处理停了吗？</h3>
+    <p>AWS Step Functions × Tesla 辅助转向</p>
+    <p><a href="a-v2.html#response">试一试：提交后刷新，列表仍显示无单 ↗</a></p>
+    <div class="linkset"><a class="primary" href="a-v2.html">看修订稿 ↗</a><a class="secondary" href="a-v1.html">看初稿</a></div>
+  </div>
+  <div class="card"><span class="tag">设计师 B · 项目版 Skill</span>
+    <h3>从任务状态看，谁现在能派单？</h3>
+    <p>AWS Systems Manager Automation × Tesla 辅助转向</p>
+    <p><a href="b-v2.html#finding-F3">看修订：怎么决定能不能再次提交 ↗</a></p>
+    <div class="linkset"><a class="primary" href="b-v2.html">看修订稿 ↗</a><a class="secondary" href="b-v1.html">看初稿</a></div>
+  </div>
+ </div>
+ <div class="key"><strong>下一次找真实值班员验证：</strong>打乱两条夜班告警，分别让值班员看现版与提议版，记录重试中误派、耗尽后漏处置、回执延迟时重复提交的意图。只做原型测试，不发真实工单。</div>
+</section>
+<footer>业务需求、夜班事件、权限、评审和卡片均为角色模拟。对话经节选整理，AI 任务示例为复用而改写。产品机制来自公开资料，未登录实测。两组自主选例不同，本次不比较速度，也不计入圈员试点。
+<p class="note">使用的 Skill：<a href="https://github.com/lw176446/competitive-analysis-skill/tree/0d47f3354f5b1a9ecd148729cc10b347c5609fa2" target="_blank" rel="noreferrer">A · 上游原版 0d47f33 ↗</a>　/　<a href="https://github.com/SchihHsin/ascend-vs-nvidia-ux/tree/af0e6fad07d136e6f8738686c88f2eb3634b0417/.agents/skills/competitive-analysis" target="_blank" rel="noreferrer">B · 项目版 af0e6fa ↗</a></p></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sharedCase='上周夜班，两条基站告警都显示「自动处理中」。一条还在重试，同事着急又派了单；另一条重试耗尽，大家还在等。明天要定的是：哪些只要看着，哪些需要值班员马上处理，卡片上该给什么入口。';
+const permission='我们能拿到重试中、重试已耗尽、执行成功，有时回执会断，没有可信的剩余时间。恢复要看独立的告警信号。只有确认仍异常、重试耗尽、没工单，本班有派单权的人才能发起派单。已有工单能查单号。只读人员只能看详情、联系当班人员。谁都不能直接操作基站。';
+const feedback='人已经点了派单，但工单系统回执慢，刷新后列表还显示没单。怎么让他别再点一次？我们只改前端，不能承诺后台去重。请只改派单反馈这部分，其他已定内容保留。';
+const tesla='https://www.tesla.cn/ownersmanual/model3/zh_cn/GUID-20F2262F-CDF6-408E-A752-2AD9B0CC2FD6.html';
+const steps=['接需求','问清规则','选参考','查证据','交初稿','改方案'];
+const title=['“不放心”指的是哪一次误判？','值班员能接的，究竟是什么？','明天要开会，只够细看两个案例','拿到资料后，先说它能证明什么','把两条告警摆在一起，请业务方判断','已经点了派单，怎么还显示没单？'];
+const actions=[
+ '把业务方提出的方案暂时放下，先问最近一次出错的经过。确认会上必须做的决定。',
+ '把每个按钮依赖的状态、权限和例外问清楚。实在问不到的条件按未知处理。',
+ '让 AI 整理候选，设计师说明取舍，交给业务方圈选。A 先提候选再问权限，B 先问权限再提候选。',
+ '查文档中的具体字段和触发条件，回到原文验证。把跨行业的提示原则和本业务的操作权限分开。',
+ '同一个人面对两种情境，下一步应该不同。用反例审稿，别只问“这个设计好不好看”。',
+ '先确认评审新增的是“派单请求的回执慢”，不是“自动重试的结果未知”。只重查与派单有关的文本、操作和验证方法。'
+];
+
+const prompts=[
+ '先别搜产品。把这句话拆成业务目标、提出的方案和仍缺的信息。只给我一个最能改变调研方向的追问。',
+ '根据夜班两例，列出哪些前提需要向业务确认。区分自动任务进度、故障是否恢复、工单是否存在和操作权限。不要猜测业务规则。',
+ '找能说明“自动处理何时结束、何时通知人”的候选案例，比较同一判断，不限本行业。每例写出参考价值、不适用的部分，先让我和业务方圈选。',
+ '只查已选产品的公开一手资料，给我具体章节和触发条件。分别列明文档写了什么、画面能看到什么、哪些效果不能确认。',
+ '给方案会做一份 HTML。先用夜班的两条告警说明不同选择，再给列表提示、详情入口、前提和验证办法。区分竞品事实和本产品的设计提案。',
+ '只更新派单反馈。保持之前确认的重试、恢复和权限规则。分别处理提交中、拿到单号、没有明确回执、刷新后状态不明，并解释前端防重的局限。'
+];
+const talk={
+ a:[
+  ['我先按“接管提醒只是一个备选”来理解。明天方案会上，你最想拍板的是哪件事？能用最近一次值班同事不放心的具体片段，讲讲当时卡在哪儿吗？',sharedCase],
+  ['建议定向看两个运维近邻：AWS Step Functions，看重试与失败后重跑；PagerDuty，看认领与无人响应升级。跨行业看 Tesla 驾驶辅助，判断哪些接管信号能借。这个范围合适吗？','明天会前只够细看两个例子，就选 AWS Step Functions 和 Tesla 吧。PagerDuty 这次先放一放。范围只到桌面告警列表和现有详情，不改处置引擎。'],
+  ['我建议看三件事：怎么判断自动处理停没停、何时打断人、现在能安全做什么。现有告警能提供哪些字段和可用操作，哪些不能假设？',permission],
+  ['AWS 的示例把 Retry 和 Redrive 分开。Tesla 手册区分持续留意和立即干预。没有登录或实车验证，我建议重点看“自动动作停止”和“人能派单”是否要分开，可以吗？','可以，先把规则和文案定明白，没实操就不评价界面效果。希望方案会上能拿夜班两条对照着讲。'],
+  ['第一条还在重试，保留观察入口。第二条耗尽了，得先分清“该核实”和“能派单”。自动动作执行成功，不代表告警恢复。',feedback]
+ ],
+ b:[
+  ['明天会上，我建议先决定值班同事在哪一步需要介入，再看要不要做接管提醒。能讲一个最近让人不放心的具体例子吗？比如当时工作台在自动做什么，值班同事卡在了哪个判断上？',sharedCase],
+  ['这两条都可能误判，我建议把“停止重试”和“可以派单”先分开。值班员在这张卡上到底能看到哪些可靠状态、被允许做什么？尤其是重试耗尽后，是否还要确认故障没恢复、没人接手才能派单？',permission],
+  ['AWS Systems Manager Automation 能看任务进度和结果；PagerDuty 能看响应与恢复；Tesla 只看接管的提示条件，不借倒计时或控制权。明天您想看前两家，还是把第三个也纳入？','明天会前只够细看两个例子，就选 AWS Systems Manager Automation 和 Tesla 吧。一个看重试跟失败怎么区分，一个看怎么说清楚轮到人处理了。暂时不看无人响应的升级机制。'],
+  ['AWS 把步骤的重试与失败分开，还区分步骤和整项任务；Tesla 手册明确写了何时要求“立即干预”。两边都没有完整实操画面，我建议只分析规则和措辞，不推断视觉与效果。','可以，先把规则和文案定明白，没实操就不评价界面效果。希望方案会上能拿夜班两条对照着讲。'],
+  ['重试中先观察；重试耗尽、仍异常、明确无工单、本班有派单权，四项同时成立才发起派单。已有工单就显示单号，只读人员联系当班人员。',feedback]
+ ]
+};
+const notes=[
+ '原话里的“学自动驾驶”是备选思路。两位设计师都先问出了同一条状态提示造成的两种误判：有人太早派单，有人等得太久。',
+ '四个条件缺一不可：重试耗尽、仍异常、确认无工单、本班有派单权限。信息不全先核对。不能从“执行成功”推断“设备已恢复”。',
+ '这次不做功能排行榜。AWS 用来研究自动任务的状态，Tesla 只研究如何区分持续关注与立即行动。认领升级不在明天的决策范围内。',
+ '跨行业案例只能说明提醒方式。是否可以派单要回到本业务规则，不能把驾驶接管的责任和时限搬到值班台。',
+ '回到原来的夜班情境，逐条问“我现在做什么”。对照稿交到业务方手里后，才暴露出原先没有问到的提交回执延迟。',
+ '只读人员、已有工单、回执不明要分开。刷新后“列表暂时没单”不能作为首次派单的充分依据。跨设备是否能防重仍要和研发核实。'
+];
+
+const handoff={
+ a:'确认派单的瞬间就锁住列表和详情两个入口。刷新后先找本次提交记录，旧的“无单”不能覆盖它。拿到匹配的工单号才显示已派单；明确没建单，也要重新核对四项条件。前端不能保证跨设备去重。',
+ b:'点提交就换成“等待工单回执，请勿重复派单”。同一会话能可靠记住本次提交时，刷新后先恢复待确认标记。拿到单号就查看工单，结果不明先核对；仍不能保证跨人、跨设备去重。'
+};
+const output=[
+ '把需求改写成一个能验证的问题：值班员能不能一眼分清“继续看”和“现在要办”？',
+ '当前约束：只改桌面列表与现有详情。不改引擎，不做没有依据的倒计时，不让人直接操作基站。',
+ '留下两类证据需求：自动任务停止的判据；从一般关注切换到人工干预的触发条件和文案。',
+ '区分三种材料：官方说明能支持的事实、业务方给的规则、设计师提出但未经测试的假设。',
+ '评审新增的不是一个新竞品，而是一个此前未覆盖的状态：提交了，尚未确认是否建单。',
+ '下一步找研发确认：列表中的“无单”是否为最新状态？能否按告警和当前账号找回本次请求？找不到就先核单，不承诺绝对防重。'
+];
+let stage=0,arm='b';
+function order(i){return arm==='a'&&[1,2].includes(i)?3-i:i}
+function line(who,text) {
+ const pm=who==='产品经理';
+ return '<div class="message '+(pm?'pm':'')+'"><div class="who"><span class="avatar">'+(pm?'产':arm.toUpperCase())+'</span>'+who+'</div><p>'+text+'</p></div>'
+}
+function paint(scroll=false) {
+ const n=order(stage);
+ $('who').textContent=arm.toUpperCase();
+ $('log-a').hidden=arm!=='a';
+ $('log-b').hidden=arm!=='b';
+ if(scroll)$('raw').open=false;
+ $('tabs').innerHTML=steps.map((s,i)=>'<button class="step '+(i===stage?'active':'')+'" '+(i===stage?'aria-current="step"':'')+' data-stage="'+i+'"><span>0'+(i+1)+'</span>'+steps[order(i)]+'</button>').join('');
+ document.querySelectorAll('[data-arm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.arm===arm));
+ $('headline').textContent=title[n];
+ let dialogue=n===5?line('产品经理',feedback)+line('设计师',handoff[arm]):line('设计师',talk[arm][stage][0])+line('产品经理',talk[arm][stage][1]);
+ let more='';
+ if(n===3){
+   let aws=arm==='a'?'https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html':'https://docs.aws.amazon.com/systems-manager/latest/userguide/automation-actions.html#automation-common';
+   more='<div class="cardrow"><div class="card"><h3>运维近邻</h3><p>'+(arm==='a'?'配置 Retry 后，首次报错可能接着重试；重试结束还可能进入 Catch。':'设置多次尝试时，所有尝试失败才判步骤失败；后续动作取决于 onFailure。')+'</p><a href="'+aws+'" target="_blank" rel="noreferrer">核对 AWS 官方规则 ↗</a></div><div class="card"><h3>跨行业提醒</h3><p>辅助转向的“请轻转方向盘”和“立即干预”有不同触发条件。只借鉴提示分级。</p><a href="'+tesla+'" target="_blank" rel="noreferrer">核对 Model 3 车主手册 ↗</a></div></div>';
+ }
+ if(n>=4)more='<div class="options"><a class="primary" href="'+arm+'-v'+(n===4?1:2)+'.html">打开'+(n===4?'第一版':'修订版')+'报告 ↗</a><a class="secondary" href="#try">试读卡片 ↓</a></div>';
+ $('replay').innerHTML='<div class="cols"><div>'+dialogue+'</div><aside class="side"><h3>设计师这一步做什么</h3><p>'+actions[n]+'</p><p>'+notes[n]+'</p></aside></div>'+more+'<div class="key"><strong>工作记录　</strong>'+output[n]+'</div><details class="prompt"><summary>这一步可以怎样请 AI 帮忙？</summary><p>'+prompts[n]+'</p></details>';
+ $('prev').disabled=stage===0;
+ $('next').textContent=stage===5?'试读告警卡 ↓':'下一步：'+steps[order(stage+1)]+' →';
+ const selected=$('tabs').querySelector('.active');
+ $('tabs').scrollLeft=selected.offsetLeft-selected.parentElement.offsetLeft-15;
+ if(scroll){$('stage').scrollIntoView({block:'start'});selected.focus({preventScroll:true})}
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){stage=Number(b.dataset.stage);paint(true)}};
+document.querySelectorAll('[data-arm]').forEach(b=>b.onclick=()=>{let n=order(stage);arm=b.dataset.arm;stage=order(n);paint()});
+$('prev').onclick=()=>{if(stage>0){stage--;paint(true)}};
+$('next').onclick=()=>{if(stage===5)location.hash='try';else{stage++;paint(true)}};
+paint();
+
+const cases=[
+ ['还在重试','green','夜班告警 01 · 系统仍在处理','自动重试中，继续观察','告警尚未恢复。请在详情查看最近一次尝试。','查看进度','即便上一次尝试失败了，也不等于自动任务已经结束。','不要因为一次失败就让人派单。'],
+ ['重试耗尽','red','夜班告警 02 · 需要人处理','重试已耗尽，请核对后派单','仍异常 · 已确认无工单 · 本班有派单权限 · 没有提交中的请求','去详情核对','先解释为什么轮到人处理。在已有详情中复核条件后才发起派单。','不要直接操作基站，也不要把打开入口当成成功。'],
+ ['只读同事','amber','同一条告警 · 角色变化','重试已耗尽，请联系当班人员','仍异常 · 未建单 · 当前账号只读','查看详情','即使异常相同，不同角色的下一步也不同。入口文案应与实际权限一致。','不要显示只读人员无法执行的派单动作。'],
+ ['已有工单','green','已有工单 · 示例编号','已派单，跟踪处理进度','关联工单 WO-021 · 告警仍异常','查看工单','单号说明已经建单，不说明故障消失。此处假定用户有权查看工单。','不要再提示发起一张新工单。'],
+ ['执行成功','amber','执行结果与告警不同','自动动作已执行，告警仍异常','请核对最新告警信号。','核对告警','动作执行成功与业务恢复分别来自两路信号。只有独立监测显示恢复，才能把告警标成已恢复。','不要把执行成功写成故障解除。'],
+ ['执行回执断开','amber','处置引擎未返回进度','执行状态未知，请核实','暂时无法判断系统是否还在重试。','查看详情','没有可信的剩余时间，不能把等待过久当成重试已耗尽。','不显示倒计时，也不直接引导派单。'],
+ ['派单回执延迟','amber','评审新增 · 列表可能滞后','正在确认派单结果，请勿重复派单','本次请求已提交，工单号待确认。','去详情核单','有稳定标识和授权的会话记录时，刷新后先恢复待确认状态；失去记录就人工核对。','不能因为旧列表仍显示“无单”就允许再次提交。前端无法保证多人、多设备不重复提交。']
+];
+function pick(i){
+ const [name,tone,label,heading,content,action,why,caution]=cases[i];
+ $('sample').innerHTML='<div class="notice '+tone+'"><span class="tag">'+label+'</span><h3>'+heading+'</h3><p>'+content+'</p><span class="mock">'+action+'</span> <span class="example">入口示意</span></div><div><h3>为什么这样提示？</h3><p>'+why+'</p><p class="no">'+caution+'</p></div>';
+ $('options').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+}
+$('options').innerHTML=cases.map((c,i)=>'<button data-case="'+i+'">'+c[0]+'</button>').join('');
+$('options').onclick=e=>{const b=e.target.closest('button');if(b)pick(Number(b.dataset.case))};
+pick(0);
+</script>
+</body>
+</html>
