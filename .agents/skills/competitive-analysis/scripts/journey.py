@@ -1,6 +1,7 @@
 """生成角色走查计划；校验逐触点证据并计算旅程剖面。"""
 import argparse
 import json
+from pathlib import Path
 
 from ux_metrics import DOMAINS, assess, library, require, strings, words
 
@@ -49,7 +50,7 @@ def walk_point(doc, key, domain, previous):
         live = kinds in ({"实操"}, {"视频"})
         require(live or not kinds.intersection({"实操", "视频"}), label + " 不得拼接实操、视频与资料")
         mode = next(iter(kinds)) if live else ("受阻" if kinds <= {"受阻", "未找到"} else "资料还原")
-        modes[product] = mode
+        modes[product] = "合成演示" if doc.get("synthetic") else mode
         if live:
             for ref in path:
                 item = evidence[ref]
@@ -68,7 +69,8 @@ def walk_point(doc, key, domain, previous):
         require(row["status"] != "操作实测" or mode == "实操", label + " 资料不能标为实测")
     metrics = {"common": 0, "applicable": 0, "totals": None}
     if "assessment" in row:
-        require(row["assessment"]["domain"] == domain, key + " 指标与旅程领域不一致")
+        if "rubric" not in doc["scope"]:
+            require(row["assessment"]["domain"] == domain, key + " 指标与旅程领域不一致")
         result = assess(doc, row)
         for readings in result["results"].values():
             for product, reading in readings.items():
@@ -89,8 +91,8 @@ def profile(doc):
     """要求结论一一归属，顺序来自旅程，不按 JSON 对象的存储顺序。"""
     scope = doc["scope"]
     route = scope.get("journey")
-    require(isinstance(route, dict) and route.get("domain") in DOMAINS
-            and isinstance(route.get("stages"), list) and route["stages"], "缺少旅程领域或阶段")
+    require(isinstance(route, dict) and ("rubric" in scope or route.get("domain") in DOMAINS)
+            and isinstance(route.get("stages"), list) and route["stages"], "缺少旅程计划或阶段")
     stages, points, previous = [], {}, {}
     cross = route.get("cross", [])
     require(strings(cross), "贯穿触点需列出编号")
@@ -101,7 +103,7 @@ def profile(doc):
         keys = s["touchpoints"]
         for key in keys:
             require(key in doc["findings"] and key not in points, "未知或重复触点：" + key)
-            points[key] = walk_point(doc, key, route["domain"], previous)
+            points[key] = walk_point(doc, key, route.get("domain"), previous)
         scored = [points[k]["totals"] for k in keys if points[k]["totals"] is not None]
         totals = None
         if len(scored) == len(keys):
@@ -109,20 +111,32 @@ def profile(doc):
         stages.append(dict(name=s["name"], touchpoints=keys, scored=len(scored), totals=totals))
     for key in cross:
         require(key in doc["findings"] and key not in points, "未知或重复贯穿触点：" + key)
-        points[key] = walk_point(doc, key, route["domain"], {})
+        points[key] = walk_point(doc, key, route.get("domain"), {})
     require(points.keys() == doc["findings"].keys(), "请让每个判断都归属一个触点")
+    if "order" in scope.get("rubric", {}):
+        require(scope["rubric"]["order"] == list(points), "实际顺序与已确认计划不一致")
     return dict(stages=stages, points=points, cross=cross)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    arg = parser.add_mutually_exclusive_group(required=True)
-    arg.add_argument("--domain", choices=[k for k in DOMAINS if k != "general"])
-    arg.add_argument("--record", help="含 scope.journey 的 review JSON")
+    parser.add_argument("--domain", choices=[k for k in DOMAINS if k != "general"], help="仅查旧版案例")
+    parser.add_argument("--plan", type=Path, help="预检任务计划；与 --record 同用时核对原计划")
+    parser.add_argument("--record", help="含 scope.journey 的 review JSON")
     args = parser.parse_args()
     try:
-        from review import read
-        output = plan(args.domain) if args.domain else profile(read(args.record))
+        from review import read, unique_keys
+        from rubric import DIMENSIONS, preview
+        require(not args.domain or not (args.record or args.plan), "查案例和验证任务请分开")
+        output = plan(args.domain) if args.domain else DIMENSIONS
+        if args.plan:
+            approved = json.loads(args.plan.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
+            output = preview(approved)
+        if args.record:
+            doc = read(args.record)
+            if args.plan:
+                require(doc["scope"].get("rubric") == approved, "报告口径与原计划不一致")
+            output = profile(doc)
         print(json.dumps(output, ensure_ascii=False, indent=2))
     except (ValueError, OSError) as exc:
         parser.error(str(exc))

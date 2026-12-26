@@ -1,0 +1,114 @@
+{
+  "version": "0.2",
+  "role": "值班网络工程师",
+  "goal": "训练变慢时，从出口沿暂停方向逐跳核查，再回到出口复核队列。",
+  "products": ["原型 A","原型 B"],
+  "conditions": "两份本地交互原型 · 同一分钟的模拟读数 · 优先级 3 · 仅只读走查",
+  "order": ["F1","F2","F3","F4"],
+  "steps": {
+    "F1": {
+      "task": "B → S · 对上第一组收发数",
+      "success": "区分 B 的两个端口，核对 B 发与 S 收的增量",
+      "checks": {
+        "understand": {
+          "name": "第一跳的收发方向",
+          "evidence": "画面",
+          "items": ["标明面向 S 的 B 口发送量","标明面向 B 的 S 口接收量"]
+        },
+        "effort": {
+          "name": "切换到指定端口",
+          "evidence": "路径",
+          "count": "actions"
+        },
+        "continuity": {
+          "name": "详情内继续排查",
+          "evidence": "路径",
+          "items": ["从 B 出口详情能直接进入 B → S"]
+        },
+        "feedback": {
+          "name": "选中结果可核对",
+          "evidence": "路径",
+          "items": ["拓扑选中指定段","详情标题与目标端口一致"]
+        }
+      }
+    },
+    "F2": {
+      "task": "S → A · 追到相邻一跳",
+      "success": "查清 S 面向 A 的发送量和 A 的接收量",
+      "checks": {
+        "understand": {
+          "name": "相邻两跳分开读",
+          "evidence": "画面",
+          "items": ["可辨认 S 面向 A 的发送量","可辨认 A 从 S 的接收量"]
+        },
+        "effort": {
+          "name": "切换到指定端口",
+          "evidence": "路径",
+          "count": "actions"
+        },
+        "continuity": {
+          "name": "详情内继续排查",
+          "evidence": "路径",
+          "items": ["从 B → S 详情能直接进入 S → A"]
+        },
+        "feedback": {
+          "name": "选中结果可核对",
+          "evidence": "路径",
+          "items": ["拓扑选中指定段","详情标题与目标端口一致"]
+        }
+      }
+    },
+    "F3": {
+      "task": "A → H1 · 识别未采数据",
+      "success": "说清哪一端已采集、哪一端无法确认",
+      "checks": {
+        "understand": {
+          "name": "区分未采与实测",
+          "evidence": "画面",
+          "items": ["列出 A 发出的暂停帧数","明确注明 H1 接收量未采集"]
+        },
+        "effort": {
+          "name": "切换到指定端口",
+          "evidence": "路径",
+          "count": "actions"
+        },
+        "continuity": {
+          "name": "详情内继续排查",
+          "evidence": "路径",
+          "items": ["从 S → A 详情能直接进入 A → H1"]
+        },
+        "feedback": {
+          "name": "选中结果可核对",
+          "evidence": "路径",
+          "items": ["拓扑选中指定段","详情标题与目标端口一致"]
+        }
+      }
+    },
+    "F4": {
+      "task": "B → H2 · 回看出口队列",
+      "success": "核对出口队列峰值，指出仍需补查的内容",
+      "checks": {
+        "understand": {
+          "name": "首查线索的边界",
+          "evidence": "画面",
+          "items": ["标明 B 面向 H2 的出口队列峰值及单位","指出需要核对的优先级映射或持续时长"]
+        },
+        "effort": {
+          "name": "切换到指定端口",
+          "evidence": "路径",
+          "count": "actions"
+        },
+        "continuity": {
+          "name": "详情内继续排查",
+          "evidence": "路径",
+          "items": ["从 A → H1 详情能直接回到 B 的 H2 出口"]
+        },
+        "feedback": {
+          "name": "选中结果可核对",
+          "evidence": "路径",
+          "items": ["拓扑选中指定段","详情标题与目标端口一致"]
+        }
+      }
+    }
+  }
+}

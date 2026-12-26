@@ -2,6 +2,7 @@
 import argparse
 import base64
 import json
+from html import escape
 from pathlib import Path
 import re
 import sys
@@ -17,6 +18,7 @@ from review import read, validate, unique_keys
 from report_html import build
 from ux_metrics import library, assess, VERSION, rule, MIN_ITEMS
 from journey import plan
+from rubric import DIMENSIONS, VERSION as METHOD_VERSION
 
 
 def sample():
@@ -73,6 +75,10 @@ def handbook(record):
         "STYLE": base.split("<style>", 1)[1].split("</style>", 1)[0] + local("guide.css"),
         "VIEWER": "<dialog " + base.split("<dialog ", 1)[1].split("</body>", 1)[0],
         "SCRIPT": local("guide.js"), "DATA": data, "EXAMPLE": example,
+        "METHOD": METHOD_VERSION,
+        "AXES": "".join(f'<div><dt>{escape(axis["name"])}</dt><dd>{escape(axis["question"])}</dd></div>'
+                        for axis in DIMENSIONS.values()),
+        "ACTIONS": rule(catalog["G04"]), "SWITCHES": rule(catalog["G05"]),
         "VERSION": VERSION, "MIN": str(MIN_ITEMS), "SIZE": str(len(catalog)),
         "DOMAINS": str(len(payload) - 1),
         "STEPS": str(sum(len(stage["touchpoints"]) for g in payload.values()

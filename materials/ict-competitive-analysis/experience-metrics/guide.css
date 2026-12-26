@@ -8,6 +8,7 @@
 .examples a,.basis a{color:var(--red);font-weight:550}
 .examples a:hover,.basis a:hover{text-decoration:underline;text-underline-offset:4px}
 h1{font-weight:680;font-size:clamp(32px,3vw,46px)}
+h1 span{display:inline-block}
 .kicker,.tagline{font-weight:600;color:var(--red);font-size:14px;letter-spacing:.04em;margin-bottom:10px}
 .kicker span{font-size:13px;font-weight:500;background:#eceae3;padding:4px 10px;color:#626058;border-radius:5px;margin-left:10px}
 .figures{flex-shrink:0;gap:22px;color:var(--muted);font-size:14px}
@@ -18,9 +19,9 @@ h1{font-weight:680;font-size:clamp(32px,3vw,46px)}
 .domains button[aria-pressed=true],.domains button:hover{border-color:var(--red);color:var(--red)}
 #profile{gap:10px;font-size:15px;color:var(--text);justify-content:space-between;padding:20px 0 16px}
 #profile small{display:block;margin-top:3px}
-#copyRoute{flex:none;background:var(--red);color:white;border-radius:8px;padding:9px 18px;font-size:15px;font-weight:550}
+#copyRoute,#copyPlan{flex:none;background:var(--red);color:white;border-radius:8px;padding:9px 18px;font-size:15px;font-weight:550}
 #routeFeedback:not(:empty){color:var(--red);font-size:14px;margin:0 0 12px}
-#routeBrief{width:100%;height:180px;line-height:1.65;margin:0 0 12px}
+#routeBrief,#planBrief{width:100%;height:180px;line-height:1.65;margin:0 0 12px}
 #subroute:not([hidden]){display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:14px;margin:-6px 0 18px;color:var(--muted)}
 #subroute button{padding:6px 10px;border-radius:6px;color:var(--text)}
 #subroute button:hover,#subroute button[aria-pressed=true]{background:#f6e6dc;color:var(--red);font-weight:600}
@@ -34,6 +35,34 @@ h1{font-weight:680;font-size:clamp(32px,3vw,46px)}
 .board{display:grid;grid-template-columns:43% 57%;border:1px solid var(--line);background:#fff;border-radius:16px;box-shadow:0 6px 28px #302f2805}
 .board>div{min-width:0;padding:clamp(19px,2.35vw,32px)}
 .choose{border-right:1px solid var(--line)}
+.planner{grid-template-columns:55% 45%;margin-bottom:32px}
+.planner h2{font-size:21px;letter-spacing:0}
+.planner .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:16px 0 24px;font-size:14px}
+.wide{grid-column:1/-1}
+.planner input{display:block;width:100%;height:40px;padding-inline:11px;background:#faf9f6}
+.fields input{margin-top:4px}
+.planner input:focus{outline:2px solid var(--red);outline-offset:1px;background:white}
+.planner input::placeholder{color:#76726b}
+.planner button:disabled{visibility:hidden}
+.stepRow{display:grid;grid-template-columns:24px 4fr 5fr 24px;gap:10px;align-items:center;margin-top:10px}
+.stepRow span{font:italic 18px Georgia,serif;white-space:nowrap;color:var(--red)}
+.stepRow button{font-size:19px;color:var(--muted)}
+.stepRow button:hover{color:var(--red)}
+.headings{margin:14px 0 -6px;font-size:14px}
+.headings b{font-weight:400}
+.headings b:first-child{grid-column:2}
+.send{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin-top:24px}
+#planBrief{margin-top:10px}
+.method p,.method dd{color:var(--text);font-size:15px}
+.method>p{margin-top:8px}
+.method dl{margin:18px 0}
+.method dl div{display:grid;grid-template-columns:94px 1fr;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.method dt{font-weight:600}
+.method dd{margin:0}
+.method .calibration{padding:16px 20px}
+.method .link{display:inline-block;margin-top:6px;color:#29463b}
+.method .link:hover{text-decoration:underline}
+#cases{border-top:1px solid var(--line)}
 #question{font-size:clamp(19px,1.6vw,24px);line-height:1.44;margin-bottom:20px}
 .switches{gap:20px}
 .switches button,.link{color:var(--muted);font-size:14px;padding:4px 0}
@@ -56,7 +85,7 @@ input[type=checkbox]{height:17px;width:17px;margin:0;cursor:pointer;accent-color
 #basket button{background:#efeee9;padding:4px 10px;border-radius:6px;color:var(--text);font-size:13px}
 #basket button:hover{color:var(--red);background:var(--warm)}
 #copy{color:var(--red);border:1px solid currentColor;border-radius:8px;padding:7px 16px;font-weight:550;margin-right:12px}
-#copyRoute:hover,#copy:enabled:hover{background:#772a19;color:white}
+#copyPlan:hover,#copyRoute:hover,#copy:enabled:hover{background:#772a19;color:white}
 #copy:disabled{opacity:.45;cursor:default}
 #feedback{color:var(--muted);font-size:13px}
 #brief{width:100%;height:140px;line-height:1.65;margin-top:12px}
@@ -91,7 +120,8 @@ input[type=checkbox]{height:17px;width:17px;margin:0;cursor:pointer;accent-color
 @media(max-width:1070px){
   .figures{gap:14px}.figures div+div{padding-left:14px}
   #route button{padding-inline:8px;gap:7px;font-size:15px}
-  .board{grid-template-columns:45% 55%}
+  .board:not(.planner){grid-template-columns:45% 55%}
+  .method dl div{display:block;padding:8px 0}
   .switches{justify-content:space-between;gap:3px}
   .openMetric{grid-template-columns:32px 1fr;padding:8px;gap:2px 5px}
   .openMetric small:last-child{grid-column:2}
@@ -124,11 +154,20 @@ input[type=checkbox]{height:17px;width:17px;margin:0;cursor:pointer;accent-color
  .examples{gap:4px 16px}
  #subroute:not([hidden]){gap:4px}
  #subroute strong{width:100%}
+ .stepRow{grid-template-columns:24px minmax(0,1fr) 26px;gap:6px;align-items:start;margin-top:14px}
+ .stepRow span,.stepRow button{grid-row:1;align-self:center}
+ .stepRow button{grid-column:3}
+ .stepRow input{grid-column:2;font-size:16px}
+ .headings{display:none}
+ .planner .fields{grid-template-columns:1fr;margin-top:12px}
+ .fields input{font-size:16px}
+ .method dl div{display:grid;grid-template-columns:80px 1fr;font-size:15px}
+ nav{gap:15px;font-size:13px}
 }
 @media screen and (max-width:840px){#copyRoute{margin-top:10px}}
 @media screen and (max-width:375px){h1{font-size:7.9vw}}
 @media print{
- #copy,#copyRoute,#routeFeedback,#routeBrief,#restore,#feedback,#brief,.filters,.switches,.domains button:not([aria-pressed=true]){display:none}
+ #copy,#copyRoute,#routeFeedback,#routeBrief,#restore,#feedback,#brief,.filters,.switches,.domains button:not([aria-pressed=true]),.planner button,.send,#planBrief{display:none}
  #candidates{max-height:none}
  .board>div{padding:10px}
  .board{box-shadow:none}

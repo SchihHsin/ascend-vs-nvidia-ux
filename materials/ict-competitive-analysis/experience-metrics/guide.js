@@ -147,15 +147,18 @@
     }
     return lines.join("\n");
   }
-  async function copy(full){
-    const brief=instruction(full),area=$(full?"routeBrief":"brief"),feedback=full?"routeFeedback":"feedback";
+  async function copyText(brief,area,feedback,success){
     area.value=brief;area.hidden=true;
     try{
       await navigator.clipboard.writeText(brief);
-      text(feedback,full?"已复制整条旅程，粘贴到项目对话即可。":"已复制本步，粘贴到项目对话即可。");
+      text(feedback,success);
     }catch{
       area.hidden=false;area.select();text(feedback,"请手动复制下方文字。");
     }
+  }
+  function copy(full){
+    copyText(instruction(full),$(full?"routeBrief":"brief"),full?"routeFeedback":"feedback",
+      full?"已复制整条旅程，粘贴到项目对话即可。":"已复制本步，粘贴到项目对话即可。");
   }
   $("copy").onclick=()=>copy(false);
   $("copyRoute").onclick=()=>copy(true);
@@ -222,5 +225,76 @@
     lab.append(note);panel.append(lab);
     line("避免误判",m.trap);line("设计建议",m.action);
   }
+  // 通用任务按动作和完成标准组织，不读取案例库的勾选状态。
+  const inputs=["actor","start","objective","products","limits"];
+  const fields=()=>Array.from($("planner").querySelectorAll("input"));
+  const steps=() => Array.from($("steps").children);
+  function edited(){
+    $("planBrief").hidden=true;
+    text("planFeedback","仅复制指令，不上传内容。");
+    text("fillExample","填入知识库示例");
+    $("fillExample").disabled=fields().some(input=>input.value.trim());
+  }
+  function renumber(){
+    steps().forEach((row,i)=>{
+      const [num,action,success,remove]=row.children;
+      num.textContent=String(i+1).padStart(2,"0");
+      action.setAttribute("aria-label","第 "+(i+1)+" 步的用户动作");
+      success.setAttribute("aria-label","第 "+(i+1)+" 步的完成标准");
+      remove.setAttribute("aria-label","删除第 "+(i+1)+" 步");
+      remove.disabled=$("steps").childElementCount===1;
+    });
+    edited();
+  }
+  function addStep(action="",success=""){
+    const row=element("div",undefined,"stepRow");
+    row.append(element("span"));
+    for(const [hint,value] of [["用户动作",action],["能观察到什么结果？",success]]){
+      const input=element("input");
+      input.placeholder=hint;input.value=value;input.required=true;row.append(input);
+    }
+    row.append(button("×",()=>{row.remove();renumber()}));
+    $("steps").append(row);
+    renumber();
+    return row.querySelector("input");
+  }
+  $("fillExample").onclick=()=>{
+    if($("fillExample").textContent==="清除示例"){
+      inputs.forEach(id=>$(id).value="");
+      $("steps").replaceChildren();
+      addStep();addStep();return;
+    }
+    const example=["一线客服","帮助中心首页","找到适用的换货流程并分享给客户","知识库 A、知识库 B","同一订单类型，客服只读权限"];
+    inputs.forEach((id,i)=>$(id).value=example[i]);
+    $("steps").replaceChildren();
+    addStep("搜索换货流程","找到与订单类型匹配的条目");
+    addStep("核对适用条件","确认换货时限和所需凭证");
+    addStep("复制公开链接","未登录也能打开同一条目");
+    $("fillExample").disabled=false;
+    text("fillExample","清除示例");
+  };
+  $("planner").oninput=edited;
+  $("addStep").onclick=()=>addStep().focus();
+  addStep();addStep();
+  $("copyPlan").onclick=()=>{
+    const missing=fields().find(el=>el.required&&!el.value.trim());
+    if(missing){
+      text("planFeedback","请补全角色、起点、目标和每步的动作与完成标准。");
+      missing.focus();return;
+    }
+    const lines=["$competitive-analysis 请按通用旅程评估 v"+$("bank").dataset.method+" 做竞品分析。",
+      "角色、起点和任务如下，未指定的业务条件先和我核对。"];
+    inputs.forEach((id,i)=>{
+      const value=$(id).value.trim();
+      if(value)lines.push(["角色","起点","任务","对比对象","共同条件"][i]+"："+value);
+    });
+    steps().forEach((row,i)=>{
+      const [action,success]=row.querySelectorAll("input");
+      lines.push((i+1)+" · "+action.value.trim()+"；完成标准："+success.value.trim());
+    });
+    lines.push("先按每步目标选择适用维度，提出具体检查点、统一判定标准和证据要求，不套用领域案例。用 scripts/journey.py --plan 预检计划，等我确认后再走查。",
+      "按相同初态逐家连续操作，记录前态、动作、反馈、后态与原图。受阻或只有资料时如实标明，未知不填零，不执行未授权变更。按确认的计划用 scripts/journey.py --record 配合 --plan 复核，交付含旅程、触点分、原图和建议的 HTML。");
+    copyText(lines.join("\n"),$("planBrief"),"planFeedback","已复制。粘贴到装有 Skill 的项目对话中。");
+  };
   route();
 })();

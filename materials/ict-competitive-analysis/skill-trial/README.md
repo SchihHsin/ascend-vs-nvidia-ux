@@ -19,11 +19,25 @@
 
 > $competitive-analysis continue 课程建议原字保留。只改论坛，给入口旁加一句说明，更新验证办法。
 
-其他项目可把 [独立压缩包](../../../output/competitive-analysis-qcc.zip) 解到项目的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code），确保下一层是 `competitive-analysis/SKILL.md`。原有同名版本请先备份，勿叠放。脚本要求 Python 3.9+；本地视频抽帧另需 FFmpeg，字幕定位和其他脚本不需要。包内有指标定义，不含试评原图、访谈记录或视频。包校验值 SHA-256：`1b8c284deb41cc6b01fff7eff8f0b5954863b8934bb7d5124d2d60f424bfeb0e`。
+其他项目可把 [独立压缩包](../../../output/competitive-analysis-qcc.zip) 解到项目的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code），确保下一层是 `competitive-analysis/SKILL.md`。原有同名版本请先备份，勿叠放。脚本要求 Python 3.9+；本地视频抽帧另需 FFmpeg，字幕定位和其他脚本不需要。包内有指标定义，不含试评原图、访谈记录或视频。包校验值 SHA-256：`406c555495f22b183330884243b05623015c4de385ebd5ae95c5f4b1880c78b0`。
+
+### 通用旅程评估 · v0.2 试行
+
+打开 [旅程评估手册](../../../reports/ict-competitive-analysis-experience-metrics.html)。填写角色、起点、目标、用户动作与完成标准（也可填入示例），点「复制任务给 Skill」。AI 在取证前按适用维度给出具体检查点，确认后逐家实走。无需预选领域。六个维度和计分边界见[方法说明](../../../.agents/skills/competitive-analysis/references/rubric.md)。
+
+[新版计算运维示例](../../../reports/ict-competitive-analysis-compute-ops/journey-method.html)用原型走查的原始证据演示四个维度的等权复算：[检查计划](../journey-trial/method-plan.json)随每一步改变需要辨认的对象和读数。分差来自任务连续性；版本间分母不同，不能把分数变化解释成效率提升。这是已有记录的复算，不是新一轮真实用户测试。
+
+先按下文的 replay.cjs 取得原型记录和截图，再运行：
+
+```sh
+python3 -B .agents/skills/competitive-analysis/scripts/journey.py --plan materials/ict-competitive-analysis/journey-trial/method-plan.json
+python3 -B materials/ict-competitive-analysis/journey-trial/method.py /tmp/ops-walk --output /tmp/ops-walk/method.html --record /tmp/ops-walk/method.json
+python3 -B .agents/skills/competitive-analysis/scripts/journey.py --record /tmp/ops-walk/method.json --plan materials/ict-competitive-analysis/journey-trial/method-plan.json
+```
 
 ### AI 可观测体验指标 · 2026-12-27 · v0.1
 
-[打开指标手册与计算运维试评](../../../reports/ict-competitive-analysis-experience-metrics.html)。在四个领域、24 个可选触点中选取指标，点「复制整条旅程」或「仅复制本步」。算子开发按[参考报告](../../../reports/ascend-vs-nvidia-operator-learning-subjourney.html)的七阶段展开，第二阶段“上手引导”下钻五步。11 项通用、32 项领域指标的定义与程序共用同一套 [指标库](../../../.agents/skills/competitive-analysis/assets/metrics/)，详见 [评分口径](../../../.agents/skills/competitive-analysis/references/metrics.md)和[连续走查](../../../.agents/skills/competitive-analysis/references/journey.md)。
+[打开指标手册与计算运维试评](../../../reports/ict-competitive-analysis-experience-metrics.html#cases)。仅作案例参考。在四个领域、24 个可选触点中选取指标，点「复制整条旅程」或「仅复制本步」。算子开发按[参考报告](../../../reports/ascend-vs-nvidia-operator-learning-subjourney.html)的七阶段展开，第二阶段“上手引导”下钻五步。11 项通用、32 项领域指标的定义与程序共用同一套 [指标库](../../../.agents/skills/competitive-analysis/assets/metrics/)，详见 [评分口径](../../../.agents/skills/competitive-analysis/references/metrics.md)和[连续走查](../../../.agents/skills/competitive-analysis/references/journey.md)。
 
 沿用 [计算运维的原证据](../compute-ops/review-v2.json) 与 B 版原图，仅新增 [F2 观察记录](../experience-metrics/ops-F2.json)。O03 两方均 4/4；O04 在所示连接面板中 Cisco 0/2、NetQ 2/2。O05、G04 缺专门的 PFC 数据和操作过程，共同可测 2/4，不出均分。另一次隔离试用仅给业务问题和两张原图，AI 选项与判定一致。单次复现不代表已完成人工校准，也不回填 A/B 原始结果。
 
@@ -35,7 +49,7 @@ python3 -B .agents/skills/competitive-analysis/scripts/ux_metrics.py --record ma
 python3 -B materials/ict-competitive-analysis/experience-metrics/build.py --check
 ```
 
-最后一条去掉 `--check` 可离线更新手册和试评 JSON。当前共 54 项回归测试，含 13 项评分测试和 12 项旅程测试；下文计数为各历史版本当时的记录。
+最后一条去掉 `--check` 可离线更新手册和试评 JSON。当前共 65 项回归测试，含 13 项旧版评分、12 项旅程和 11 项通用评估测试；下文计数为各历史版本当时的记录。
 
 ### 计算运维 · 按用户旅程逐步核对
 

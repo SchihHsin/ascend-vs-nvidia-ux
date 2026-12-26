@@ -38,6 +38,7 @@ def names(item, key, allow_empty=False):
 
 def validate(doc):
     require(isinstance(doc, dict), "需要 JSON 对象")
+    require(type(doc.get("synthetic", False)) is bool, "synthetic 请用布尔值")
     scope = doc.get("scope")
     fields(scope, "decision role conditions acceptance", "范围")
     products = names(scope, "products")
@@ -50,8 +51,13 @@ def validate(doc):
         for key in group:
             require(re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", key), f"无效编号：{key}")
     require(not evidence.keys() & findings.keys(), "证据与结论不能重号")
+    if "rubric" in scope:
+        from rubric import validate_scope
+        validate_scope(doc)
     for key, row in evidence.items():
         fields(row, "product task kind source location date context observed", key)
+        if "synthetic" in row:
+            require(row["synthetic"] is doc.get("synthetic", False), "合成演示与真实证据必须分开")
         for field in ("caption", "image_gap"):
             if field in row:
                 fields(row, field, key)
@@ -85,6 +91,8 @@ def validate(doc):
             assess(doc, row)
         covered.add(row["task"])
         require(row["status"] in ("观察", "操作实测", "假设", "证据不足"), f"{key} 判断类型无效")
+        if doc.get("synthetic"):
+            require(row["status"] in ("假设", "证据不足"), "合成演示不能作为观察或实测")
         direct = {"实操", "视频", "截图", "文档", "抽帧"}
         if row["status"] == "操作实测":
             direct = {"实操"}
@@ -104,6 +112,7 @@ def read(path):
 
 
 def compare(old, new, approved, rescope):
+    require(old.get("synthetic", False) == new.get("synthetic", False), "演示与实际走查须分开建档")
     scope_change = old["scope"] != new["scope"]
     require(not scope_change or rescope, "范围改变，需要业务方重新确认")
     def changed(group):

@@ -117,9 +117,8 @@ revealJourney();
     return "".join(blocks)
 
 
-def heatmap(doc, result):
-    from ux_metrics import library
-    _, catalog = library()
+def heatmap(doc, result, has_images):
+    from ux_metrics import criteria
     products = doc["scope"]["products"]
     columns = "".join(f'<th>{esc(p)}</th>' for p in products)
     rows = []
@@ -130,6 +129,7 @@ def heatmap(doc, result):
         for j, key in enumerate(keys):
             f = doc["findings"][key]
             point = result["points"][key]
+            catalog = criteria(doc, f) if point["comparable"] else {}
             cells = []
             for p in products:
                 v = (point["totals"] or {}).get(p)
@@ -142,24 +142,35 @@ def heatmap(doc, result):
             path = " · ".join(dict.fromkeys(point["modes"].values()))
             rows.append(f'<tr>{group}<td><a href="#finding-{key}">{esc(f["task"])} ↗</a></td>'
                         f'<td>{path}</td><td>{count}</td>{"".join(cells)}</tr>')
+    contents = "原图和打分依据" if has_images else "记录和打分依据"
     return f"""<section id="heatmap"><h2>触点热力图</h2>
-        <p class="jrn-info">点击触点查看原图和打分依据。共同可测为双方均有证据的指标数 / 适用指标数。横线表示未汇总，不是零分。</p>
+        <p class="jrn-info">点击触点查看{contents}。共同可测为双方均有证据的指标数 / 适用指标数。横线表示未汇总，不是零分。</p>
         <div class="jrn-scroll" tabindex="0"><table><thead><tr><th>阶段</th><th>触点</th>
         <th>路径依据</th><th>共同可测</th>{columns}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>
         <small>色阶仅用于定位：低于 66、66 至不足 80、80 至 100。分数反映任务支持程度，不代表满意度或用时。</small></section>"""
 
 
-def overview(doc):
+def overview(doc, has_images):
     result = profile(doc)
     n = len(result["points"]) - len(result["cross"])
     total = sum(s["scored"] for s in result["stages"])
+    plan = doc["scope"].get("rubric")
+    intro = ""
+    if plan:
+        from rubric import DIMENSIONS
+        active = {k for step in plan["steps"].values() for k in step["checks"]}
+        axes = "、".join(d["name"] for k, d in DIMENSIONS.items() if k in active)
+        intro = f'<p class="jrn-info">任务目标：{esc(plan["goal"])}</p>'
+        if axes:
+            intro += f'<p class="jrn-info">本次评估：{axes}。点击下方触点，查看该步的完成标准、评分和证据。</p>'
     return (f'<section id="journey"><header><h2>用户旅程</h2><small>{len(result["stages"])} 个阶段 · '
-            f'{n} 个主线触点 · {total} 个有综合分</small></header>{stage_map(doc, result)}'
+            f'{n} 个主线触点 · {total} 个有综合分</small></header>{intro}{stage_map(doc, result)}'
             '<p class="jrn-info">阶段分取全部所属触点的等权均值。任一触点缺分，阶段留空，曲线不跨缺口连线。贯穿项单列。</p>'
-            f'{children(doc, result)}</section>{heatmap(doc, result)}'), result["points"]
+            f'{children(doc, result)}</section>{heatmap(doc, result, has_images)}'), result["points"]
 
 
-def path_panel(doc, f, point):
+def path_panel(doc, key, point):
+    f = doc["findings"][key]
     rows = []
     for p in doc["scope"]["products"]:
         links = []
@@ -169,8 +180,14 @@ def path_panel(doc, f, point):
                 body = " → ".join(esc(e[x]) for x in ("before", "action", "after"))
             else:
                 body = esc(e["location"])
-            links.append(f'<div><small>{k} · {esc(e["kind"])}</small>　{body}</div>')
+            kind = "合成演示" if doc.get("synthetic") else e["kind"]
+            links.append(f'<div><small>{k} · {esc(kind)}</small>　{body}</div>')
         score = f' · {num(point["totals"][p])} 分' if point["totals"] else ''
         rows.append(f'<div><b>{esc(p)}{score}</b>{"".join(links)}</div>')
-    return (f'<strong>{esc(f["walk"]["question"])}</strong>'
+    plan = doc["scope"].get("rubric")
+    target = ""
+    if plan:
+        success = plan["steps"][key]["success"]
+        target = f'<p class="jrn-info">完成标准：{esc(success)}</p>'
+    return (f'<strong>{esc(f["walk"]["question"])}</strong>{target}'
             f'<div class="jrn-path">{"".join(rows)}</div>')

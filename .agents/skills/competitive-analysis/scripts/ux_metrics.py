@@ -110,10 +110,21 @@ def observe(spec, record, product, doc, finding):
     return dict(record, score=score, raw=raw)
 
 
-def assess(doc, finding):
-    """检查一条判断。只对全部适用项均有共同证据的任务作等权汇总。"""
-    groups, specs = library()
+def criteria(doc, finding):
+    """新旅程使用任务自带的口径，历史记录仍使用原版指标库。"""
     plan = finding["assessment"]
+    if "rubric" in doc["scope"]:
+        from rubric import VERSION as method, specs
+        require(isinstance(plan, dict) and plan.keys() == {"version", "step", "condition", "metrics"}
+                and plan["version"] == method and words(plan["step"]) and words(plan["condition"]),
+                "v0.2 需指定步骤、共同条件及逐维度结果")
+        step = doc["scope"]["rubric"]["steps"].get(plan["step"])
+        require(step and step["task"] == finding["task"], "判断与计划不一致")
+        definitions = specs(step)
+        require(isinstance(plan["metrics"], dict) and plan["metrics"]
+                and plan["metrics"].keys() == definitions.keys(), "不得增删已定维度，缺证据请记未知")
+        return definitions
+    groups, catalog = library()
     require(isinstance(plan, dict) and set(plan) == {"version", "domain", "condition", "metrics"}
             and plan.get("version") == VERSION and plan.get("domain") in DOMAINS
             and words(plan.get("condition")), "需指定正确的指标版本、领域和共同取证条件")
@@ -121,11 +132,19 @@ def assess(doc, finding):
     valid = {s["id"] for key in ("general", plan["domain"]) for s in groups[key]["metrics"]}
     require(isinstance(rows, dict) and 1 <= len(rows) <= 5 and rows.keys() <= valid,
             "请在该领域或通用库选择 1–5 项指标")
+    return {mid: catalog[mid] for mid in rows}
+
+
+def assess(doc, finding):
+    """检查一条判断。只对全部适用项均有共同证据的任务作等权汇总。"""
+    specs = criteria(doc, finding)
+    rows = finding["assessment"]["metrics"]
     products = doc["scope"]["products"]
     results, excluded, common = {}, {}, 0
     for mid, row in rows.items():
         require(isinstance(row, dict), mid + " 记录无效")
         if set(row) == {"exclude"}:
+            require("rubric" not in doc["scope"], mid + " 计划内维度不能事后剔除，需重审计划")
             require(words(row["exclude"]), mid + " 不适用需说明共同原因")
             excluded[mid] = row["exclude"]
             continue

@@ -87,7 +87,7 @@ def observation(key, item, images, embedded, walking=False):
         note += '<small>起点 / 动作 / 终点（秒） ' + " / ".join(map(str, item["seconds"])) + "</small>"
     detail = " · ".join(escape(item[k]) for k in ("date", "context"))
     return f"""<article data-ref="{key}">
-      <div class="legend"><b>{escape(item['product'])}</b><small>{key} · {escape(item['kind'])}</small></div>
+      <div class="legend"><b>{escape(item['product'])}</b><small>{key} · {"合成演示" if item.get("synthetic") else escape(item['kind'])}</small></div>
       {visual}<p>{escape(item['observed'])}</p>{note}
       <div class="meta"><span>{loc}</span><br>{source_label(item['source'])} · {detail}</div>
     </article>"""
@@ -124,6 +124,10 @@ def comparison(row, evidence, images, embedded, products=()):
 def build(doc, images, summary, edition, notes=""):
     template = Path(__file__).resolve().parents[1] / "assets/task-report.html"
     scope = doc["scope"]
+    evidence = doc["evidence"]
+    if doc.get("synthetic"):
+        edition = "合成演示 · 非产品实测　" + edition
+        evidence = {k: dict(v, synthetic=True) for k, v in evidence.items()}
     index = image_index(doc["evidence"], images)
     unused = index.keys() - {ref for row in doc["findings"].values() for ref in row["refs"]}
     if unused:
@@ -134,7 +138,7 @@ def build(doc, images, summary, edition, notes=""):
     order = doc["findings"]
     if "journey" in scope:
         from journey_html import overview, path_panel
-        intro, points = overview(doc)
+        intro, points = overview(doc, bool(index))
         order = points
         parts.append(intro)
         nav.append('<a href="#journey">用户旅程</a><a href="#heatmap">触点热力图</a>')
@@ -143,8 +147,8 @@ def build(doc, images, summary, edition, notes=""):
         row = doc["findings"][key]
         text = {k: escape(v) for k, v in row.items() if isinstance(v, str)}
         nav.append(f'<a href="#finding-{key}">{text["task"]}</a>')
-        refs = path_panel(doc, row, points[key]) if "journey" in scope else ""
-        refs += comparison(row, doc["evidence"], index, embedded, scope["products"])
+        refs = path_panel(doc, key, points[key]) if "journey" in scope else ""
+        refs += comparison(row, evidence, index, embedded, scope["products"])
         if "assessment" in row:
             from metric_html import score_panel
             refs += score_panel(doc, row)

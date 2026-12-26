@@ -4,14 +4,47 @@
 <body id="overview">
 <div class="bar"><div class="wrap">
 <a class="brand" href="#overview"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>竞速圈 <span class="sep">/</span> 体验研究</a>
-<nav aria-label="手册"><a href="#overview" aria-current="location">指标库</a><a href="#trial">计算运维试评</a><a href="#rules">评分与校准</a></nav>
+<nav aria-label="手册"><a href="#overview" aria-current="location">通用旅程评估</a><a href="#cases">领域案例库</a><a href="#trial">计算运维试评</a><a href="#rules">评分与校准</a></nav>
 <button id="print">打印当前页</button>
 </div></div>
 <main class="wrap">
 <div class="lead">
-  <div><div class="kicker">泛 ICT 领域　/　竞品分析 <span>v@@VERSION@@ · 试行</span></div>
-  <h1>AI 可观测体验指标体系</h1>
-  <p>按用户的操作顺序，让 AI 逐步取证、评分。可调整每步的指标，再复制整条旅程或单个任务给 Skill。</p>
+  <div><div class="kicker">泛 ICT 领域　/　竞品分析 <span>v@@METHOD@@ · 试行</span></div>
+  <h1><span>从用户旅程出发，</span><span>逐步评估体验</span></h1>
+  <p>先写清用户每一步要做什么、怎样算完成。把任务发给 Skill，由 AI 提出可核验的检查项，你确认后再逐步走查和评分。</p>
+  <div class="examples"><a href="ict-competitive-analysis-compute-ops/journey-method.html">通用方法示例 · 计算运维原型 ↗</a></div>
+  </div>
+</div>
+<div class="planner board">
+  <div class="choose" id="planner">
+    <div class="planTitle"><h2>定义任务</h2><button id="fillExample" class="link">填入知识库示例</button></div>
+    <div class="fields">
+      <label>用户角色<input id="actor" placeholder="谁在操作？" required></label>
+      <label>起点<input id="start" placeholder="从哪个页面、状态开始？" required></label>
+      <label class="wide">任务目标<input id="objective" placeholder="最终要解决什么问题？" required></label>
+      <label>对比对象 <small>选填</small><input id="products" placeholder="产品、版本或原型"></label>
+      <label>共同条件 <small>选填</small><input id="limits" placeholder="权限、设备、数据范围等"></label>
+    </div>
+    <div class="planTitle"><h2>拆解步骤</h2><button id="addStep" class="link">＋ 添加一步</button></div>
+    <div class="stepRow headings"><b>用户动作</b><b>完成标准</b></div>
+    <div id="steps"></div>
+    <div class="send"><button id="copyPlan">复制任务给 Skill</button><small id="planFeedback" role="status">仅复制指令，不上传内容。</small></div>
+    <textarea id="planBrief" aria-label="可复制的通用旅程任务" readonly hidden></textarea>
+  </div>
+  <div class="method">
+    <h2>六个通用维度</h2>
+    <p>每步只看适用的维度。具体检查项取决于当前任务。</p>
+    <dl>@@AXES@@</dl>
+    <div class="calibration"><h3>同一维度，不同检查项</h3>
+      <p>例如评估任务连续性：运维工程师切换端口后，时间筛选有没有保留？开发者从教程打开样例时，版本是否仍匹配？</p>
+      <a href="#rules" class="link">查看评分规则 ↓</a>
+    </div>
+  </div>
+</div>
+<div id="cases" class="lead">
+  <div><div class="kicker">历史参考 <span>v@@VERSION@@</span></div>
+  <h2>领域案例库</h2>
+  <p>从已有旅程查看检查点、证据和试算。案例只供参考，新任务无需套用。</p>
   <div class="examples"><strong>计算运维示例</strong>
     <a href="ict-competitive-analysis-compute-ops/journey.html">原型实操 ↗</a>
     <a href="ict-competitive-analysis-compute-ops/journey-public.html">Cisco / NetQ 资料还原（非实测）↗</a>
@@ -47,36 +80,37 @@
   </div>
 </div>
 <section id="trial">
-  <div class="kicker">取证示例　/　计算运维</div>
+  <div class="kicker">历史试评　/　计算运维 · v@@VERSION@@</div>
   <h2>看到两端收发，能判断谁发出了暂停帧吗？</h2>
   @@EXAMPLE@@
 </section>
 <section id="rules">
-  <div class="kicker">方法说明　/　v@@VERSION@@</div><h2>分数怎么来，什么时候不算？</h2>
-  <details class="basis"><summary>选指标时，怎样从用户需求出发？</summary>
-    <p>先问用户要解决哪个问题，再选信息、交互或视觉层面的证据。下面的七类需求用于挑选指标，不单独计分。</p>
-    <div id="dimensions"></div>
-  </details>
+  <div class="kicker">通用旅程评估　/　v@@METHOD@@</div><h2>分数怎么来，什么时候不算？</h2>
   <div class="rules">
-    <div><h3>01　先确定要比什么</h3><p>限定同一角色、权限、任务、起止状态、设备和视口。由设计师确定最影响决策的 1–5 项；提前约定同义词、判断范围和分母。观察后不要为改变排名临时换项。</p></div>
+    <div><h3>01　先确定要比什么</h3><p>限定同一角色、权限、任务、起止状态和设备。按每步的完成标准选择适用维度，写出可观察的检查点、证据要求和判定条件。双方采用同一份确认过的计划。</p></div>
     <div><h3>02　让证据回答问题</h3><p>截图和抽帧只核对可见画面；文档只验证指定章节怎么写；操作步数、跨页保留和状态变化需要完整实操或连续录像。AI 摘录原文、位置和动作顺序，脚本检查引用并计算。</p></div>
-    <div><h3>03　区分否、未知和不适用</h3><p>完整范围内确实缺少才记“否”。看不全、状态不对、权限受限均记“未知”，任一检查点未知则整项不计分。仅当所有对象都不需要这项时，写明理由后从分母中排除。</p></div>
-    <div><h3>04　先报告覆盖，再看分数</h3><p>检查项按满足比例计分，次数指标从最佳到最差线性递减。共同可测数 ÷ 适用数表示覆盖率。每个触点至少 @@MIN@@ 项适用指标且全部可比才取均分。阶段内各触点都有分才等权平均，缺分处不连线。</p></div>
+    <div><h3>03　同一维度内计算满足比例</h3><p>满足数 ÷ 检查点数 × 100。只有查全且确实不符合才记“否”；有一项未知，该维度暂不计分，不能用零代替。操作效率按约定的次数口径单独计算。</p></div>
+    <div><h3>04　从维度汇总到触点、阶段</h3><p>至少 @@MIN@@ 个适用维度且各方证据齐全才取维度分的等权平均，不因检查点更多而加权。阶段内各触点都有分才取触点等权均值，缺分处不连线。数值不代表真实用户感受。</p></div>
   </div>
+  <details class="basis"><summary>操作效率如何按次数计分？</summary>
+    <p>按任务预选一种口径，依照连续操作记录计数。操作步数（G04）：@@ACTIONS@@。跨工具切换（G05）：@@SWITCHES@@。只有截图或中途受阻时不能推算操作数。</p>
+  </details>
   <div class="calibration">
     <h3>如何验证这套指标真的有用？</h3>
     <p>先为每个领域选一个高频任务，采集正常、失败、受阻三类材料。两位设计师独立标注，分歧先回看原件。把相同材料交给 AI 独立判断三次，逐点对照“是、否、未知”，分别统计与人工一致率、三次一致率和把未知误判成否的次数。</p>
     <p>再请目标用户完成同一任务，记录找错对象、反读方向、返工和实际用时。若高分界面仍频繁误读，先调整检查点，再换未用过的样本复测。当前阈值与权重均为试行规则，尚未完成用户验证。</p>
   </div>
-  <details class="basis"><summary>旅程依据与适用范围</summary>
+  <details class="basis"><summary>历史案例的分类依据与适用范围 · v@@VERSION@@</summary>
+    <p>下列七类需求仅用于检索旧版指标。历史试评沿用原指标均分口径，不与新版的维度均分直接比较。</p>
+    <div id="dimensions"></div>
     <p>计算运维：沿用《训练变慢，拓扑上先查哪个端口？》的三项任务，试评使用其 C2、N2 原图和 C4、N6 文档记录。计算开发者：参考<a href="ascend-vs-nvidia-operator-learning-subjourney.html">算子开发旅程</a>，在上手引导阶段展开学习子旅程，不带入原有评分。</p>
     <p>无线运维：按访谈提出的工单、智能体、GIS 和人工接管线索拟定。华为云：沿用官网与控制台分开分析的要求，选型估价任务为建议场景。两条均需领域设计师确认。</p>
     <p>通用操作步数与工具切换次数参考原开发者旅程的 DJFI 锚点。其余检查点从领域任务重新定义，不是既有 KEI 标准，也不测满意度、真实成功率或完整竞品分析用时。</p>
   </details>
 </section>
-<footer><div>竞速圈 · 泛 ICT 竞品分析　/　试行版 v@@VERSION@@</div><a href="#overview">返回指标库 ↑</a></footer>
+<footer><div>竞速圈 · 泛 ICT 竞品分析　/　试行版 v@@METHOD@@</div><a href="#overview">返回通用旅程 ↑</a></footer>
 </main>
-<script type="application/json" id="bank" data-version="@@VERSION@@">@@DATA@@</script>
+<script type="application/json" id="bank" data-version="@@VERSION@@" data-method="@@METHOD@@">@@DATA@@</script>
 <script>@@SCRIPT@@</script>
 @@VIEWER@@
 </body></html>
