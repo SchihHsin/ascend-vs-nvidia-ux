@@ -145,7 +145,7 @@ def main():
     select = parser.add_mutually_exclusive_group(required=True)
     select.add_argument("--domain", choices=DOMAINS, help="列出该领域的旅程或推荐项")
     select.add_argument("--record", help="复算 review JSON 中的所有 assessment")
-    parser.add_argument("--step", type=int, help="从 1 开始的旅程序号")
+    parser.add_argument("--step", type=int, help="从 1 开始；developer 仅查上手引导内的 5 步，完整主线用 journey.py")
     args = parser.parse_args()
     try:
         groups, catalog = library()

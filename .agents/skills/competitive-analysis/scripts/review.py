@@ -92,6 +92,9 @@ def validate(doc):
             supported = {evidence[r]["product"] for r in refs if evidence[r]["kind"] in direct}
             require(products <= supported, f"{key} 缺对应产品的直接依据，需缩小判断或标明证据不足")
     require(tasks == covered, f"遗漏任务：{sorted(tasks - covered)}")
+    if "journey" in scope or any("walk" in row for row in findings.values()):
+        from journey import profile
+        profile(doc)
 
 
 def read(path):

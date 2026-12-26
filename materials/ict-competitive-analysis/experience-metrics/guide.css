@@ -4,6 +4,9 @@
 .lead,.figures,#profile,.switches,.filters,.planTitle,#basket,.labtop,.point,.choices{display:flex;align-items:center}
 .lead{justify-content:space-between;gap:28px;padding:38px 0 36px}
 .lead p{font-size:16px;color:var(--text);margin-top:10px}
+.examples{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;font-size:14px;margin-top:14px}
+.examples a,.basis a{color:var(--red);font-weight:550}
+.examples a:hover,.basis a:hover{text-decoration:underline;text-underline-offset:4px}
 h1{font-weight:680;font-size:clamp(32px,3vw,46px)}
 .kicker,.tagline{font-weight:600;color:var(--red);font-size:14px;letter-spacing:.04em;margin-bottom:10px}
 .kicker span{font-size:13px;font-weight:500;background:#eceae3;padding:4px 10px;color:#626058;border-radius:5px;margin-left:10px}
@@ -14,13 +17,20 @@ h1{font-weight:680;font-size:clamp(32px,3vw,46px)}
 .domains button{padding:6px 0 14px;font-size:18px;font-weight:550;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
 .domains button[aria-pressed=true],.domains button:hover{border-color:var(--red);color:var(--red)}
 #profile{gap:10px;font-size:15px;color:var(--text);justify-content:space-between;padding:20px 0 16px}
-#profile small{flex:none}
+#profile small{display:block;margin-top:3px}
+#copyRoute{flex:none;background:var(--red);color:white;border-radius:8px;padding:9px 18px;font-size:15px;font-weight:550}
+#routeFeedback:not(:empty){color:var(--red);font-size:14px;margin:0 0 12px}
+#routeBrief{width:100%;height:180px;line-height:1.65;margin:0 0 12px}
+#subroute:not([hidden]){display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:14px;margin:-6px 0 18px;color:var(--muted)}
+#subroute button{padding:6px 10px;border-radius:6px;color:var(--text)}
+#subroute button:hover,#subroute button[aria-pressed=true]{background:#f6e6dc;color:var(--red);font-weight:600}
 #route{display:flex;gap:8px;margin-bottom:20px}
 #route button{flex:1 1 0;display:flex;gap:12px;align-items:center;padding:13px 16px;text-align:left;justify-content:center;border-radius:9px;background:#ecebe5;color:var(--text)}
 #route button[aria-pressed=true]{background:#29332f;color:white}
 #route button:hover{box-shadow:inset 0 0 0 1px #737d75}
 #route span{font:italic 20px Georgia,serif;opacity:.85}
-#route b{font-weight:550}
+#route b{display:block;font-weight:550;text-wrap:balance}
+#route:has(:nth-child(6)) button{flex-direction:column;gap:5px;font-size:14px;line-height:1.4;padding-inline:6px;text-align:center}
 .board{display:grid;grid-template-columns:43% 57%;border:1px solid var(--line);background:#fff;border-radius:16px;box-shadow:0 6px 28px #302f2805}
 .board>div{min-width:0;padding:clamp(19px,2.35vw,32px)}
 .choose{border-right:1px solid var(--line)}
@@ -45,7 +55,8 @@ input[type=checkbox]{height:17px;width:17px;margin:0;cursor:pointer;accent-color
 #basket{flex-wrap:wrap;gap:6px;margin:5px 0 14px}
 #basket button{background:#efeee9;padding:4px 10px;border-radius:6px;color:var(--text);font-size:13px}
 #basket button:hover{color:var(--red);background:var(--warm)}
-#copy{background:var(--red);color:white;border-radius:8px;padding:8px 17px;font-weight:550;margin-right:12px}
+#copy{color:var(--red);border:1px solid currentColor;border-radius:8px;padding:7px 16px;font-weight:550;margin-right:12px}
+#copyRoute:hover,#copy:enabled:hover{background:#772a19;color:white}
 #copy:disabled{opacity:.45;cursor:default}
 #feedback{color:var(--muted);font-size:13px}
 #brief{width:100%;height:140px;line-height:1.65;margin-top:12px}
@@ -110,9 +121,14 @@ input[type=checkbox]{height:17px;width:17px;margin:0;cursor:pointer;accent-color
  .calibration{padding:18px}
  .spec{font-size:14px}
  #candidates{max-height:265px}
+ .examples{gap:4px 16px}
+ #subroute:not([hidden]){gap:4px}
+ #subroute strong{width:100%}
 }
+@media screen and (max-width:840px){#copyRoute{margin-top:10px}}
+@media screen and (max-width:375px){h1{font-size:7.9vw}}
 @media print{
- #copy,#restore,#feedback,#brief,.filters,.switches,.domains button:not([aria-pressed=true]){display:none}
+ #copy,#copyRoute,#routeFeedback,#routeBrief,#restore,#feedback,#brief,.filters,.switches,.domains button:not([aria-pressed=true]){display:none}
  #candidates{max-height:none}
  .board>div{padding:10px}
  .board{box-shadow:none}

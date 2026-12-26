@@ -8,6 +8,7 @@
 - evidence：以稳定 ID 为键。每项写 product、task、kind、source（原链接或可复核的文件名）、location（具体位置）、date、context（版本与权限）、observed（看到什么、没看到什么）。日期未知写明，不编造。kind 取 截图 / 文档 / 实操 / 视频 / 抽帧 / 字幕 / 宣传 / 受阻 / 未找到。实操、视频、抽帧再写 before、action、feedback、after，缺失的环节明确写未知。视频或抽帧附 seconds 数组，依次为起始、动作和结束的秒数。
 - findings：每项含 task、refs（引用 ID 列表）、claim（直接回答）、impact、condition、advice、fallback、verify。status 取 观察 / 操作实测 / 假设 / 证据不足。观察要求各方均有直接依据；操作实测要求各方均有操作记录。证据不足仍要引用实际尝试记录，建议写补查办法。未验证的影响和建议标清假设。不要把未知写成否。
 - findings 中需要计分的判断按 [指标说明](metrics.md) 附 assessment。脚本校验记录并计算分数，不联网、不读图，不能验证语义、自由文本是否越界、实际有效性或业务授权。亲自打开证据并核对措辞、访问权限与建议前提。输出内容需检查隐私后再分享。
+- 连续走查按 [旅程记录](journey.md) 增加 scope.journey 和每个判断的 walk。普通单点报告不需要这两个字段。触点卡按阶段而非文件存放顺序展开，各家按 scope.products 排列。
 
 令 SKILL 指向本技能目录。用 Python 3.9+ 直接生成可离线打开的 HTML。准备好输出目录，文件名为 reports/{项目}-{YYYY-MM-DD}-v{N}.html。只运行检查脚本而不指定 --html 只能预览核对表，不算交付。示例（按实际情况替换日期与版本）：
 

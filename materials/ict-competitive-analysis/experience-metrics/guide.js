@@ -15,10 +15,15 @@
     line.append(element("b",name),element("span",q),element("small",ids.sort().join(" · ")));
     $("dimensions").append(line);
   }
-  let key="ops", index=1, pool="task", current, picked;
+  let key="ops", index=1, point=0, pool="task", current, picked;
   const group=()=>domains[key];
-  const task=()=>group().steps[index];
-  const keyOf=()=>key+":"+index;
+  const stage=()=>group().stages[index];
+  const task=()=>stage().touchpoints[point];
+  function selection(i,j){
+    const id=key+":"+i+":"+j;
+    if(!choices.has(id))choices.set(id,new Set(group().stages[i].touchpoints[j].metrics));
+    return choices.get(id);
+  }
   function element(tag, text, cls="") {
     const el=document.createElement(tag);
     if(cls) el.className=cls;
@@ -39,18 +44,23 @@
     const keys=Object.keys(domains).filter(x=>x!=="general");
     $("domains").replaceChildren(...keys.map(k=>button(domains[k].name,()=>{
       if(k===key)return;
-      key=k; index=0; route();
+      key=k;
+      index=Math.max(0,group().stages.findIndex(s=>s.touchpoints.length>1));
+      point=0;route();
     },k===key)));
     for(const id of ["role","goal","status"]) text(id,group()[id]);
-    $("route").replaceChildren(...group().steps.map((step,i)=>{
-      const b=button(undefined,()=>{index=i;route()},i===index);
+    $("route").replaceChildren(...group().stages.map((step,i)=>{
+      const b=button(undefined,()=>{index=i;point=0;route()},i===index);
       b.append(element("span",String(i+1).padStart(2,"0")),element("b",step.name));
       return b;
     }));
-    text("taskName","任务 "+String(index+1).padStart(2,"0")+"　/　"+task().name);
+    const children=stage().touchpoints;
+    $("subroute").hidden=children.length===1;
+    $("subroute").replaceChildren(element("strong","子旅程"),...children.map((item,j)=>
+      button((index+1)+"."+(j+1)+"　"+item.name,()=>{point=j;route()},j===point)));
+    text("taskName","触点 "+String(index+1).padStart(2,"0")+(children.length>1?"."+(point+1):"")+"　/　"+task().name);
     text("question",task().question);
-    if(!choices.has(keyOf()))choices.set(keyOf(),new Set(task().metrics));
-    picked=choices.get(keyOf());
+    picked=selection(index,point);
     pool="task";current=null;clearFilters();list();basket();
   }
   function list(){
@@ -96,7 +106,9 @@
   function basket(){
     text("picked","本步已选 "+picked.size+" / 5");
     text("feedback","");
+    text("routeFeedback","");
     $("brief").hidden=true;
+    $("routeBrief").hidden=true;
     $("copy").disabled=!picked.size;
     $("basket").replaceChildren(...Array.from(picked,id=>{
       const b=button(id+" ×",()=>{picked.delete(id);basket()});
@@ -109,21 +121,44 @@
   $("restore").onclick=()=>{
     picked.clear();task().metrics.forEach(id=>picked.add(id));basket();
   };
-  $("copy").onclick=async()=>{
-    const selected=Array.from(picked,id=>id+" "+catalog[id].name+"（"+proof[catalog[id].evidence]+"）").join("、");
-    const brief=["$competitive-analysis 请按 AI 可观测体验指标体系 v0.1 进行竞品分析。",
+  function describe(set){
+    if(!set.size)return "仅定性记录，不评分";
+    return Array.from(set,id=>id+" "+catalog[id].name+"（"+proof[catalog[id].evidence]+"）").join("、");
+  }
+  function instruction(full){
+    const lines=["$competitive-analysis 请按 AI 可观测体验指标体系 v"+$("bank").dataset.version+" 进行竞品分析。",
       group().name+"（"+key+"） · "+group().role+"。"+group().goal,
-      "本次只看「"+task().name+"」："+task().question,
-      "选用："+selected+"。",
-      "先核对产品、角色权限、初态、终态及证据范围；按检查点提取并引用原始证据，未知不计零分。用脚本复算，在 HTML 中附图、覆盖率和改进建议。"].join("\n");
-    $("brief").value=brief;
+      "先核对产品、权限、起止状态及取证范围。"];
+    if(full){
+      lines.push("按以下旅程逐个产品从相同起点连续操作。保留上一步的状态，逐触点记录前态、动作、反馈、后态和证据。遇阻时标明中断位置，不拼接截图冒充实操；高风险动作先停下确认。");
+      group().stages.forEach((s,i)=>{
+        const nested=s.touchpoints.length>1;
+        if(nested)lines.push((i+1)+" · "+s.name+"（子旅程）");
+        s.touchpoints.forEach((item,j)=>{
+          const number=nested?(i+1)+"."+(j+1):(i+1)+" ·";
+          lines.push(number+" "+item.name+"："+item.question+" "+describe(selection(i,j))+"。");
+        });
+      });
+      lines.push("按检查点引用证据，未知不计零分。用 scripts/journey.py --record 复算，交付 HTML：主旅程、阶段曲线、触点热力图、子旅程及各触点的操作路径、原图、指标明细与设计建议。分数不足处留空，不估算用户感受。");
+    }else{
+      lines.push("本次只看「"+task().name+"」："+task().question,
+        "选用："+describe(picked)+"。",
+        "按检查点提取并引用原始证据，未知不计零分。用脚本复算，在 HTML 中附图、覆盖率和改进建议。");
+    }
+    return lines.join("\n");
+  }
+  async function copy(full){
+    const brief=instruction(full),area=$(full?"routeBrief":"brief"),feedback=full?"routeFeedback":"feedback";
+    area.value=brief;area.hidden=true;
     try{
       await navigator.clipboard.writeText(brief);
-      text("feedback","已复制，粘贴到项目对话即可。");
+      text(feedback,full?"已复制整条旅程，粘贴到项目对话即可。":"已复制本步，粘贴到项目对话即可。");
     }catch{
-      $("brief").hidden=false;$("brief").select();text("feedback","请手动复制下方文字。");
+      area.hidden=false;area.select();text(feedback,"请手动复制下方文字。");
     }
-  };
+  }
+  $("copy").onclick=()=>copy(false);
+  $("copyRoute").onclick=()=>copy(true);
   for(const id of ["proof","layer","query"]) $(id).oninput=list;
 
   function inspect(id){

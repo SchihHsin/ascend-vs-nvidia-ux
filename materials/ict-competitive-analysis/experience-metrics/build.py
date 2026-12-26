@@ -16,6 +16,7 @@ sys.path.insert(0, str(SKILL / "scripts"))
 from review import read, validate, unique_keys
 from report_html import build
 from ux_metrics import library, assess, VERSION, rule, MIN_ITEMS
+from journey import plan
 
 
 def sample():
@@ -53,8 +54,14 @@ def local(name):
 
 def handbook(record):
     groups, catalog = library()
-    payload = {k: dict(group, metrics=[dict(m, rule=rule(m)) for m in group["metrics"]])
-               for k, group in groups.items()}
+    payload = {}
+    for key, group in groups.items():
+        entry = {"name": group["name"], "status": group["status"],
+                 "metrics": [dict(m, rule=rule(m)) for m in group["metrics"]]}
+        if key != "general":
+            route = plan(key)
+            entry.update({k: route[k] for k in ("role", "goal", "stages")})
+        payload[key] = entry
     data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     # 复用 Skill 生成的原图、核对表、来源及点击放大，不复制报告中的模拟拓扑。
     base = trial(record)
@@ -67,7 +74,9 @@ def handbook(record):
         "VIEWER": "<dialog " + base.split("<dialog ", 1)[1].split("</body>", 1)[0],
         "SCRIPT": local("guide.js"), "DATA": data, "EXAMPLE": example,
         "VERSION": VERSION, "MIN": str(MIN_ITEMS), "SIZE": str(len(catalog)),
-        "STEPS": str(sum(len(g["steps"]) for g in groups.values())),
+        "DOMAINS": str(len(payload) - 1),
+        "STEPS": str(sum(len(stage["touchpoints"]) for g in payload.values()
+                         for stage in g.get("stages", []))),
     }
     return re.sub(r"@@([A-Z]+)@@", lambda m: replacements[m[1]], page)
 

@@ -5,7 +5,7 @@
 ## 从决策选指标
 
 1. 先确定角色、任务、要做的设计决定。看不懂对象或读数优先**信息**，跨页丢条件、重复操作优先**交互**，分辨方向、状态或比较数值优先**视觉**。指出最需要的层次及理由，再选项。不是每一类都要有。
-2. SKILL 为技能目录。领域键：计算运维 ops、无线运维 wireless、华为云官网 cloud、计算开发者 developer；跨领域 general。先看旅程，再用从 1 开始的序号读取该步的详细指标。下例是计算运维连接方向：
+2. SKILL 为技能目录。领域键：计算运维 ops、无线运维 wireless、华为云官网 cloud、计算开发者 developer；跨领域 general。整程按 [连续走查](journey.md) 用 journey.py；单独查指标用 ux_metrics.py（developer 的 --step 仅指上手引导中的第 1–5 步）。下例是计算运维连接方向：
 
 ```sh
 python3 -B "$SKILL/scripts/ux_metrics.py" --domain ops

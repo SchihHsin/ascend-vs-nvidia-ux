@@ -69,7 +69,7 @@ def source_label(value):
     return escape(value)
 
 
-def observation(key, item, images, embedded):
+def observation(key, item, images, embedded, walking=False):
     loc = escape(item["location"])
     visual = ""
     if key in images:
@@ -78,7 +78,9 @@ def observation(key, item, images, embedded):
         reason = escape(item.get("image_gap", "本报告未附原图，请按下方出处核对。"))
         visual = f'<p class="gap-note">未附图 · {reason}</p>'
     note = ""
-    if item["kind"] in ("抽帧", "视频", "实操"):
+    if walking and item["kind"] in ("视频", "实操"):
+        note = f'<p class="sequence">{escape(item["feedback"])}</p>'
+    elif item["kind"] in ("抽帧", "视频", "实操"):
         note = '<p class="sequence">' + " → ".join(
             escape(item[k]) for k in ("before", "action", "feedback", "after")) + '</p>'
     if item["kind"] in ("抽帧", "视频"):
@@ -91,15 +93,23 @@ def observation(key, item, images, embedded):
     </article>"""
 
 
-def comparison(row, evidence, images, embedded):
+def comparison(row, evidence, images, embedded, products=()):
     primary, documents = [], []
+    path_ids = {k for ids in row.get("walk", {}).get("paths", {}).values() for k in ids}
+    columns = {p: [] for p in products} if "walk" in row else {}
     for key in row["refs"]:
         item = evidence[key]
-        card = observation(key, item, images, embedded)
+        card = observation(key, item, images, embedded, key in path_ids)
         if item["kind"] == "文档" and key not in images and "image_gap" not in item:
             documents.append(card)
+        elif columns:
+            columns[item["product"]].append((key not in images, card))
         else:
             primary.append(card)
+    for group in columns.values():
+        if group:
+            cards = "".join(card for _, card in sorted(group, key=lambda v: v[0]))
+            primary.append(f'<div class="jrn-column">{cards}</div>')
     body = f'<div class="facts">{"".join(primary)}</div>' if primary else ""
     if "image_gap" in row:
         body += f'<p class="gap-note"><b>画面限制</b>　{escape(row["image_gap"])}</p>'
@@ -120,10 +130,21 @@ def build(doc, images, summary, edition, notes=""):
         raise ValueError(f"附图没有对应的分析项，请核对引用：{sorted(unused)}")
     embedded = set()
     nav, parts = [], []
-    for n, (key, row) in enumerate(doc["findings"].items(), 1):
+    styles = ""
+    order = doc["findings"]
+    if "journey" in scope:
+        from journey_html import overview, path_panel
+        intro, points = overview(doc)
+        order = points
+        parts.append(intro)
+        nav.append('<a href="#journey">用户旅程</a><a href="#heatmap">触点热力图</a>')
+        styles = template.with_name("journey.css").read_text(encoding="utf-8")
+    for n, key in enumerate(order, 1):
+        row = doc["findings"][key]
         text = {k: escape(v) for k, v in row.items() if isinstance(v, str)}
         nav.append(f'<a href="#finding-{key}">{text["task"]}</a>')
-        refs = comparison(row, doc["evidence"], index, embedded)
+        refs = path_panel(doc, row, points[key]) if "journey" in scope else ""
+        refs += comparison(row, doc["evidence"], index, embedded, scope["products"])
         if "assessment" in row:
             from metric_html import score_panel
             refs += score_panel(doc, row)
@@ -143,7 +164,7 @@ def build(doc, images, summary, edition, notes=""):
     excluded = "、".join(scope["exclude"])
     return Template(template.read_text(encoding="utf-8")).substitute(
         metric_styles=(template.with_name("metrics.css").read_text(encoding="utf-8")
-                       if any("assessment" in row for row in doc["findings"].values()) else ""),
+                       if any("assessment" in row for row in doc["findings"].values()) else "") + styles,
         title=escape(scope["decision"]), names=escape(" × ".join(scope["products"])),
         role=escape(scope["role"]), conditions=escape(scope["conditions"]),
         edition=escape(edition), summary=escape(summary), notes=escape(notes), nav="".join(nav),
