@@ -1,0 +1,191 @@
+{
+  "scope": {
+    "decision": "连接详情能否说明两端身份和收发方向？",
+    "role": "值班网络工程师",
+    "conditions": "桌面只读 · RoCEv2 以太网 · 训练变慢事件 → 拓扑 → 端口详情",
+    "acceptance": "只核对当前连接画面，不判断整款产品或真实故障。",
+    "products": [
+      "Cisco Nexus Dashboard",
+      "NVIDIA NetQ"
+    ],
+    "tasks": [
+      "辨认逐跳方向"
+    ],
+    "exclude": [
+      "InfiniBand",
+      "调参",
+      "隔离",
+      "自动修复"
+    ]
+  },
+  "findings": {
+    "F2": {
+      "task": "辨认逐跳方向",
+      "status": "观察",
+      "refs": [
+        "C2",
+        "N2",
+        "C4",
+        "N6"
+      ],
+      "claim": "Cisco 连接提示可核对“哪两个口相连”，NetQ 侧栏还能对看两端收发。连接的源和目的不能代替暂停帧的发送方和接收方。",
+      "impact": "同一交换机可从一个口接收、从另一个口发出 PFC。给整台设备涂红，会丢失这个区别。",
+      "condition": "相邻口对、时间窗口、优先级与有效帧增量可核对时",
+      "advice": "每跳独立画 Tx 指向对端 Rx 的箭头。相符用实线，单侧用虚线并注明缺哪端。",
+      "fallback": "双端冲突标“待核”，保留原数并断开关联；无数不画箭头。仅在同一业务路径上提示相邻候选段。",
+      "verify": "同一组读数对照标红版，要求逐跳口述方向、指出证据在哪中断；记录反读、跨缺口连线和误判时序。",
+      "image_gap": "两张图展示的是连接关系和常规收发统计，均未显示多跳 PFC 暂停方向。",
+      "assessment": {
+        "version": "0.1",
+        "domain": "ops",
+        "condition": "只比较官方示例中已打开的单连接详情。两图不是同一次故障，也未验证相同账号权限；不推断其他页面、实操结果或产品整体优劣。",
+        "metrics": {
+          "O03": {
+            "Cisco Nexus Dashboard": {
+              "refs": [
+                "C2"
+              ],
+              "note": "n9k-28fx 与 n9k-71fx 各有 Ethernet1/53。设备名区分了两个同名接口。",
+              "values": [
+                true,
+                true,
+                true,
+                true
+              ]
+            },
+            "NVIDIA NetQ": {
+              "refs": [
+                "N2"
+              ],
+              "note": "Source 为 exit-2 / swp7，Peer 为 torc-11 / swp1。原图顶部选择器的顺序相反，不能按顺序配对。",
+              "values": [
+                true,
+                true,
+                true,
+                true
+              ]
+            }
+          },
+          "O04": {
+            "Cisco Nexus Dashboard": {
+              "refs": [
+                "C2"
+              ],
+              "note": "Connection 浮层仅列两端身份和连接状态，未分列收发读数。",
+              "values": [
+                false,
+                false
+              ]
+            },
+            "NVIDIA NetQ": {
+              "refs": [
+                "N2"
+              ],
+              "note": "两端均按 Transmit / Receive 分列广播、字节和丢弃统计。",
+              "values": [
+                true,
+                true
+              ]
+            }
+          },
+          "O05": {
+            "Cisco Nexus Dashboard": {
+              "refs": [
+                "C2",
+                "C4"
+              ],
+              "unknown": "Healthy 表示连接状态。还需要同一时段、同一优先级的两端暂停帧增量。"
+            },
+            "NVIDIA NetQ": {
+              "refs": [
+                "N2",
+                "N6"
+              ],
+              "unknown": "常规收发和阈值事件不能代替同一优先级的两端暂停帧增量。"
+            }
+          },
+          "G04": {
+            "Cisco Nexus Dashboard": {
+              "refs": [
+                "C2"
+              ],
+              "unknown": "没有从拓扑选择链路到打开连接详情的连续操作记录。"
+            },
+            "NVIDIA NetQ": {
+              "refs": [
+                "N2"
+              ],
+              "unknown": "侧栏已经打开，无法从截图推算到达它的操作步数。"
+            }
+          }
+        }
+      }
+    }
+  },
+  "evidence": {
+    "C2": {
+      "product": "Cisco Nexus Dashboard",
+      "task": "辨认逐跳方向",
+      "kind": "截图",
+      "source": "https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/exploring-your-nd.html#_link_aggregation",
+      "location": "Link aggregation › Connection 图右下",
+      "date": "2026-12-23 获取",
+      "context": "4.3.1 · 官网示例",
+      "observed": "Source 与 Destination 各列交换机名和接口，两个接口都叫 Ethernet1/53。Healthy 是连接状态，不能当作无 PFC 的证明。",
+      "caption": "按交换机名区分两个同名接口",
+      "regions": [
+        [
+          960,
+          480,
+          430,
+          330
+        ]
+      ]
+    },
+    "N2": {
+      "product": "NVIDIA NetQ",
+      "task": "辨认逐跳方向",
+      "kind": "截图",
+      "source": "https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-53/Monitor-Operations/Topology-View/#view-device-and-link-data",
+      "location": "View Device and Link Data › 链路侧栏",
+      "date": "2026-12-23 获取",
+      "context": "5.3 · 官网示例",
+      "observed": "上方 Source 为 exit-2 / swp7，下方 Peer 为 torc-11 / swp1。两端各分 Transmit 与 Receive，图中是广播、字节和丢弃，并非 PFC。",
+      "caption": "两端分别展示发送与接收",
+      "regions": [
+        [
+          16,
+          294,
+          1343,
+          506
+        ],
+        [
+          16,
+          1023,
+          1343,
+          506
+        ]
+      ]
+    },
+    "C4": {
+      "product": "Cisco Nexus Dashboard",
+      "task": "辨认逐跳方向",
+      "kind": "文档",
+      "source": "https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/analyzing-and-troubleshooting-your-network.html#_monitoring_the_latency_congestion_and_drops_for_your_network_using_traffic_analytics",
+      "location": "Traffic analytics › Congestion 段（ACI 条件）",
+      "date": "2026-12-23 获取",
+      "context": "4.3.1x · ACI",
+      "observed": "文档在 ACI 网络的拥塞度量中写明 PFC 和 ECN 计数器。不能据此推定其他网络的拓扑上有分优先级的 PFC 方向。"
+    },
+    "N6": {
+      "product": "NVIDIA NetQ",
+      "task": "辨认逐跳方向",
+      "kind": "文档",
+      "source": "https://docs.nvidia.com/networking-ethernet-software/cumulus-netq-53/Manage-Events-and-Notifications/TCA-Events-Reference/#roce",
+      "location": "RoCE › Rx / Tx RoCE PFC pause 两组行",
+      "date": "2026-12-23 获取",
+      "context": "5.3 · 官网示例",
+      "observed": "接口阈值事件分别列收、发方向的暂停包速率和暂停时长。不是本例的一分钟帧增量，也未展示自动串跳。"
+    }
+  }
+}

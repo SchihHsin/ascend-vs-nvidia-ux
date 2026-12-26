@@ -124,6 +124,9 @@ def build(doc, images, summary, edition, notes=""):
         text = {k: escape(v) for k, v in row.items() if isinstance(v, str)}
         nav.append(f'<a href="#finding-{key}">{text["task"]}</a>')
         refs = comparison(row, doc["evidence"], index, embedded)
+        if "assessment" in row:
+            from metric_html import score_panel
+            refs += score_panel(doc, row)
         parts.append(f"""
         <section id="finding-{key}">
           <header><span class="number">{n:02}</span><h2>{text['task']}</h2>
@@ -139,6 +142,8 @@ def build(doc, images, summary, edition, notes=""):
         </section>""")
     excluded = "、".join(scope["exclude"])
     return Template(template.read_text(encoding="utf-8")).substitute(
+        metric_styles=(template.with_name("metrics.css").read_text(encoding="utf-8")
+                       if any("assessment" in row for row in doc["findings"].values()) else ""),
         title=escape(scope["decision"]), names=escape(" × ".join(scope["products"])),
         role=escape(scope["role"]), conditions=escape(scope["conditions"]),
         edition=escape(edition), summary=escape(summary), notes=escape(notes), nav="".join(nav),

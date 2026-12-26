@@ -19,7 +19,23 @@
 
 > $competitive-analysis continue 课程建议原字保留。只改论坛，给入口旁加一句说明，更新验证办法。
 
-其他项目可把 [独立压缩包](../../../output/competitive-analysis-qcc.zip) 解到项目的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code），确保下一层是 `competitive-analysis/SKILL.md`。原有同名版本请先备份，勿叠放。脚本要求 Python 3.9+；本地视频抽帧另需 FFmpeg，字幕定位和其他脚本不需要。包内没有测试题、业务数据或视频。包校验值 SHA-256：`18015fbda39a2e82069b40447bc4adcb7e6fcfcb7dd3f255579dcf71f998eaae`。
+其他项目可把 [独立压缩包](../../../output/competitive-analysis-qcc.zip) 解到项目的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code），确保下一层是 `competitive-analysis/SKILL.md`。原有同名版本请先备份，勿叠放。脚本要求 Python 3.9+；本地视频抽帧另需 FFmpeg，字幕定位和其他脚本不需要。包内有指标定义，不含试评原图、访谈记录或视频。包校验值 SHA-256：`72cef39a0a06952b1e5fc0996a8cc5f5efd8fcd511cb5f6258dd613ed47a8678`。
+
+### AI 可观测体验指标 · 2026-12-27 · v0.1
+
+[打开指标手册与计算运维试评](../../../reports/ict-competitive-analysis-experience-metrics.html)。在四个领域的 18 个任务中选择一步，核对推荐指标，用勾选框增删，再点「复制给 Skill」。试算与试评相互独立。10 项通用、32 项领域指标的定义与程序共用同一套 [指标库](../../../.agents/skills/competitive-analysis/assets/metrics/)，详见 [评分口径](../../../.agents/skills/competitive-analysis/references/metrics.md)。
+
+沿用 [计算运维的原证据](../compute-ops/review-v2.json) 与 B 版原图，仅新增 [F2 观察记录](../experience-metrics/ops-F2.json)。O03 两方均 4/4；O04 在所示连接面板中 Cisco 0/2、NetQ 2/2。O05、G04 缺专门的 PFC 数据和操作过程，共同可测 2/4，不出均分。另一次隔离试用仅给业务问题和两张原图，AI 选项与判定一致。单次复现不代表已完成人工校准，也不回填 A/B 原始结果。
+
+在仓库根目录运行：
+
+```sh
+python3 -B .agents/skills/competitive-analysis/scripts/ux_metrics.py --domain ops --step 2
+python3 -B .agents/skills/competitive-analysis/scripts/ux_metrics.py --record materials/ict-competitive-analysis/experience-metrics/ops-review.json
+python3 -B materials/ict-competitive-analysis/experience-metrics/build.py --check
+```
+
+最后一条去掉 `--check` 可离线更新手册和试评 JSON。当前共 42 项回归测试，含 13 项评分测试；下文计数为各历史版本当时的记录。
 
 ### 计算运维 · 图文修订
 

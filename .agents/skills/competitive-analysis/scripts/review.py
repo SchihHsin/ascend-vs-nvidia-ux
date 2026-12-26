@@ -80,6 +80,9 @@ def validate(doc):
         refs = names(row, "refs")
         require(refs <= evidence.keys(), f"{key} 引用不存在：{sorted(refs - evidence.keys())}")
         require(all(evidence[r]["task"] == row["task"] for r in refs), f"{key} 混合不同任务")
+        if "assessment" in row:
+            from ux_metrics import assess
+            assess(doc, row)
         covered.add(row["task"])
         require(row["status"] in ("观察", "操作实测", "假设", "证据不足"), f"{key} 判断类型无效")
         direct = {"实操", "视频", "截图", "文档", "抽帧"}
@@ -126,6 +129,11 @@ def render(doc):
     for key, v in doc["findings"].items():
         yield row(f'{key} {v["task"]}（{v["status"]}）{v["claim"]}', "、".join(v["refs"]),
                   v["impact"], f'{v["condition"]}：{v["advice"]}', v["fallback"], v["verify"])
+        if "assessment" in v:
+            from ux_metrics import assess
+            result = assess(doc, v)
+            yield row(f'{key} 共同可测 {result["common"]}/{result["applicable"]}',
+                      v["assessment"]["condition"], "按证据复算", "详见 HTML", "—", "—")
     yield "\n| 证据 / 对象 | 类型与上下文 | 可复核位置 | 实际所见及局限 |"
     yield "|---|---|---|---|"
     for key, v in doc["evidence"].items():

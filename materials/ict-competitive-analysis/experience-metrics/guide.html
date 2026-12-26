@@ -1,0 +1,72 @@
+@@HEAD@@<title>泛 ICT · AI 可观测体验指标体系</title>
+<style>@@STYLE@@</style>
+</head>
+<body id="overview">
+<div class="bar"><div class="wrap">
+<a class="brand" href="#overview"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>竞速圈 <span class="sep">/</span> 体验研究</a>
+<nav aria-label="手册"><a href="#overview" aria-current="location">指标库</a><a href="#trial">计算运维试评</a><a href="#rules">评分与校准</a></nav>
+<button id="print">打印当前页</button>
+</div></div>
+<main class="wrap">
+<div class="lead">
+  <div><div class="kicker">泛 ICT 领域　/　竞品分析 <span>v@@VERSION@@ · 试行</span></div>
+  <h1>AI 可观测体验指标体系</h1>
+  <p>从用户要做的事出发，先选指标，再让 AI 核对证据。分数表示界面在这一步提供了多少支持。</p></div>
+  <div class="figures"><div><b>4</b>业务领域</div><div><b>@@STEPS@@</b>旅程任务</div><div><b>@@SIZE@@</b>可选指标</div></div>
+</div>
+<div id="workspace">
+  <div id="domains" class="domains" role="group" aria-label="业务领域"></div>
+  <div id="profile"><div><strong id="role"></strong>　<span id="goal"></span></div><small id="status"></small></div>
+  <div id="route" aria-label="选择任务"></div>
+  <div class="board">
+    <div class="choose">
+      <div class="tagline" id="taskName"></div><h2 id="question"></h2>
+      <div class="switches" id="pool" role="group" aria-label="指标范围"></div>
+      <div class="filters">
+        <select id="layer" aria-label="体验层次"><option value="">全部层次</option><option>信息</option><option>交互</option><option>视觉</option></select>
+        <select id="proof" aria-label="可用证据"><option value="">全部证据</option><option value="画面">界面画面</option><option value="路径">连续操作</option><option value="文档">文档章节</option></select>
+        <input type="search" id="query" placeholder="查指标或编号" aria-label="搜索名称、编号或检查点">
+      </div>
+      <div id="candidates"></div>
+      <div id="planArea"><div class="planTitle"><b id="picked"></b><button class="link" id="restore">恢复推荐</button></div>
+      <div id="basket"></div>
+      <button id="copy">复制给 Skill</button><span id="feedback" role="status"></span>
+      <textarea id="brief" aria-label="可复制的任务说明" readonly hidden></textarea></div>
+    </div>
+    <div id="inspector" aria-live="polite"></div>
+  </div>
+</div>
+<section id="trial">
+  <div class="kicker">取证示例　/　计算运维</div>
+  <h2>看到两端收发，能判断谁发出了暂停帧吗？</h2>
+  @@EXAMPLE@@
+</section>
+<section id="rules">
+  <div class="kicker">方法说明　/　v@@VERSION@@</div><h2>分数怎么来，什么时候不算？</h2>
+  <details class="basis"><summary>选指标时，怎样从用户需求出发？</summary>
+    <p>先问用户要解决哪个问题，再选信息、交互或视觉层面的证据。下面的七类需求用于挑选指标，不单独计分。</p>
+    <div id="dimensions"></div>
+  </details>
+  <div class="rules">
+    <div><h3>01　先确定要比什么</h3><p>限定同一角色、权限、任务、起止状态、设备和视口。由设计师确定最影响决策的 1–5 项；提前约定同义词、判断范围和分母。观察后不要为改变排名临时换项。</p></div>
+    <div><h3>02　让证据回答问题</h3><p>截图和抽帧只核对可见画面；文档只验证指定章节怎么写；操作步数、跨页保留和状态变化需要完整实操或连续录像。AI 摘录原文、位置和动作顺序，脚本检查引用并计算。</p></div>
+    <div><h3>03　区分否、未知和不适用</h3><p>完整范围内确实缺少才记“否”。看不全、状态不对、权限受限均记“未知”，任一检查点未知则整项不计分。仅当所有对象都不需要这项时，写明理由后从分母中排除。</p></div>
+    <div><h3>04　先报告覆盖，再看分数</h3><p>检查项按满足比例计分。次数指标从最佳到最差线性递减，截在 0–100。共同可测数 ÷ 适用数表示覆盖率；不少于 @@MIN@@ 项且全部可比才取任务内等权均分。不跨任务评产品名次。</p></div>
+  </div>
+  <div class="calibration">
+    <h3>如何验证这套指标真的有用？</h3>
+    <p>先为每个领域选一个高频任务，采集正常、失败、受阻三类材料。两位设计师独立标注，分歧先回看原件。把相同材料交给 AI 独立判断三次，逐点对照“是、否、未知”，分别统计与人工一致率、三次一致率和把未知误判成否的次数。</p>
+    <p>再请目标用户完成同一任务，记录找错对象、反读方向、返工和实际用时。若高分界面仍频繁误读，先调整检查点，再换未用过的样本复测。当前阈值与权重均为试行规则，尚未完成用户验证。</p>
+  </div>
+  <details class="basis"><summary>旅程依据与适用范围</summary>
+    <p>计算运维：沿用《训练变慢，拓扑上先查哪个端口？》的三项任务，试评使用其 C2、N2 原图和 C4、N6 文档记录。计算开发者：取自算子学习子旅程 S2.1–S2.5，不带入原有评分。</p>
+    <p>无线运维：按访谈提出的工单、智能体、GIS 和人工接管线索拟定。华为云：沿用官网与控制台分开分析的要求，选型估价任务为建议场景。两条均需领域设计师确认。</p>
+    <p>通用操作步数与工具切换次数参考原开发者旅程的 DJFI 锚点。其余检查点从领域任务重新定义，不是既有 KEI 标准，也不测满意度、真实成功率或完整竞品分析用时。</p>
+  </details>
+</section>
+<footer><div>竞速圈 · 泛 ICT 竞品分析　/　试行版 v@@VERSION@@</div><a href="#overview">返回指标库 ↑</a></footer>
+</main>
+<script type="application/json" id="bank">@@DATA@@</script>
+<script>@@SCRIPT@@</script>
+@@VIEWER@@
+</body></html>

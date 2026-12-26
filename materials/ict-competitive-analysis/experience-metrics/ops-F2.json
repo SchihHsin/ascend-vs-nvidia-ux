@@ -1,0 +1,85 @@
+{
+  "version": "0.1",
+  "domain": "ops",
+  "condition": "只比较官方示例中已打开的单连接详情。两图不是同一次故障，也未验证相同账号权限；不推断其他页面、实操结果或产品整体优劣。",
+  "metrics": {
+    "O03": {
+      "Cisco Nexus Dashboard": {
+        "refs": [
+          "C2"
+        ],
+        "note": "n9k-28fx 与 n9k-71fx 各有 Ethernet1/53。设备名区分了两个同名接口。",
+        "values": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "NVIDIA NetQ": {
+        "refs": [
+          "N2"
+        ],
+        "note": "Source 为 exit-2 / swp7，Peer 为 torc-11 / swp1。原图顶部选择器的顺序相反，不能按顺序配对。",
+        "values": [
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    "O04": {
+      "Cisco Nexus Dashboard": {
+        "refs": [
+          "C2"
+        ],
+        "note": "Connection 浮层仅列两端身份和连接状态，未分列收发读数。",
+        "values": [
+          false,
+          false
+        ]
+      },
+      "NVIDIA NetQ": {
+        "refs": [
+          "N2"
+        ],
+        "note": "两端均按 Transmit / Receive 分列广播、字节和丢弃统计。",
+        "values": [
+          true,
+          true
+        ]
+      }
+    },
+    "O05": {
+      "Cisco Nexus Dashboard": {
+        "refs": [
+          "C2",
+          "C4"
+        ],
+        "unknown": "Healthy 表示连接状态。还需要同一时段、同一优先级的两端暂停帧增量。"
+      },
+      "NVIDIA NetQ": {
+        "refs": [
+          "N2",
+          "N6"
+        ],
+        "unknown": "常规收发和阈值事件不能代替同一优先级的两端暂停帧增量。"
+      }
+    },
+    "G04": {
+      "Cisco Nexus Dashboard": {
+        "refs": [
+          "C2"
+        ],
+        "unknown": "没有从拓扑选择链路到打开连接详情的连续操作记录。"
+      },
+      "NVIDIA NetQ": {
+        "refs": [
+          "N2"
+        ],
+        "unknown": "侧栏已经打开，无法从截图推算到达它的操作步数。"
+      }
+    }
+  }
+}
