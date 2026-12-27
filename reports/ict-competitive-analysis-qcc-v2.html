@@ -496,10 +496,12 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
 .pilot-33 .pilot-grid :is(th,td){padding-block:1.55vh!important}
 .pilot-33 .pilot-grid tr:last-child td{color:var(--ink)!important;font-weight:750;background:#eeedff!important}
 .pilot-34 .pilot-grid td{padding-block:3.4vh!important}
+.skill-sim .pilot-visual h2{font-size:clamp(19px,1.55vw,27px);line-height:1.4;color:var(--ink)}
+.skill-sim .pilot-visual p{font-size:var(--fs-body);color:var(--ink2);line-height:1.5}
+.skill-sim .example-links{display:flex;gap:1.5vw}
+.skill-sim .pilot-grid :is(th,td){padding-block:1.55vh!important}
 
 /* 实施案例：保留来源原图，只限定演示时看到的区域。 */
-.pilot .journey-preview{display:block;padding:1.1vw}
-.pilot .journey-preview img{width:100%;max-height:61vh;object-fit:contain;display:block}
 .proof-pair .body-area{flex-direction:column;justify-content:center;gap:2vh}
 .proof-pair .evidence-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.55vw}
 .proof-pair .cmp{min-width:0;display:flex;flex-direction:column;padding:2.2vh 1.3vw 1.3vw;gap:1.8vh}
@@ -510,23 +512,47 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
 .proof-pair .cmp-body b{color:var(--ink);background:linear-gradient(transparent 60%,rgba(91,91,214,.17) 0)}
 .proof-pair .cmp-img{display:block;position:relative;overflow:hidden;isolation:isolate;margin-top:auto;border:1px solid var(--line);border-radius:10px}
 .proof-pair .cmp-img img{position:absolute;display:block;max-width:none;top:0;left:0}
-.public-pair .cmp-img{height:min(34vh,21vw)}
-.public-pair .cisco img{width:232%;left:-120%;top:50%;transform:translateY(-78.5%)}
-.public-pair .netq img{width:100%;top:50%;transform:translateY(-32.5%)}
-.prototype-pair .cmp-img{aspect-ratio:1200/472;background:white}
-.prototype-pair .cmp-img img{width:100%;top:50%;transform:translateY(-50%)}
-.prototype-pair .cmp-img::after{content:"";position:absolute;outline:2px solid #7462e9;border:2px solid #fff;border-radius:5px;box-shadow:0 0 0 6px #7462e92e;pointer-events:none}
-.prototype-pair .proto-a::after{left:1.35%;width:10.6%;top:78.4%;height:8.6%}
-.prototype-pair .proto-b::after{left:3.1%;width:16%;top:79.7%;height:7.3%}
-.proof-pair .cx-concl{grid-template-columns:auto minmax(0,1fr) auto;gap:1.4vw}
-.proof-pair .cx-concl a{color:#fff;text-underline-offset:.3em;font-weight:600;font-size:var(--fs-body)}
+.proof-pair .cmp-img{height:min(35vh,22vw);background:#fff}
+.proof-pair .cmp-img img{width:100%}
+.learn-pair .learn img{width:110%;left:-5%;transform:translateY(-19.4%)}
+.learn-pair .quick img{width:124%;left:0;top:0}
+.project-pair .asc-doc img{width:160%;left:-35%;transform:translateY(-9.8%)}
+.project-pair .step-checks{display:flex;align-items:baseline;gap:1.4vw;padding:.5vh .35vw;font-size:var(--fs-body);color:var(--ink2);line-height:1.5}
+.project-pair .step-checks b{color:var(--ink)}
+.project-pair .step-checks span+span{border-left:1px solid #c6cad9;padding-left:1.4vw}
+.dev-tasks .dev-check td{text-wrap:balance}
+.project-pair .torch-doc img{width:133%;left:-18%;transform:translateY(-15.3%)}
+.scope-demo .body-area{flex-direction:column;justify-content:center;gap:4vh}
+.scope-demo .sm2{flex:0 1 auto}
+.scope-demo .dev-route{display:flex;list-style:none;align-items:center;padding:0;gap:1vw;color:var(--ink2);font-size:var(--fs-body);line-height:1.5}
+.scope-demo .dev-route li{flex:1;position:relative;text-align:center;padding:1.5vh .3vw;border-radius:10px;background:var(--card-glass)}
+.scope-demo .dev-route li:not(:last-child)::after{content:'›';position:absolute;right:-1vw;width:1vw;color:var(--ink2)}
+.scope-demo .dev-route li.focus{background:var(--accent);color:#fff;font-weight:700}
+.journey-demo .body-area{flex-direction:column;justify-content:center;gap:2.5vh}
+.dev-tasks{padding:1.3vh 1.1vw}
+.dev-tasks table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;color:var(--ink);font-size:var(--fs-body)}
+.dev-tasks th,.dev-tasks td{padding:2.1vh 1.15vw;line-height:1.52;text-align:center;vertical-align:middle}
+.dev-tasks tr>:first-child{width:12%;text-align:left}
+.dev-tasks tr>:nth-child(4){background:#e6e4ff}
+.dev-tasks .dev-head th:nth-child(4){border-radius:12px 12px 0 0;color:var(--accent)}
+.dev-tasks .dev-gap td:nth-child(4){border-radius:0 0 12px 12px;color:var(--accent);font-size:var(--fs-h2)}
+.dev-tasks .dev-head{font-size:var(--fs-h2)}
+.dev-tasks .dev-head span{display:block;font-size:var(--fs-body);color:var(--accent);margin-bottom:.55vh}
+.dev-tasks tbody :is(th,td){border-top:1px solid var(--line)}
+.dev-tasks .dev-check td{color:var(--ink2)}
+.dev-tasks .dev-points a{font-variant-numeric:tabular-nums;font-weight:700;font-size:clamp(22px,1.95vw,34px);color:inherit;text-decoration:underline dotted #9ba1b5 1px;text-underline-offset:.23em}
+.dev-tasks .dev-points a:hover{color:var(--accent);text-decoration:underline}
+.dev-tasks .dev-gap td{font-weight:700}
+:is(.proof-pair,.journey-demo) .cx-concl{grid-template-columns:auto minmax(0,1fr) auto;gap:1.4vw}
+:is(.proof-pair,.journey-demo) .cx-concl a{color:#fff;text-underline-offset:.3em;font-weight:600;font-size:var(--fs-body)}
 .pilot a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .step-score .pilot-grid :is(th,td):nth-last-child(-n+2),.skill-sim .pilot-grid :is(th,td):not(:first-child){text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 .step-score .pilot-grid tr:nth-child(3) td,.skill-sim .pilot-grid tbody tr:first-child td{background:#eeedff!important}
 .step-score .pilot-grid tr:nth-child(3) td:last-child,.step-score .pilot-grid tr:last-child td:nth-last-child(-n+2){font-weight:750;color:var(--accent)!important;font-size:var(--fs-h2)!important}
 @media(min-aspect-ratio:19/10),(max-height:660px){
 .proof-pair .cmp{padding:1.5vh 1.2vw;gap:1.4vh}
-.public-pair .cmp-img{height:28vh}
+.proof-pair .cmp-img{height:28vh}
+.dev-tasks th,.dev-tasks td{padding:1.35vh 1vw}
 .proof-pair .cmp-body p{line-height:1.4}
 .pilot .study-source{font-size:var(--fs-sm)}
 }
@@ -544,7 +570,7 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
       <article class="agenda-item"><div class="agenda-index">01</div><div class="agenda-copy"><h3>D 选择课题</h3><p>界定具体设计任务，回顾现有方式的用时与局限。</p></div><div class="agenda-pages">03–08</div></article>
       <article class="agenda-item"><div class="agenda-index">02</div><div class="agenda-copy"><h3>M 把握现状 &amp; 目标设定</h3><p>从设计师反馈和工作流程中选出改善重点，明确计时口径。</p></div><div class="agenda-pages">09–13</div></article>
       <article class="agenda-item"><div class="agenda-index">03</div><div class="agenda-copy"><h3>A 根因分析</h3><p>沿六个阶段查找原因，区分优先改善项与外部限制。</p></div><div class="agenda-pages">14–20</div></article>
-      <article class="agenda-item"><div class="agenda-index">04</div><div class="agenda-copy"><h3>I 拟定对策 &amp; 对策实施</h3><p>明确分工，用运维案例演示三项对策，再安排圈员配对验证。</p></div><div class="agenda-pages">21–39</div></article>
+      <article class="agenda-item"><div class="agenda-index">04</div><div class="agenda-copy"><h3>I 拟定对策 &amp; 对策实施</h3><p>用开发者学习案例说明三项对策，再由圈员验证能否节省时间。</p></div><div class="agenda-pages">21–39</div></article>
       <article class="agenda-item"><div class="agenda-index">05</div><div class="agenda-copy"><h3>C 成果标准化和总结</h3><p>根据复测结果决定推广范围、维护方式和复盘分工。</p></div><div class="agenda-pages">40–41</div></article>
     </div></div></div>
   </section>
@@ -567,7 +593,7 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
 
   <section class="slide s-gray">
     <header class="head"><div class="head-l"><div class="eyebrow">02 / 选择课题 01</div><h1>本轮聚焦一个具体设计问题，从接题一直跟到交付</h1><p class="sub">竞品分析为 UCD 设计决策提供依据。选取页面、功能或单个任务场景做桌面研究，不含整套产品评估、访谈和现场观察。</p></div><div class="page-no">07 / 15</div></header>
-    <div class="body-area"><div class="topic-methods"><article class="method-card bupt"><div class="method-name">BUTP</div><h2>业务、用户、技术、产品共同构成分析视角</h2><div class="method-visual bupt-map"><div class="bupt-node"><b>B</b><span>业务</span></div><div class="bupt-node"><b>U</b><span>用户</span></div><div class="bupt-node"><b>T</b><span>技术</span></div><div class="bupt-node focus"><b>P</b><span>产品</span><em>竞品分析</em></div></div><p class="method-note">从业务目标出发，明确<b>谁在什么情况下</b>要完成什么任务。</p></article><article class="method-card wksd"><div class="method-name">五看三定</div><h2>先看外部与自身，再确定目标和策略</h2><div class="method-visual wksd-map"><div class="wksd-look"><span>看趋势</span><span>看市场</span><span class="focus">看竞争</span><span>看自身</span><span>看机会</span></div><div class="wksd-connector" aria-hidden="true"></div><div class="wksd-decide"><span>定目标</span><span>定策略</span><span>定控制点</span></div></div><p class="method-note">用<b>同一任务</b>对照不同产品的处理方式，判断哪些做法可以借鉴。</p></article></div><div class="method-outcomes"><div><span class="case-n">01</span><b>页面 · 开发者首页</b>如何让新用户找到首个学习任务？</div><div><span class="case-n">02</span><b>功能 · 故障分类</b>故障类型过多时，优先显示哪些？</div><div><span class="case-n">03</span><b>场景 · 无线运维</b>何时提示风险，何时请人接管？</div></div></div>
+    <div class="body-area"><div class="topic-methods"><article class="method-card bupt"><div class="method-name">BUTP</div><h2>业务、用户、技术、产品共同构成分析视角</h2><div class="method-visual bupt-map"><div class="bupt-node"><b>B</b><span>业务</span></div><div class="bupt-node"><b>U</b><span>用户</span></div><div class="bupt-node"><b>T</b><span>技术</span></div><div class="bupt-node focus"><b>P</b><span>产品</span><em>竞品分析</em></div></div><p class="method-note">从业务目标出发，明确<b>谁在什么情况下</b>要完成什么任务。</p></article><article class="method-card wksd"><div class="method-name">五看三定</div><h2>先看外部与自身，再确定目标和策略</h2><div class="method-visual wksd-map"><div class="wksd-look"><span>看趋势</span><span>看市场</span><span class="focus">看竞争</span><span>看自身</span><span>看机会</span></div><div class="wksd-connector" aria-hidden="true"></div><div class="wksd-decide"><span>定目标</span><span>定策略</span><span>定控制点</span></div></div><p class="method-note">用<b>同一任务</b>对照不同产品的处理方式，判断哪些做法可以借鉴。</p></article></div><div class="method-outcomes"><div><span class="case-n">01</span><b>页面 · 在线实验完成页</b>怎样帮开发者把示例用到自己的项目里？</div><div><span class="case-n">02</span><b>功能 · 故障分类</b>故障类型过多时，优先显示哪些？</div><div><span class="case-n">03</span><b>场景 · 无线运维</b>何时提示风险，何时请人接管？</div></div></div>
   </section>
 
       <section class="slide s-gray">
@@ -582,7 +608,7 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
 
   <section class="slide s-gray">
     <header class="head"><div class="head-l"><div class="eyebrow">03 / 现状调查</div><h1>设计师需要能说明具体任务和业务场景的证据</h1><p class="sub">选取 6 位设计师的反馈，每人列出一类主要问题。12 月讨论只补充案例，不重复计入下一页。</p></div><div class="page-no">10 / 15</div></header>
-    <div class="body-area"><div class="interview-table-wrap glass"><table class="interview-table"><colgroup><col><col><col><col><col></colgroup><thead><tr><th>讨论对象</th><th>使用现状</th><th>常用竞品 / 材料</th><th>原声与案例摘要</th><th>柏拉图归类</th></tr></thead><tbody><tr><td><span class="who">智算运维 / 交互</span>梁雪微</td><td>传统 7 天；未用上 Skill，按原用时计。</td><td>Gartner、相似场景产品、团队知识库。</td><td class="voice">没有源链接，就得自己确认材料与<b>可观测、运维状态、现有工作流有什么关联</b>。</td><td><div class="pain-tags"><span class="pain-tag">领域知识 / 业务上下文</span></div></td></tr><tr><td><span class="who">计算运维 / 交互</span>雷先维</td><td>传统 5 天；现有 Skill 3 天（外部工具如 Claude）。</td><td>官网、文档、代码、真实截图与交互视频。</td><td class="voice">反压、降 lane 隔离、快恢、拨测都是<b>不可见、抽象的系统行为</b>，很难定位<b>完全匹配的竞品场景</b>。</td><td><div class="pain-tags"><span class="pain-tag">系统机制 / 状态表现</span></div></td></tr><tr><td><span class="who">无线运维 / 交互</span>王心宇</td><td>传统 7 天；现有 Skill 2 天。</td><td>直接竞品、替代方案、行业标杆、工单与 GIS 状态。</td><td class="voice">初稿还要沿<b>角色、工单与 GIS 状态</b>核验。做无线提醒时，还需借鉴自动驾驶的<b>信息分层和接管规则</b>。</td><td><div class="pain-tags"><span class="pain-tag">角色 / 岗位 / 任务链路</span></div></td></tr><tr><td><span class="who">云服务 / 交互</span>陈旭令</td><td>传统 4 天；未用上 Skill，按原用时计。</td><td>云厂商官网与控制台、Gartner。</td><td class="voice">只看<b>产品官网</b>时常混入控制台；同一任务在不同产品中又可能分属不同模块，需要重新定位。</td><td><div class="pain-tags"><span class="pain-tag">研究对象 / 范围边界</span></div></td></tr><tr><td><span class="who">企业业务 / 交互</span>季舒婷</td><td>传统 7 天；现有 Skill 6 天。</td><td>Grammarly、邮箱及企业网络竞品。</td><td class="voice">同一款产品在<b>秘书、法务等不同岗位</b>面前是不同的产品。要看到<b>岗位、核心任务与权限边界</b>。</td><td><div class="pain-tags"><span class="pain-tag">角色 / 岗位 / 任务链路</span></div></td></tr><tr><td><span class="who">运维 / 视觉</span>徐文静</td><td>传统 4 天；现有 Skill 3 天。</td><td>友商界面、历史设计文件与历次视觉基线。</td><td class="voice">需要对照<b>历次视觉基线</b>。缺少真实环境时，找到的多为宣传图，难以判断实际界面。</td><td><div class="pain-tags"><span class="pain-tag">分析资产复用</span></div></td></tr></tbody></table></div></div><div class="foot">VOICE OF DESIGNERS / METRICS EMERGE FROM REAL WORK</div>
+    <div class="body-area"><div class="interview-table-wrap glass"><table class="interview-table"><colgroup><col><col><col><col><col></colgroup><thead><tr><th>讨论对象</th><th>使用现状</th><th>常用竞品 / 材料</th><th>原声与案例摘要</th><th>柏拉图归类</th></tr></thead><tbody><tr><td><span class="who">智算运维 / 交互</span>梁雪微</td><td>传统 7 天；未用上 Skill，按原用时计。</td><td>Gartner、相似场景产品、团队知识库。</td><td class="voice">没有源链接，就得自己确认材料与<b>可观测、运维状态、现有工作流有什么关联</b>。</td><td><div class="pain-tags"><span class="pain-tag">领域知识 / 业务上下文</span></div></td></tr><tr><td><span class="who">计算运维 / 交互</span>雷先维</td><td>传统 5 天；现有 Skill 3 天（外部工具如 Claude）。</td><td>官网、文档、代码、真实截图与交互视频。</td><td class="voice">系统如何隔离故障、恢复运行，<b>界面上不一定看得出来</b>，很难找到<b>处理方式相同的竞品案例</b>。</td><td><div class="pain-tags"><span class="pain-tag">系统机制 / 状态表现</span></div></td></tr><tr><td><span class="who">无线运维 / 交互</span>王心宇</td><td>传统 7 天；现有 Skill 2 天。</td><td>直接竞品、替代方案、行业标杆、工单与地图状态。</td><td class="voice">初稿还要沿<b>角色、工单与地图上的状态变化</b>核验。做无线提醒时，还需借鉴自动驾驶的<b>信息分层和接管规则</b>。</td><td><div class="pain-tags"><span class="pain-tag">角色 / 岗位 / 任务链路</span></div></td></tr><tr><td><span class="who">云服务 / 交互</span>陈旭令</td><td>传统 4 天；未用上 Skill，按原用时计。</td><td>云厂商官网与控制台、Gartner。</td><td class="voice">只看<b>产品官网</b>时常混入控制台；同一任务在不同产品中又可能分属不同模块，需要重新定位。</td><td><div class="pain-tags"><span class="pain-tag">研究对象 / 范围边界</span></div></td></tr><tr><td><span class="who">企业业务 / 交互</span>季舒婷</td><td>传统 7 天；现有 Skill 6 天。</td><td>Grammarly、邮箱及企业网络竞品。</td><td class="voice">同一款产品在<b>秘书、法务等不同岗位</b>面前是不同的产品。要看到<b>岗位、核心任务与权限边界</b>。</td><td><div class="pain-tags"><span class="pain-tag">角色 / 岗位 / 任务链路</span></div></td></tr><tr><td><span class="who">运维 / 视觉</span>徐文静</td><td>传统 4 天；现有 Skill 3 天。</td><td>友商界面、历史设计文件与历次视觉基线。</td><td class="voice">需要对照<b>历次视觉基线</b>。缺少真实环境时，找到的多为宣传图，难以判断实际界面。</td><td><div class="pain-tags"><span class="pain-tag">分析资产复用</span></div></td></tr></tbody></table></div></div><div class="foot">VOICE OF DESIGNERS / METRICS EMERGE FROM REAL WORK</div>
   </section>
 
         <section class="slide s-gray">
@@ -693,60 +719,64 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
 <section class="slide s-gray plan-table-slide " data-title="对策拟定 1 · 先确认分析范围，再选参考对象"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="">A 根因分析</span><span class="active">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">24 / 26</span></div><header class="head"><div class="head-l"><div class="eyebrow">04 / 对策拟定</div><h1>对策拟定 1 · 先确认分析范围，再选参考对象</h1><p class="sub">责任人和时间对应对策拟定。试点另行安排，由圈员用真实设计课题验证。</p></div></header><div class="plan-table-wrap table-shell report-table-shell"><table class="plan-table report-table"><colgroup><col style="width:15%"><col style="width:17%"><col style="width:29%"><col style="width:19%"><col style="width:14%"><col style="width:6%"></colgroup><thead><tr><th>优先应对项</th><th>对策</th><th>措施</th><th>目标</th><th>责任人</th><th>完成时间</th></tr></thead><tbody></tbody></table></div></section>
 <section class="slide s-gray plan-table-slide " data-title="对策拟定 2 · 保留关键操作的证据，减少重复查找"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="">A 根因分析</span><span class="active">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">25 / 26</span></div><header class="head"><div class="head-l"><div class="eyebrow">04 / 对策拟定</div><h1>对策拟定 2 · 保留关键操作的证据，减少重复查找</h1><p class="sub">责任人和时间对应对策拟定。试点另行安排，由圈员用真实设计课题验证。</p></div></header><div class="plan-table-wrap table-shell report-table-shell"><table class="plan-table report-table"><colgroup><col style="width:15%"><col style="width:17%"><col style="width:29%"><col style="width:19%"><col style="width:14%"><col style="width:6%"></colgroup><thead><tr><th>优先应对项</th><th>对策</th><th>措施</th><th>目标</th><th>责任人</th><th>完成时间</th></tr></thead><tbody></tbody></table></div></section>
 <section class="slide s-gray plan-table-slide single-plan" data-title="对策拟定 3 · 从体验差异推导设计建议"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="">A 根因分析</span><span class="active">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">26 / 26</span></div><header class="head"><div class="head-l"><div class="eyebrow">04 / 对策拟定</div><h1>对策拟定 3 · 从体验差异推导设计建议</h1><p class="sub">责任人和时间对应对策拟定。试点另行安排，由圈员用真实设计课题验证。</p></div></header><div class="plan-table-wrap table-shell report-table-shell"><table class="plan-table report-table"><colgroup><col style="width:15%"><col style="width:17%"><col style="width:29%"><col style="width:19%"><col style="width:14%"><col style="width:6%"></colgroup><thead><tr><th>优先应对项</th><th>对策</th><th>措施</th><th>目标</th><th>责任人</th><th>完成时间</th></tr></thead><tbody></tbody></table></div></section></div>
-<section class="slide s-gray pilot implementation" data-chapter="3" data-title="从接题到交付，三项对策分别对应三类返工">
-  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>从接题到交付，三项对策分别对应三类返工</h1><p class="sub">项目版 Skill 已支持按任务走查、留存证据和局部修改。业务方确认范围，设计师对最终建议负责。</p></div><div class="page-no">27 / 41</div></header>
+<section class="slide s-gray pilot implementation" data-chapter="3" data-title="三项对策，针对选错竞品、反复补查和多次改稿">
+  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>三项对策，针对选错竞品、反复补查和多次改稿</h1><p class="sub">算子开发者学习案例｜跟着教程跑通加法示例后，新手怎样才能把这段代码用到自己的项目里？</p></div><div class="page-no">27 / 41</div></header>
   <div class="body-area"><div class="sm2">
-    <div class="sm2-left"><h2>先明确要做的决定，再收集证据</h2><p>如果交稿后才发现<b>对象选错、证据难找、建议不适用</b>，设计师需要回头补查，甚至重做分析。</p><p>设计师和业务方先约定比较范围，AI 随操作留存证据。评审时明确<b>哪些保留，哪些修改</b>。</p><div class="cx-concl"><span class="ck">验证</span><span class="cv">提前确认多花的时间，能否从减少补查和改稿中省回来？</span></div><a class="study-source" href="../output/competitive-analysis-qcc.zip" target="_blank" rel="noopener">下载项目版 Skill 试用包 ↗</a></div>
+    <div class="sm2-left"><h2>设计师要决定完成页放什么</h2><p>如果只比较两家网站有多少教程，交稿时仍然答不上来：<b>新手做完练习，下一步需要什么？</b></p><p>先和业务方<b>定好比较范围</b>，再用项目版 Skill <b>把判断和原图放在一起</b>，最后<b>逐步比较</b>新手在哪里需要帮助。</p><div class="cx-concl"><span class="ck">验证</span><span class="cv">提前确认多花的时间，能否从减少补查和改稿中省回来？</span></div><a class="study-source" href="../output/competitive-analysis-qcc.zip" target="_blank" rel="noopener">下载项目版 Skill 试用包 ↗</a></div>
     <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:22%"><col style="width:42%"><col style="width:36%"></colgroup><thead><tr><th scope="col">环节</th><th scope="col">设计师和业务方</th><th scope="col">AI 辅助完成</th></tr></thead><tbody>
 <tr><td>接题与选例</td><td>明确<b>谁在什么情况下做什么</b>，圈定可比对象和排除项。</td><td>列出候选对象、可比理由和需要确认的业务条件。</td></tr>
-<tr><td>收集与核验</td><td>复核关键操作，分清<b>实操、资料还原和未知</b>。</td><td>把关键动作、反馈、原图或视频时间码放到相应判断旁。</td></tr>
-<tr><td>对照与建议</td><td>确认完成标准，判断<b>哪一步值得改</b>，说明适用条件。</td><td>按同一任务逐步走查，标出差异和证据缺口。</td></tr>
+<tr><td>收集与核验</td><td>复核关键操作，区分<b>实际操作、资料描述和未知情况</b>。</td><td>每条判断附上操作记录、原图或视频中的具体时间。</td></tr>
+<tr><td>对照与建议</td><td>确认完成标准，判断<b>哪一步值得改</b>，说明适用条件。</td><td>模拟用户完成同一任务，逐步标出差异和缺少的证据。</td></tr>
 <tr><td>评审与交付</td><td>复核改动，请业务方确认<b>建议能否用于决策</b>。</td><td>更新指定内容，保留已确认的判断和证据，交付 HTML。</td></tr>
 </tbody></table></div></div>
   </div></div>
 </section>
-<section class="slide s-gray pilot scope-demo" data-chapter="3" data-title="对策一 · 先确认值班员何时接手，再选参考对象">
-  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>对策一 · 先确认值班员何时接手，再选参考对象</h1><p class="sub">无线运维模拟｜业务方提出借鉴自动驾驶的接管提醒。追问夜班发生了什么，发现两条看似相同的告警需要不同处理。</p></div><div class="page-no">28 / 41</div></header>
-  <div class="body-area"><div class="sm2">
-    <div class="sm2-left"><h2>“自动处理中”掩盖了两种状态</h2><p>一条告警还在重试，值班员却又派了单；另一条已耗尽重试次数，值班员仍在等待。</p><p>设计师先确认<b>何时停止等待、谁有权派单</b>，再请 AI 分别查找重试规则和人工接管提示。</p><div class="cx-concl"><span class="ck">修订</span><span class="cv">业务方补充“派单回执慢”后，只修改等待回执时的提示和操作，保留已确认的接管条件。</span></div><a class="study-source" href="ict-competitive-analysis-designer-simulation/index.html#log-b" target="_blank" rel="noopener">查看模拟问答与两版交付 ↗</a></div>
-    <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:27%"><col style="width:73%"></colgroup><thead><tr><th scope="col">需要确认</th><th scope="col">本次选择及理由</th></tr></thead><tbody>
-<tr><td>设计边界</td><td>只改<b>桌面告警列表和现有详情</b>，不改变自动处置引擎。</td></tr>
-<tr><td>业务规则</td><td>重试耗尽还要核实<b>告警未恢复、没有工单、当前人员有权限</b>，才能发起派单。</td></tr>
-<tr><td>同类参考</td><td>AWS Systems Manager Automation：看<b>步骤重试和执行失败</b>如何区分。</td></tr>
-<tr><td>跨行业参考</td><td>Tesla 辅助驾驶：只借鉴<b>何时提示人工介入</b>，不照搬车辆控制规则。</td></tr>
-<tr><td>排除项</td><td>本轮不讨论无人响应后的逐级升级，暂不深入研究 PagerDuty。</td></tr>
-</tbody></table></div></div>
+<section class="slide s-gray pilot scope-demo" data-chapter="3" data-title="对策一 · 先问清楚，新手做完练习后要做什么">
+  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>对策一 · 先问清楚，新手做完练习后要做什么</h1><p class="sub">开发者学习案例｜把“看看其他平台怎么教新手”缩小到一个设计问题：在线实验完成页应该提供哪些内容？</p></div><div class="page-no">28 / 41</div></header>
+  <div class="body-area"><ol class="dev-route" aria-label="算子开发者旅程，本次聚焦第二步上手学习"><li>找入口</li><li class="focus">上手学习</li><li>配置环境</li><li>写代码、查文档</li><li>编译运行</li><li>调试求助</li><li>进阶学习</li></ol><div class="sm2">
+    <div class="sm2-left"><h2>跑通一次，还能自己用吗？</h2><p>一名刚接触算子开发的新手，跟着教程在网页里运行了一段加法代码。现在他想<b>换一组数据，在自己的项目里再算一次</b>。</p><p>设计师和业务方先约定<b>从哪一步开始、做到什么算成功</b>，再让 AI 选可比的教程和示例。</p><div class="cx-concl"><span class="ck">取舍</span><span class="cv">只介绍课程数量、没有示例和操作步骤的页面，回答不了这个问题。</span></div><a class="study-source" href="ict-competitive-analysis-designer-simulation/index.html#log-b" target="_blank" rel="noopener">另看无线运维如何确认需求 ↗</a></div>
+    <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:27%"><col style="width:73%"></colgroup><thead><tr><th scope="col">需要确认</th><th scope="col">本次分析范围</th></tr></thead><tbody>
+<tr><td>谁在使用</td><td>会写基础代码，<b>第一次学习如何开发算子</b>的人。</td></tr>
+<tr><td>从哪里开始</td><td>打开入门教程，跟着示例完成一次<b>加法运算</b>。</td></tr>
+<tr><td>做到哪一步</td><td>能在<b>自己的项目中</b>运行同一个示例，核对计算结果和运行速度。</td></tr>
+<tr><td>比较哪两条路径</td><td>昇腾的在线实验和 NVIDIA 的入门指南。两边都看<b>如何从练习过渡到实际使用</b>。</td></tr>
+<tr><td>需要哪些证据</td><td>教程入口、示例文件、运行说明和预期结果。<b>不比较硬件性能</b>。</td></tr></tbody></table></div></div>
   </div></div>
 </section>
-<section class="slide s-gray pilot proof-pair public-pair" data-chapter="3" data-title="对策二 · 把原图放在判断旁，说明证据能支持什么">
-  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>对策二 · 把原图放在判断旁，说明证据能支持什么</h1><p class="sub">计算运维｜训练变慢时，工程师想从网络拓扑判断哪个端口值得先查。以下是两家官方资料的局部画面，未登录产品实操。</p></div><div class="page-no">29 / 41</div></header>
-  <div class="body-area"><div class="evidence-pair"><article class="cmp glass"><div class="cmp-body"><span>Cisco Nexus Dashboard · 连接详情</span><h2>可以核对一条连接的两个端口</h2><p>面板列出源端和目的端的<b>设备名与接口名</b>。连接方向不能直接说明哪一端发出了暂停请求。</p></div><a class="cmp-img cisco" href="ict-competitive-analysis-compute-ops/journey-public.html#source-3" target="_blank" rel="noopener"><img src="assets/ict-qcc-journey/cisco-connection.jpeg" alt="Cisco 的 Connection 面板：Source 和 Destination 各自标出交换机与接口。点击查看出处。"></a></article>
-<article class="cmp glass"><div class="cmp-body"><span>NVIDIA NetQ · 链路侧栏</span><h2>可以分开查看发送和接收统计</h2><p>链路侧栏将<b>发送与接收</b>分列。图里显示的是常规流量，不能当成异常时段的暂停帧增量。</p></div><a class="cmp-img netq" href="ict-competitive-analysis-compute-ops/journey-public.html#source-4" target="_blank" rel="noopener"><img src="assets/ict-qcc-journey/netq-link.png" alt="NetQ 链路侧栏：两端的 Transmit 与 Receive 统计。点击查看出处。"></a></article></div>
-<div class="cx-concl"><span class="ck">取舍</span><span class="cv">可在同一视图核对两端的收发数据。要判断先查哪个端口，还需要同一时段的暂停记录和队列数据。</span><a href="ict-competitive-analysis-compute-ops/journey-public.html#finding-F2" target="_blank" rel="noopener">核对原图与出处 ↗</a></div></div>
+<section class="slide s-gray pilot proof-pair learn-pair" data-chapter="3" data-title="对策二 · 对照入门页面，看新手第一步能做什么">
+  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>对策二 · 对照入门页面，看新手第一步能做什么</h1><p class="sub">把原图和判断放在一起。评审时可以直接核对页面提供了什么，不用重新找资料。</p></div><div class="page-no">29 / 41</div></header>
+  <div class="body-area"><div class="evidence-pair"><article class="cmp glass"><div class="cmp-body"><span>昇腾 · 学习页</span><h2>按开发方向选课，也能在线练习</h2><p>新手可以选择学习路径，也能在<b>“在线实验”</b>里直接动手。</p></div><a class="cmp-img learn" href="../materials/ascend-vs-nvidia/screenshots/07-ascend-learn-path.png" target="_blank" rel="noopener"><img src="../materials/ascend-vs-nvidia/screenshots/07-ascend-learn-path.png" alt="昇腾学习路径和学习资源中的在线实验入口，点击查看原图。"></a></article>
+<article class="cmp glass"><div class="cmp-body"><span>NVIDIA · 快速入门指南</span><h2>先选操作系统，再按说明安装</h2><p>新手可以根据自己的电脑，查看 <b>Windows 或 Linux</b> 安装说明。</p></div><a class="cmp-img quick" href="../materials/ascend-vs-nvidia/screenshots/07-nvidia-quickstart-3.2-op.png" target="_blank" rel="noopener"><img src="../materials/ascend-vs-nvidia/screenshots/07-nvidia-quickstart-3.2-op.png" alt="NVIDIA 快速入门指南的操作系统目录，点击查看原图。"></a></article></div>
+<div class="cx-concl"><span class="ck">判断</span><span class="cv">两张图说明新手可以从哪里开始。要知道示例能不能用到自己的项目里，还要接着往下看。</span><a href="ascend-vs-nvidia-operator-learning-journey.html#op" target="_blank" rel="noopener">查看开发者研究 ↗</a></div></div>
 </section>
-<section class="slide s-gray pilot journey-demo" data-chapter="3" data-title="对策三 · 让 AI 沿用户旅程操作，逐步定位体验差异">
-  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>对策三 · 让 AI 沿用户旅程操作，逐步定位体验差异</h1><p class="sub">计算运维｜以值班网络工程师的身份，分别走查两份本地原型。使用同一分钟的模拟数据，核对每一段网络连接，再回到出口。</p></div><div class="page-no">30 / 41</div></header>
+<section class="slide s-gray pilot journey-demo" data-chapter="3" data-title="对策三 · 逐步比较，差距最大的是独立使用示例">
+  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>对策三 · 逐步比较，差距最大的是独立使用示例</h1><p class="sub">开发者上手学习的五个任务｜沿用原研究的体验评分，满分 100 分。点击分数查看原图。</p></div><div class="page-no">30 / 41</div></header>
+  <div class="body-area">
+    <div class="glass dev-tasks"><table aria-label="开发者上手学习的五步体验对比，原研究评分"><thead><tr class="dev-head"><th scope="col">学习任务</th><th scope="col"><span>01</span>跑通示例</th><th scope="col"><span>02</span>换一组输入</th><th scope="col"><span>03</span>用到自己的项目</th><th scope="col"><span>04</span>排查错误</th><th scope="col"><span>05</span>验证结果</th></tr></thead>
+    <tbody><tr class="dev-check"><th scope="row">检查问题</th><td>照着教程做加法，结果对吗？</td><td>数据量变了，还能算对吗？</td><td>离开在线实验，能在自己的项目里运行吗？</td><td>遇到报错，能找到原因并修复吗？</td><td>能判断结果是否正确、运行速度是否达标吗？</td></tr>
+    <tr class="dev-points"><th scope="row">昇腾</th><td><a href="../materials/ascend-vs-nvidia/screenshots/07-ascend-learn-path.png" target="_blank" rel="noopener" aria-label="昇腾：跑通示例 82 分，查看相关原图">82</a></td><td><a href="../materials/ascend-vs-nvidia/screenshots/comm-M-asc-01-tiling-doc.ann.png" target="_blank" rel="noopener" aria-label="昇腾：换一组输入 64 分，查看相关原图">64</a></td><td><a href="../materials/ascend-vs-nvidia/screenshots/comm-O-asc-01-torchnpu-doc.png" target="_blank" rel="noopener" aria-label="昇腾：用到自己的项目 64 分，查看相关原图">64</a></td><td><a href="../materials/ascend-vs-nvidia/screenshots/comm-X-asc-01-mssanitizer-doc.ann.png" target="_blank" rel="noopener" aria-label="昇腾：排查错误 68 分，查看相关原图">68</a></td><td><a href="../materials/ascend-vs-nvidia/screenshots/08-ascend-developer-5.3.png" target="_blank" rel="noopener" aria-label="昇腾：验证结果 69 分，查看相关原图">69</a></td></tr>
+    <tr class="dev-points"><th scope="row">NVIDIA</th><td><a href="../materials/ascend-vs-nvidia/screenshots/07-nvidia-quickstart-3.2-op.png" target="_blank" rel="noopener" aria-label="NVIDIA：跑通示例 76 分，查看相关原图">76</a></td><td><a href="../materials/ascend-vs-nvidia/screenshots/comm-M-nv-01-sharedmem.ann.png" target="_blank" rel="noopener" aria-label="NVIDIA：换一组输入 81 分，查看相关原图">81</a></td><td><a href="../materials/ascend-vs-nvidia/screenshots/comm-O-nv-01-cppextension.png" target="_blank" rel="noopener" aria-label="NVIDIA：用到自己的项目 82 分，查看 PyTorch 教程原图">82</a></td><td><a href="../materials/ascend-vs-nvidia/screenshots/comm-X-nv-01-sanitizer.ann.png" target="_blank" rel="noopener" aria-label="NVIDIA：排查错误 85 分，查看相关原图">85</a></td><td><a href="../materials/ascend-vs-nvidia/screenshots/08-nvidia-nsight-5.3.png" target="_blank" rel="noopener" aria-label="NVIDIA：验证结果 82 分，查看相关原图">82</a></td></tr>
+    <tr class="dev-gap"><th scope="row">昇腾分差</th><td>＋6 分</td><td>−17 分</td><td>−18 分</td><td>−17 分</td><td>−13 分</td></tr></tbody></table></div>
+    <div class="cx-concl"><span class="ck">设计重点</span><span class="cv">昇腾在跟做示例时领先 6 分，到了独立使用时落后 18 分。优先看新手离开在线实验后，能否继续用同一份代码。</span><a href="ascend-vs-nvidia-operator-learning-journey.html#op" target="_blank" rel="noopener">拓展研究（10 项）↗</a></div>
+  </div>
+</section>
+<section class="slide s-gray pilot proof-pair project-pair" data-chapter="3" data-title="实验完成页应提供项目文件、运行步骤和预期结果">
+  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>实验完成页应提供项目文件、运行步骤和预期结果</h1><p class="sub">回看第 3 步｜昇腾已有接入文档，但新手还得自己把文档和刚做完的练习对应起来。</p></div><div class="page-no">31 / 41</div></header>
+  <div class="body-area"><div class="evidence-pair"><article class="cmp glass"><div class="cmp-body"><span>昇腾 · 自定义算子文档</span><h2>文档列出了需要准备的文件</h2><p>文档有<b>文件清单</b>，新手还得自己找出示例代码对应哪个文件。</p></div><a class="cmp-img asc-doc" href="../materials/ascend-vs-nvidia/screenshots/comm-O-asc-01-torchnpu-doc.png" target="_blank" rel="noopener"><img src="../materials/ascend-vs-nvidia/screenshots/comm-O-asc-01-torchnpu-doc.png" alt="昇腾自定义算子接入文档中的前提条件和文件结构，点击查看原图。"></a></article>
+<article class="cmp glass"><div class="cmp-body"><span>NVIDIA 开发路径 · PyTorch 官方教程</span><h2>按代码类型给出下一步的教程</h2><p>页面说明<b>两种方式分别适合什么情况</b>，并给出对应教程。</p></div><a class="cmp-img torch-doc" href="../materials/ascend-vs-nvidia/screenshots/comm-O-nv-01-cppextension.png" target="_blank" rel="noopener"><img src="../materials/ascend-vs-nvidia/screenshots/comm-O-nv-01-cppextension.png" alt="PyTorch 自定义扩展教程中的两种接入方式，点击查看原图。"></a></article></div>
+<div class="step-checks"><b>AI 核对同一示例的说明</b><span>代码放在哪个文件</span><span>需要安装哪些版本</span><span>如何编译</span><span>如何让项目识别它</span><span>如何调用</span></div>
+<div class="cx-concl"><span class="ck">如何验证</span><span class="cv">让新手从完成页下载刚才的加法示例，按说明在自己的项目中运行，再换一组输入，看能否独立核对结果。</span><a href="ascend-vs-nvidia-operator-learning-journey.html#op" target="_blank" rel="noopener">查看相关研究 ↗</a></div></div>
+</section>
+<section class="slide s-gray pilot step-score" data-chapter="3" data-title="同样点一次，为什么两版原型的得分不同？">
+  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>同样点一次，为什么两版原型的得分不同？</h1><p class="sub">新版 Skill 评分示例｜计算运维工程师查完一台设备，接着要查相邻设备。</p></div><div class="page-no">32 / 41</div></header>
   <div class="body-area"><div class="sm2">
-    <div class="sm2-left"><h2>评分方法通用，检查项随任务变</h2><p>设计师确认<b>角色、起点、权限和完成标准</b>。AI 拆出步骤，逐步提出检查项。例如同样看任务能否接续，运维看能否直达下一跳，开发看教程与样例版本是否匹配。</p><p>确认后，AI 在每个产品中连续操作，保留<b>动作、反馈和前后画面</b>。设计师复核分差，再决定改哪里。</p><div class="cx-concl"><span class="ck">发现</span><span class="cv">两份原型首尾阶段得分相同，差距出现在中段：查完当前端口，能否接着查下一跳？</span></div><a class="study-source" href="ict-competitive-analysis-experience-metrics.html" target="_blank" rel="noopener">打开旅程评估手册 ↗</a></div>
-    <div class="pilot-visual"><a class="journey-preview glass" href="ict-competitive-analysis-compute-ops/journey-method.html#journey" target="_blank" rel="noopener"><img src="assets/ict-qcc-journey/ops-journey.png" alt="用户旅程：核对第一跳、沿暂停方向回查、返回出口复核。中段原型 A 100 分，原型 B 75 分。点击查看交互报告。"></a></div>
-  </div></div>
-</section>
-<section class="slide s-gray pilot proof-pair prototype-pair" data-chapter="3" data-title="同样点击 4 次，回到拓扑找端口的次数却不同">
-  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>同样点击 4 次，回到拓扑找端口的次数却不同</h1><p class="sub">原型走查｜工程师已经核对完 B → S，要继续查 S → A。框内是当前详情提供的入口，点击图片可查看原图。</p></div><div class="page-no">31 / 41</div></header>
-  <div class="body-area"><div class="evidence-pair"><article class="cmp glass"><div class="cmp-body"><span>原型 A · 4 次点击</span><h2>3 次从详情直达，1 次回拓扑查找</h2><p>当前详情提供<b>“继续核对 S → A”</b>。工程师点一下，就能沿排查方向进入相邻端口。</p></div><a class="cmp-img proto-a" href="assets/ict-qcc-journey/ops-a.png" target="_blank" rel="noopener"><img src="assets/ict-qcc-journey/ops-a.png" alt="原型 A 的 B → S 详情提供“继续核对 S → A”按钮。"></a></article>
-<article class="cmp glass"><div class="cmp-body"><span>原型 B · 4 次点击</span><h2>1 次从详情直达，3 次回拓扑查找</h2><p>当前详情只能<b>返回 B → H2 出口</b>。要继续查 S → A，工程师得在上方拓扑重新找到这段连接。</p></div><a class="cmp-img proto-b" href="assets/ict-qcc-journey/ops-b.png" target="_blank" rel="noopener"><img src="assets/ict-qcc-journey/ops-b.png" alt="原型 B 的 B → S 详情只有查看 B 面向 H2 的出口的链接。"></a></article></div>
-<div class="cx-concl"><span class="ck">设计建议</span><span class="cv">保留返回出口的入口，同时提供“查下一跳”，让工程师沿原方向继续排查。本步两边都只需点一次，区别在于是否要重新寻找。</span><a href="ict-competitive-analysis-compute-ops/journey-method.html#child-2" target="_blank" rel="noopener">查看两步走查 ↗</a></div></div>
-</section>
-<section class="slide s-gray pilot step-score" data-chapter="3" data-title="从当前端口查下一跳，25 分的差距来自任务连续性">
-  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>从当前端口查下一跳，25 分的差距来自任务连续性</h1><p class="sub">触点评分示例｜从 B → S 详情切换到 S → A。AI 记录操作，设计师复核原图和路径。分数反映界面对这一步的支持程度。</p></div><div class="page-no">32 / 41</div></header>
-  <div class="body-area"><div class="sm2">
-    <div class="sm2-left"><h2>同一步用相同标准，每个维度权重相同</h2><p>从六个维度中选择适用项。本步检查右侧四项，不单独考察<b>可发现性、容错与恢复</b>。</p><p>按检查项满足比例计分；操作效率按次数折算。原型 B 只有<b>任务连续性</b>未满足，四项平均为 75 分。</p><div class="cx-concl"><span class="ck">规则</span><span class="cv">至少三个维度适用且双方证据齐全才算触点分。阶段内所有触点都有分才取平均，缺证据留空。</span></div><a class="study-source" href="ict-competitive-analysis-compute-ops/journey-method.html#finding-F2" target="_blank" rel="noopener">逐项核对打分依据 ↗</a></div>
+    <div class="sm2-left"><h2>评分方法通用，检查内容随任务变</h2><p>AI 按任务列出每一步的检查项。设计师确认后，AI 模拟用户连续操作，记录<b>点了哪里、页面怎么变</b>，设计师复核分数。</p><p>在这一步，原型 A 可以<b>从详情页直接继续</b>。原型 B 要在总图上重新找下一台设备，因此只满足四项中的三项。</p><div class="cx-concl"><span class="ck">计分</span><span class="cv">至少三个维度适用，且两边证据齐全，才取各维度平均分。缺少证据时留空。</span></div><a class="study-source" href="ict-competitive-analysis-compute-ops/journey-method.html#finding-F2" target="_blank" rel="noopener">查看原型操作记录 ↗</a><a class="study-source" href="ict-competitive-analysis-experience-metrics.html" target="_blank" rel="noopener">查看逐步评分方法 ↗</a></div>
     <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:22%"><col style="width:48%"><col style="width:15%"><col style="width:15%"></colgroup><thead><tr><th scope="col">评估维度</th><th scope="col">这一步核对什么</th><th scope="col">原型 A</th><th scope="col">原型 B</th></tr></thead><tbody>
-<tr><td>认知成本</td><td>能分别读出 <b>S 发出、A 收到</b>的暂停帧数吗？</td><td>100</td><td>100</td></tr>
-<tr><td>操作效率</td><td>切换到目标端口要操作几次？<b>两版均为 1 次</b>，得满分。</td><td>100</td><td>100</td></tr>
-<tr><td>任务连续性</td><td>能否<b>从当前详情直接进入 S → A</b>，无需回到拓扑重找？</td><td>100</td><td>0</td></tr>
-<tr><td>反馈明确性</td><td>拓扑选中目标连接后，<b>详情标题</b>是否与目标端口一致？</td><td>100</td><td>100</td></tr>
-<tr><td>本步得分</td><td>四个维度等权平均，满分 100。</td><td>100</td><td>75</td></tr>
+<tr><td>认知成本</td><td>能分清暂停请求的<b>发送次数和接收次数</b>吗？</td><td>100</td><td>100</td></tr>
+<tr><td>操作效率</td><td>查看下一台设备的连接详情，能否<b>只点一次</b>？</td><td>100</td><td>100</td></tr>
+<tr><td>任务连续性</td><td>能否<b>从当前详情直接继续</b>，不用回到总图上重新找？</td><td>100</td><td>0</td></tr>
+<tr><td>反馈明确性</td><td>点击后，<b>详情标题</b>能否确认自己查的是哪条连接？</td><td>100</td><td>100</td></tr>
+<tr><td>本步得分</td><td>四项取平均。原型 B 为 300 ÷ 4。</td><td>100</td><td>75</td></tr>
 </tbody></table></div></div>
   </div></div>
 </section>
@@ -771,24 +801,24 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
 <tr><td>运维接手</td><td>接手成功只说明<b>有人处理</b>，不能据此显示故障仍在，也不能假定有升级截止时间。</td><td>接手和故障状态分别展示。故障状态<b>以监控为准</b>，缺数据标「未知」；确认暂停升级且有截止时间时才显示。</td></tr></tbody></table></div></div>
   </div></div>
 </section>
-<section class="slide s-gray pilot skill-sim" data-chapter="3" data-title="计算运维模拟少问了 1 轮，交稿后两版都没有返工">
-  <header class="head"><div class="head-l"><div class="eyebrow">06 / 模拟验证</div><h1>计算运维模拟少问了 1 轮，交稿后两版都没有返工</h1><p class="sub">同题各试一次｜两版 Skill 由 AI 分别试用。只比较盲审时的首版 HTML，不含后续图文修订和旅程评分。</p></div><div class="page-no">35 / 41</div></header>
+<section class="slide s-gray pilot skill-sim" data-chapter="3" data-title="两版都能按要求改稿，项目版在运维模拟中少问一轮">
+  <header class="head"><div class="head-l"><div class="eyebrow">06 / 模拟验证</div><h1>两版都能按要求改稿，项目版在运维模拟中少问一轮</h1><p class="sub">两项独立模拟｜开发者首页看能否只改指定内容，计算运维看交稿前后的沟通和修改次数。都未测完整分析时间。</p></div><div class="page-no">35 / 41</div></header>
   <div class="body-area"><div class="sm2">
-    <div class="sm2-left"><h2>少的是一次计划确认</h2><p>原版先索取端口样本，再单独确认研究计划。项目版在<b>索取样本时一起确认</b>要比较的问题和资料范围。</p><p>两份初稿都通过五项检查。Token 只统计模拟设计师会话，<b>不含业务方和评审</b>，总量包含缓存输入。</p><div class="cx-concl"><span class="ck">试点</span><span class="cv">沟通少一轮不代表节省了一轮改稿。还要看业务方等待、资料补查和交付修订各花了多久。</span></div><a class="study-source" href="ict-competitive-analysis-compute-ops/index.html#results" target="_blank" rel="noopener">查看两组成品、问答与用量 ↗</a></div>
-    <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:43%"><col style="width:28%"><col style="width:29%"></colgroup><thead><tr><th scope="col">观察项</th><th scope="col">原版 Skill</th><th scope="col">项目版 Skill</th></tr></thead><tbody>
+    <div class="sm2-left"><h2>开发者首页：只改论坛建议</h2><p>评审要求保留找入门课的建议，<b>不改“论坛”的名称</b>，只补充用途说明和验证办法。</p><p>两版都按要求修订。项目版建议在论坛旁写<b>“和其他开发者讨论技术问题”</b>，再让新手指出去哪儿向同行求助。</p><div class="cx-concl"><span class="ck">复核</span><span class="cv">项目版保留了课程建议原文和四处原图证据，只改了论坛相关内容。</span></div><div class="example-links"><a class="study-source" href="../materials/ict-competitive-analysis/skill-trial/workflow/upstream.html" target="_blank" rel="noopener">原版交付 ↗</a><a class="study-source" href="../materials/ict-competitive-analysis/skill-trial/workflow/project.html#finding-F2" target="_blank" rel="noopener">项目版交付 ↗</a></div></div>
+    <div class="pilot-visual"><h2>计算运维：索取样本时一并确认分析范围</h2><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:43%"><col style="width:28%"><col style="width:29%"></colgroup><thead><tr><th scope="col">观察项</th><th scope="col">原版 Skill</th><th scope="col">项目版 Skill</th></tr></thead><tbody>
 <tr><td>初稿前业务问答</td><td>6 轮</td><td><b>5 轮</b></td></tr>
 <tr><td>初稿盲审通过项</td><td>5 / 5</td><td>5 / 5</td></tr>
 <tr><td>退回修改</td><td>0 轮</td><td>0 轮</td></tr>
 <tr><td>会话总 Token</td><td>5,053,290</td><td>3,804,217</td></tr>
 <tr><td>非缓存输入与输出</td><td>134,593</td><td>110,938</td></tr>
-</tbody></table></div></div>
+</tbody></table></div><p>两版各试一次，只比较首份 HTML。Token 只计模拟设计师会话，总量包含缓存输入。</p><a class="study-source" href="ict-competitive-analysis-compute-ops/index.html#results" target="_blank" rel="noopener">查看运维问答、盲审与用量 ↗</a></div>
   </div></div>
 </section>
 <section class="slide s-gray pilot pilot-36" data-chapter="3" data-title="圈员试点安排 · 六位设计师各做一对同类课题">
   <header class="head"><div class="head-l"><div class="eyebrow">06 / 圈员试点</div><h1>圈员试点安排 · 六位设计师各做一对同类课题</h1><p class="sub">真实试点尚未开始。拟覆盖三类任务，每类两位设计师，比较日常做法与改进后从接题到交付的完整流程。</p></div><div class="page-no">36 / 41</div></header>
   <div class="body-area"><div class="sm2">
     <div class="sm2-left"><h2>同一人用两种方式，分别完成两道难度相近的题</h2><p><b>现行方式</b>沿用各自平时的 AI 工具和可用的 Skill；<b>改进方式</b>由业务方确认范围，用项目版 Skill 逐步走查，设计师核验证据并定向修改。</p><p>每类两人<b>交换先后顺序</b>。一人先用现行方式，另一人先用改进方式。两道题不共用现成结论。</p><div class="cx-concl"><span class="ck">分工</span><span class="cv">时昕昱统筹，徐文静协调交叉复核。各组带着任务和证据一起汇报。</span></div></div>
-    <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:22%"><col style="width:25%"><col style="width:53%"></colgroup><thead><tr><th scope="col">任务组</th><th scope="col">拟参与圈员</th><th scope="col">配对选题示例</th></tr></thead><tbody><tr><td>页面入口</td><td>陈旭令、季舒婷</td><td>在各自业务中，选两个相近的<b>入口查找</b>任务，比较用户能否找到下一步。</td></tr>
+    <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:22%"><col style="width:25%"><col style="width:53%"></colgroup><thead><tr><th scope="col">任务组</th><th scope="col">拟参与圈员</th><th scope="col">配对选题示例</th></tr></thead><tbody><tr><td>页面入口</td><td>陈旭令、季舒婷</td><td>参考开发者<b>找示例、找教程</b>的任务，在各自业务中选两个难度相近的入口。</td></tr>
 <tr><td>运维处置</td><td>王心宇、雷先维</td><td>各选两类难度接近的<b>异常处置</b>场景，比较提示和接管时机。</td></tr>
 <tr><td>状态反馈</td><td>梁雪微、石涵睿</td><td>各选两项需要解释<b>系统状态变化</b>的功能，比较如何让用户看懂变化。</td></tr>
 <tr><td>时间安排</td><td>2026.12–2027.02</td><td><b>12 月</b>确认题目与工具，<b>1 月</b>分组计时，<b>2 月</b>核对材料和结果。</td></tr></tbody></table></div></div>
@@ -839,15 +869,15 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
     <div class="sm2-left"><h2>先让另一位圈员独立复用，再决定是否发布</h2><p>若试点达到目标，先从<b>交付质量合格、节省时间且投入合理</b>的任务组复用。结果不稳定的场景继续试验。</p><p>用新题检查其他设计师能否按材料完成工作。保留<b>适用范围、版本、负责人和变更原因</b>，过期示例标明停用。</p><div class="cx-concl"><span class="ck">维护</span><span class="cv">发布后每月抽查一个新任务。遇到业务规则、资料权限或工具变化，先复核再更新。</span></div></div>
     <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:26%"><col style="width:50%"><col style="width:24%"></colgroup><thead><tr><th scope="col">拟沉淀的材料</th><th scope="col">保留哪些内容</th><th scope="col">拟维护人</th></tr></thead><tbody><tr><td>分析范围确认单</td><td>设计问题、<b>纳入与排除项</b>、可比理由、确认记录。</td><td>陈旭令、季舒婷</td></tr>
 <tr><td>操作证据清单</td><td>来源、版本、<b>关键步骤与时间码</b>、访问限制及核对人。</td><td>石涵睿、雷先维</td></tr>
-<tr><td>体验对照样例</td><td>按任务列出<b>完成标准、检查项与评分依据</b>，注明建议的适用条件。</td><td>王心宇、梁雪微</td></tr>
+<tr><td>体验对照样例</td><td>以<b>开发者学习</b>为例，保留每步的任务、原图和从差异推导建议的过程。</td><td>王心宇、梁雪微</td></tr>
 <tr><td>交付与复查记录</td><td>验收规则、<b>保留项与修改项</b>、分段用时及修订历史。</td><td>徐文静、时昕昱</td></tr>
 <tr><td>工具与使用说明</td><td>维护<b>项目版 Skill 和旅程评估手册</b>，按业务更新案例和适用边界。</td><td>时昕昱、各组代表</td></tr></tbody></table></div></div>
   </div></div>
 </section>
 <section class="slide s-gray pilot pilot-41" data-chapter="4" data-title="总结评审 · 圈员用自己的课题说明改变与效果">
-  <header class="head"><div class="head-l"><div class="eyebrow">07 / 成果标准化和总结</div><h1>总结评审 · 圈员用自己的课题说明改变与效果</h1><p class="sub">2027 年 2 月拟由圈长说明目标与结果，各组圈员展示原始任务、过程证据和交付变化。</p></div><div class="page-no">41 / 41</div></header>
+  <header class="head"><div class="head-l"><div class="eyebrow">07 / 成果标准化和总结</div><h1>总结评审 · 圈员用自己的课题说明改变与效果</h1><p class="sub">2027 年 2 月拟由圈长用开发者学习案例说明方法，再由各组展示真实任务的证据、用时和交付变化。</p></div><div class="page-no">41 / 41</div></header>
   <div class="body-area"><div class="sm2">
-    <div class="sm2-left"><h2>原型能定位体验差异，完整用时还要靠圈员验证</h2><p>评审时先看<b>六对任务的完整时间和验收结果</b>，再看哪些步骤省时、是否增加额外核验。未达标的课题同样展示。</p><p>若未达标，按分段记录找到<b>耗时增加最多的一步</b>，调整做法后换一组可比课题复测。</p><div class="cx-concl"><span class="ck">下一步</span><span class="cv">各组先提交两对候选题，业务方确认可比条件和交付要求后开始计时。</span></div></div>
+    <div class="sm2-left"><h2>看懂体验差异后，还要验证分析能否更快</h2><p>评审时先看<b>六对任务的完整时间和验收结果</b>，再看哪些步骤省时、是否增加额外核验。未达标的课题同样展示。</p><p>若未达标，按分段记录找到<b>耗时增加最多的一步</b>，调整做法后换一组可比课题复测。</p><div class="cx-concl"><span class="ck">下一步</span><span class="cv">各组先提交两对候选题，业务方确认可比条件和交付要求后开始计时。</span></div></div>
     <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:24%"><col style="width:39%"><col style="width:37%"></colgroup><thead><tr><th scope="col">汇报人</th><th scope="col">要回答的问题</th><th scope="col">带到评审现场的材料</th></tr></thead><tbody><tr><td>时昕昱</td><td>从接题到交付，<b>总体节省了多少时间</b>？</td><td>六对记录、验收结果和额外投入。</td></tr>
 <tr><td>陈旭令、季舒婷</td><td>提前选定对象，是否减少<b>中途换范围</b>？</td><td>候选清单、业务确认和改稿记录。</td></tr>
 <tr><td>王心宇、雷先维</td><td>对照同一处置任务，<b>建议如何影响设计取舍</b>？</td><td>逐步操作记录、评分依据和业务方反馈。</td></tr>
