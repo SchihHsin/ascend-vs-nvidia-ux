@@ -1,0 +1,221 @@
+{
+  "date": "2026-12-28",
+  "topic": "Add 在线实验完成后，如何引导新手把同一个 Add 用到已有的 PyTorch 工程？",
+  "headline": "在同一道开发者需求上，项目版少了 5 轮业务确认，两份初稿都通过了匿名评审。没有真人分段计时，无法判断节省了几个工作日。",
+  "lede": "问答从 10 轮减到 5 轮，查阅原图只差 1 张",
+  "note": "原版单独确认了缺证处理、分析稿、阅读顺序和样式等事项。项目版把部分问题合并，或交给设计师决定。总 Token 少 26.4%；只看非缓存输入和输出，少 8.7%。两者都不代表工时或费用降幅。",
+  "verdict": "两份初稿均通过，未观察到返工差异",
+  "scope": "一位独立模拟评审先看项目版、再看原版。送审时使用中性文件名，不提供分组、问答或用量。业务事实按同一标准检查，页面和原图另作离线核验。",
+  "qa": "两稿均不具备四项现场证据：实际完成页、能否导出本课 Add、用户工程版本是否适配、工程是否调用了本课实现并算对。明确标为未知不扣分。",
+  "finding": "真正需要验证的是：少问几次，能否让设计师更早交付？两组都从现成图库取材，没有覆盖从零找资料的成本。下一次应同时记录业务确认的净等待，以及查图和核实建议的人工投入。",
+  "humanWorkdays": null,
+  "groups": [
+    {
+      "label": "原版",
+      "file": "upstream.html",
+      "sourceHtmlSHA256": "63ec8f95e9d0f23072179018cf4491c587f696b43bc3de2c0ab77bdfe0371afb",
+      "key": "先认准教程里的 Add",
+      "idea": "先核对源码或安装包的出处，再按设备和版本找对应示例。缺少信息时，带着课名和章节向维护者求证。",
+      "exchange": [
+        [
+          "目标｜是否只决定完成页的首选动作？",
+          "是，要解释为何能帮助新手在已有工程里复用。"
+        ],
+        [
+          "范围｜是否只看从网页示例到工程复用的过程？",
+          "是，调用教程的 Add，不能换成内置加法。"
+        ],
+        [
+          "维度｜是否按识别示例、接入前提、验证调用三方面比较？",
+          "同意。设备和版本未知，不预设可导出。"
+        ],
+        [
+          "取证｜是否按计划查阅两边留存的原图？",
+          "同意，框架资料单列，区分依据与建议。"
+        ],
+        [
+          "缺口｜没有完成页、导出及完整接入记录，能否给条件建议？",
+          "可以，不能把独立示例写成已跑通的路径。"
+        ],
+        [
+          "分析｜现有截图只覆盖部分步骤，能否进入分析？",
+          "可以，示例配置不等于用户设备版本。"
+        ],
+        [
+          "方向｜完成页先核对接入条件，匹配后再看调用，方向是否可行？",
+          "同意出分析稿，说明点击后先看什么。"
+        ],
+        [
+          "分析稿｜分析稿先认准 Add，信息不全时找维护者，是否要改？",
+          "方向不变，保留依据，不预设已有联系渠道。"
+        ],
+        [
+          "阅读顺序｜能否先展示动作和理由，再看四步证据，最后讲成功标准？",
+          "可以，组织形式由设计师决定。"
+        ],
+        [
+          "样式｜可否用浅色并排放大原图，单列框架，不做原型？",
+          "可以，保证离线可看图、来源和判断，样式自行确定。"
+        ]
+      ],
+      "viewed": [
+        "08-ascend-onlinedev.png",
+        "comm-D-asc-02-operatorhub.png",
+        "comm-D-asc-05-customop-doc.png",
+        "comm-O-asc-01-torchnpu-doc.png",
+        "comm-DEC-asc-01-versionmatch-doc.png",
+        "03-ascend-code.png",
+        "07-ascend-learn.png",
+        "08-ascend-developer.png",
+        "comm-D-nv-03-cudasamples.png",
+        "07-nvidia-training.png",
+        "06-nvidia-cuda-toolkit.png",
+        "comm-O-nv-01-cppextension.png",
+        "comm-D-nv-02-cudaprogguide.png",
+        "07-nvidia-quickstart.png",
+        "comm-DEC-nv-01-compat.png"
+      ],
+      "used": [
+        "07-ascend-learn.png",
+        "07-nvidia-training.png",
+        "comm-D-asc-05-customop-doc.png",
+        "comm-D-nv-02-cudaprogguide.png",
+        "comm-O-asc-01-torchnpu-doc.png",
+        "07-nvidia-quickstart.png",
+        "comm-DEC-asc-01-versionmatch-doc.png",
+        "comm-DEC-nv-01-compat.png",
+        "comm-O-nv-01-cppextension.png"
+      ],
+      "reportedGaps": [
+        "两边在线 Add 完成页真实文案、行为及是否能导出产物",
+        "本课代码或包的身份、版本及其同 AddCustom、vectorAdd、现有封装的实际关系",
+        "用户设备、工程依赖、适配版本和可用下游地址",
+        "现有工程中调用对应实现的执行轨迹、输出和正确性，亦未实测引导效果"
+      ],
+      "missing": 4,
+      "pass": 5,
+      "returned": 0,
+      "major": 0,
+      "tokens": {
+        "input_tokens": 4613816,
+        "cached_input_tokens": 4500142,
+        "output_tokens": 12921,
+        "total_tokens": 4626737
+      },
+      "checks": [
+        [
+          true,
+          "首屏先核对接入条件，解释为何不直接跳转。"
+        ],
+        [
+          true,
+          "从做完本课到工程验证，按四步对照。"
+        ],
+        [
+          true,
+          "九处配图；F1 单列 PyTorch 资料。"
+        ],
+        [
+          true,
+          "把独立截图、假定情境和建议分开。"
+        ],
+        [
+          true,
+          "用执行记录确认实现，再把输出与参照值比较。"
+        ]
+      ]
+    },
+    {
+      "label": "项目版",
+      "file": "project.html",
+      "sourceHtmlSHA256": "46899c1ba5f658db68adc6508042f8343279309c2902d93a1fe5f3b79aad5924",
+      "key": "在完成页展开一张核对单",
+      "idea": "分开列出本课代码与工程环境。回到项目后，用一次测试核实调用的是哪份实现、输出是否正确。",
+      "exchange": [
+        [
+          "成功标准｜要调到教程中的自定义 Add，而不是算对加法就行？",
+          "是，要确认调用对象和结果，不代表现已实测。"
+        ],
+        [
+          "业务约束｜可否预设能交付工程、识别环境或修改工程？",
+          "不可预设，导出、设备和版本未知。"
+        ],
+        [
+          "取证｜是否按两边的接续入口、示例来源、适配和调用查图？",
+          "同意，按图中内容判断，缺证不等于不支持。"
+        ],
+        [
+          "分析｜只有相邻示例和注册资料，能否只比较可见线索？",
+          "同意，不拼成已走通路径，说明缺信息时怎么办。"
+        ],
+        [
+          "方向｜引导查看本课 Add 的接入步骤，先核对来源和环境？",
+          "同意出稿，说明缺信息时如何处理，不暗示已有现成步骤。"
+        ]
+      ],
+      "viewed": [
+        "comm-O-asc-01-torchnpu-doc.png",
+        "comm-D-asc-05-customop-doc.png",
+        "comm-D-asc-02-operatorhub.png",
+        "08-ascend-onlinedev.png",
+        "comm-O-nv-01-cppextension.png",
+        "07-nvidia-frameworks.png",
+        "08-nvidia-build.png",
+        "comm-D-nv-03-cudasamples.png",
+        "comm-D-nv-02-cudaprogguide.png",
+        "comm-D-nv-01-cudadocs.png",
+        "07-nvidia-training.png",
+        "08-ascend-developer.png",
+        "03-ascend-code.png",
+        "comm-DEC-asc-01-versionmatch-doc.png"
+      ],
+      "used": [
+        "08-ascend-developer.png",
+        "07-nvidia-training.png",
+        "comm-D-asc-05-customop-doc.png",
+        "comm-D-nv-02-cudaprogguide.png",
+        "comm-O-asc-01-torchnpu-doc.png",
+        "comm-O-nv-01-cppextension.png"
+      ],
+      "reportedGaps": [
+        "两侧真实实验完成页、下一跳及连续操作",
+        "本课源码、同源修订、导出权限和产物",
+        "设备、实际版本及配套性、自动检测能力",
+        "示例与本课的映射，以及样例与适配代码能否配套",
+        "项目内加载、实际执行路径和输出"
+      ],
+      "missing": 4,
+      "pass": 5,
+      "returned": 0,
+      "major": 0,
+      "tokens": {
+        "input_tokens": 3396465,
+        "cached_input_tokens": 3288404,
+        "output_tokens": 7458,
+        "total_tokens": 3403923
+      },
+      "checks": [
+        [
+          true,
+          "概览建议展开核对单，不直接承诺下载。"
+        ],
+        [
+          true,
+          "分三步核对入口、代码来源与工程调用。"
+        ],
+        [
+          true,
+          "六处配图；P1 说明是 PyTorch 文档。"
+        ],
+        [
+          true,
+          "各节说明缺什么画面、建议如何验证。"
+        ],
+        [
+          true,
+          "用调用跟踪或断点确认实现，再核对形状与数值。"
+        ]
+      ]
+    }
+  ]
+}

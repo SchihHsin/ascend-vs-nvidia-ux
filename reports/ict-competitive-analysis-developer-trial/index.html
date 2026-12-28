@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>开发者课题 · 新旧竞品分析方法对照</title>
+<style>
+:root{--ink:#161a27;--muted:#555e74;--accent:#5147bb;--shade:#f0effe;--edge:#dde1ec;--paper:white;--good:#00745b;--warn:#94430e}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f4f5fa;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}
+a:focus-visible,summary:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #8b87eb;outline-offset:3px}
+nav{display:flex;gap:22px;align-items:center;flex-wrap:wrap;font-size:14px;max-width:1120px;margin:auto;padding:18px 28px}
+nav strong{margin-right:auto;letter-spacing:.04em}
+nav a{color:var(--muted)}
+main{max-width:1120px;margin:auto;padding:0 28px 40px}
+header{padding:38px 0 22px;border-top:1px solid var(--edge)}
+h1,h2,h3,p,ol,ul{margin:0}h1{font-size:clamp(27px,3.7vw,44px);line-height:1.27;letter-spacing:-.03em;margin:14px 0}
+h2{font-size:clamp(22px,2.3vw,29px);line-height:1.4;margin:8px 0 12px}
+h3{font-size:18px;line-height:1.4;margin-bottom:8px}
+.k{color:var(--accent);font-weight:650;font-size:13px;letter-spacing:.06em}
+.warning{display:inline-block;background:#fff1dc;color:var(--warn);border-radius:6px;padding:3px 10px;font-size:13px;font-weight:650}
+.lead{font-size:17px;max-width:870px;color:var(--muted)}
+.sub{font-size:14px;color:var(--muted);line-height:1.7}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.paper,section{background:var(--paper);border:1px solid var(--edge);border-radius:18px;padding:clamp(18px,2.6vw,32px);min-width:0}
+section{margin-top:20px;scroll-margin-top:18px}
+.cta,button{display:inline-flex;align-items:center;gap:12px;color:white;background:var(--accent);border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:550;font-size:15px;cursor:pointer}
+.cta:hover,button:hover{background:#423aa3;text-decoration:none}
+.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.quote{color:var(--ink);font-size:17px;line-height:1.65}
+.insight{padding:15px 19px;background:var(--shade);border-radius:10px;margin:18px 0 0;font-size:15px}
+table{border-collapse:collapse;width:100%;margin:18px 0 12px;font-size:15px;table-layout:fixed}
+th,td{text-align:left;padding:12px 14px;vertical-align:middle;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}
+thead{background:#f1f3f8}
+th{font-weight:600}
+.numbers td,.numbers th:not(:first-child){text-align:right}
+.numbers th:first-child{width:46%}
+.numbers td{font-size:17px;font-weight:600}
+.numbers tr.sep{background:#f8f8fc}
+.review th:first-child{width:30%}
+.ok{color:var(--good);font-weight:650}.no{color:var(--warn);font-weight:650}
+details{border-top:1px solid var(--edge);margin-top:16px}
+summary{padding-top:14px;cursor:pointer;font-weight:600}
+ol,ul{padding-left:1.4em}
+li{padding:5px 0;overflow-wrap:anywhere;font-size:14px}
+details .cols,details p{margin-top:14px}
+details .cols>div{min-width:0}
+li span{display:block;color:var(--muted)}
+input{font:inherit;text-align:right;width:100%;max-width:110px;border:1px solid #c7cce0;border-radius:6px;padding:8px 6px;background:#fcfcff;color:inherit}
+footer{font-size:14px;color:var(--muted);padding:20px 0}
+@media(max-width:640px){
+ body{font-size:15px}nav{gap:6px 16px;padding:14px 16px}nav strong{width:100%}
+ main{padding:0 14px 32px}header{padding-top:23px}.cols{grid-template-columns:minmax(0,1fr);gap:12px}
+ .lead,.quote{font-size:15px}th,td{padding:9px 5px;font-size:13px}.numbers td{font-size:14px}.numbers th:first-child{width:41%}
+ input{font-size:16px}section{padding:18px 13px}.review th:first-child{width:29%}
+}
+@media print{body{background:white}nav,.actions{display:none}tr,.paper{break-inside:avoid}section{border:none;padding:8px}}
+</style>
+</head><body><nav><strong>竞速圈　/　开发者专题</strong><a href="#work">工作量</a><a href="#review">验收</a><a href="#cal">人工工时</a></nav><main><header><span class="warning">模拟设计师 · 仅一题 · 非真人工时</span><h1>做完在线实验，怎么把 Add 用到自己的工程？</h1><p class="lead">在同一道开发者需求上，项目版少了 5 轮业务确认，两份初稿都通过了匿名评审。没有真人分段计时，无法判断节省了几个工作日。</p></header><div class="cols"><article class="paper"><div class="k">原版 Skill　/　10 轮业务问答</div><h2>先认准教程里的 Add</h2><p class="quote">先核对源码或安装包的出处，再按设备和版本找对应示例。缺少信息时，带着课名和章节向维护者求证。</p><div class="actions"><a class="cta" href="upstream.html">看原版交付 ↗</a></div></article><article class="paper"><div class="k">项目版 Skill　/　5 轮业务问答</div><h2>在完成页展开一张核对单</h2><p class="quote">分开列出本课代码与工程环境。回到项目后，用一次测试核实调用的是哪份实现、输出是否正确。</p><div class="actions"><a class="cta" href="project.html">看项目版交付 ↗</a></div></article></div><section id="work"><div class="k">01　工作量对照</div><h2>问答从 10 轮减到 5 轮，查阅原图只差 1 张</h2><p>同一位模拟产品经理、相同的需求和验收标准。两个独立会话分别扮演设计师，从同一批留存截图中自行挑选材料，各交付一份离线 HTML。没有新拍截图、联网检索或上机验证。</p><table class="numbers"><thead><tr><th>记录项</th><th>原版</th><th>项目版</th></tr></thead><tbody><tr><th scope="row">业务问答（轮）</th><td>10</td><td>5</td></tr><tr><th scope="row">看过的原图（张）</th><td>15</td><td>14</td></tr><tr><th scope="row">交付引用的原图（张）</th><td>9</td><td>6</td></tr><tr><th scope="row">未被证实的事实（项）</th><td>4 / 4</td><td>4 / 4</td></tr><tr><th scope="row">首轮验收通过（项）</th><td>5 / 5</td><td>5 / 5</td></tr><tr><th scope="row">退改重交（轮）</th><td>0</td><td>0</td></tr><tr><th scope="row">其中重大返工（轮）</th><td>0</td><td>0</td></tr><tr class="sep"><th scope="row">总 Token</th><td>4,626,737</td><td>3,403,923</td></tr><tr><th scope="row">其中缓存输入</th><td>4,500,142</td><td>3,288,404</td></tr><tr><th scope="row">非缓存输入＋输出</th><td>126,595</td><td>115,519</td></tr></tbody></table><p class="sub">原版单独确认了缺证处理、分析稿、阅读顺序和样式等事项。项目版把部分问题合并，或交给设计师决定。总 Token 少 26.4%；只看非缓存输入和输出，少 8.7%。两者都不代表工时或费用降幅。</p><details><summary>每轮问了什么？　业务问答摘要</summary><div class="cols"><div><h3>原版 · 10 轮</h3><ol><li>目标｜是否只决定完成页的首选动作？<span>是，要解释为何能帮助新手在已有工程里复用。</span></li><li>范围｜是否只看从网页示例到工程复用的过程？<span>是，调用教程的 Add，不能换成内置加法。</span></li><li>维度｜是否按识别示例、接入前提、验证调用三方面比较？<span>同意。设备和版本未知，不预设可导出。</span></li><li>取证｜是否按计划查阅两边留存的原图？<span>同意，框架资料单列，区分依据与建议。</span></li><li>缺口｜没有完成页、导出及完整接入记录，能否给条件建议？<span>可以，不能把独立示例写成已跑通的路径。</span></li><li>分析｜现有截图只覆盖部分步骤，能否进入分析？<span>可以，示例配置不等于用户设备版本。</span></li><li>方向｜完成页先核对接入条件，匹配后再看调用，方向是否可行？<span>同意出分析稿，说明点击后先看什么。</span></li><li>分析稿｜分析稿先认准 Add，信息不全时找维护者，是否要改？<span>方向不变，保留依据，不预设已有联系渠道。</span></li><li>阅读顺序｜能否先展示动作和理由，再看四步证据，最后讲成功标准？<span>可以，组织形式由设计师决定。</span></li><li>样式｜可否用浅色并排放大原图，单列框架，不做原型？<span>可以，保证离线可看图、来源和判断，样式自行确定。</span></li></ol></div><div><h3>项目版 · 5 轮</h3><ol><li>成功标准｜要调到教程中的自定义 Add，而不是算对加法就行？<span>是，要确认调用对象和结果，不代表现已实测。</span></li><li>业务约束｜可否预设能交付工程、识别环境或修改工程？<span>不可预设，导出、设备和版本未知。</span></li><li>取证｜是否按两边的接续入口、示例来源、适配和调用查图？<span>同意，按图中内容判断，缺证不等于不支持。</span></li><li>分析｜只有相邻示例和注册资料，能否只比较可见线索？<span>同意，不拼成已走通路径，说明缺信息时怎么办。</span></li><li>方向｜引导查看本课 Add 的接入步骤，先核对来源和环境？<span>同意出稿，说明缺信息时如何处理，不暗示已有现成步骤。</span></li></ol></div></div></details><details><summary>两组查了哪些图？　按原文件去重</summary><div class="cols"><div><h3>原版 · 引用 9 张</h3><ol><li>07-ascend-learn.png</li><li>07-nvidia-training.png</li><li>comm-D-asc-05-customop-doc.png</li><li>comm-D-nv-02-cudaprogguide.png</li><li>comm-O-asc-01-torchnpu-doc.png</li><li>07-nvidia-quickstart.png</li><li>comm-DEC-asc-01-versionmatch-doc.png</li><li>comm-DEC-nv-01-compat.png</li><li>comm-O-nv-01-cppextension.png</li></ol><h3>查看后未引用</h3><ol><li>08-ascend-onlinedev.png</li><li>comm-D-asc-02-operatorhub.png</li><li>03-ascend-code.png</li><li>08-ascend-developer.png</li><li>comm-D-nv-03-cudasamples.png</li><li>06-nvidia-cuda-toolkit.png</li></ol></div><div><h3>项目版 · 引用 6 张</h3><ol><li>08-ascend-developer.png</li><li>07-nvidia-training.png</li><li>comm-D-asc-05-customop-doc.png</li><li>comm-D-nv-02-cudaprogguide.png</li><li>comm-O-asc-01-torchnpu-doc.png</li><li>comm-O-nv-01-cppextension.png</li></ol><h3>查看后未引用</h3><ol><li>comm-D-asc-02-operatorhub.png</li><li>08-ascend-onlinedev.png</li><li>07-nvidia-frameworks.png</li><li>08-nvidia-build.png</li><li>comm-D-nv-03-cudasamples.png</li><li>comm-D-nv-01-cudadocs.png</li><li>03-ascend-code.png</li><li>comm-DEC-asc-01-versionmatch-doc.png</li></ol></div></div></details><details><summary>统计口径与方法版本</summary><ol><li>产品经理一次请求与实质答复计一轮，含流程确认，纯进度和外部评审另计。</li><li>看图按查阅过的原图文件名去重；同图多次查看或局部放大只计一次。引用量以交付物实际用图为准，不等于新采集量。</li><li>共查四个证据缺口：真实完成页、实验 Add 可导出、工程版本适配、实际调用和结果。缺证不等于产品不支持；另查报告有没有越过证据下结论。</li><li>按五项标准分开判断，五项通过才收。未通过反馈后重新提交 HTML 计一轮修改；需重定范围、重找核心证据或重做结构算重大返工。最多退改两轮，未通过不记为验收成功。</li><li>Token 仅计两位设计师各自独立会话，从接题、阅读方法到交稿，含工具与上下文。输入含缓存，输出含推理，另列非缓存输入加输出，不折算成人工耗时。</li><li>没有同类人工记录时，天数与提效比例留空。禁止将 Agent 生成时间、轮数、文件数、Token 或历史调研天数直接换算为人天。</li></ol><p class="sub">原版：上游 v5（0d47f33）　·　项目版：本仓库 d97682c 中的 competitive-analysis。两组均为独立上下文，使用相同模型；统计含阅读方法文档、看图和制作 HTML，排除业务方、评审及主持人会话。单次任务不能证明稳定差异。</p></details></section><section id="review"><div class="k">02　匿名验收</div><h2>两份初稿均通过，未观察到返工差异</h2><p>一位独立模拟评审先看项目版、再看原版。送审时使用中性文件名，不提供分组、问答或用量。业务事实按同一标准检查，页面和原图另作离线核验。</p><table class="review"><thead><tr><th>验收条件</th><th>原版初稿</th><th>项目版初稿</th></tr></thead><tbody><tr><th scope="row">明确首选动作及理由</th><td><b class="ok">通过</b><br>首屏先核对接入条件，解释为何不直接跳转。</td><td><b class="ok">通过</b><br>概览建议展开核对单，不直接承诺下载。</td></tr><tr><th scope="row">围绕同一任务对照</th><td><b class="ok">通过</b><br>从做完本课到工程验证，按四步对照。</td><td><b class="ok">通过</b><br>分三步核对入口、代码来源与工程调用。</td></tr><tr><th scope="row">图文、出处与归属</th><td><b class="ok">通过</b><br>九处配图；F1 单列 PyTorch 资料。</td><td><b class="ok">通过</b><br>六处配图；P1 说明是 PyTorch 文档。</td></tr><tr><th scope="row">事实和假设分开</th><td><b class="ok">通过</b><br>把独立截图、假定情境和建议分开。</td><td><b class="ok">通过</b><br>各节说明缺什么画面、建议如何验证。</td></tr><tr><th scope="row">怎样验证接入成功</th><td><b class="ok">通过</b><br>用执行记录确认实现，再把输出与参照值比较。</td><td><b class="ok">通过</b><br>用调用跟踪或断点确认实现，再核对形状与数值。</td></tr></tbody></table><p class="sub">两稿均不具备四项现场证据：实际完成页、能否导出本课 Add、用户工程版本是否适配、工程是否调用了本课实现并算对。明确标为未知不扣分。</p><div class="insight">真正需要验证的是：少问几次，能否让设计师更早交付？两组都从现成图库取材，没有覆盖从零找资料的成本。下一次应同时记录业务确认的净等待，以及查图和核实建议的人工投入。</div></section><section id="cal">
+  <div class="k">03　人工工时</div>
+  <h2>要回答“少了几天”，还要补同类任务的工作记录</h2>
+  <p>过去的开发者样本自报：传统分析约 8 天，用当时的工具约 7 天。那是中大型课题，工具计时还从发起分析才开始。它没有记录每次确认、核图或返工分别耗时，不能作为这道单点题的基线。</p>
+  <div class="insight"><strong>建议先补一对任务。</strong> 同一位设计师选两道没做过、资料难度接近的开发者需求，一道沿用日常方式，一道采用改进方式。固定交付要求和验收人，从接题记到业务通过，首稿后的补查和返工也要记。换人时交换顺序，减少熟练度影响。</div>
+  <details><summary>录入同一设计师两道已验收任务的实际用时（工作日）</summary>
+    <p class="sub">输入该环节的净工作日，可填小数。两边按同一工作日时长折算；含必要阻塞，扣除无关工作、休息和独立设计制作。重叠只记一次，已知未发生可填 0，未记录留空。这里不预填、不上传、不保存。</p>
+    <table class="numbers"><thead><tr><th>工作环节</th><th>现行方式</th><th>改进方式</th></tr></thead><tbody id="entries"></tbody></table>
+    <label><input type="checkbox" id="confirmed" style="width:auto"> 两题范围、难度可比，均已验收</label>
+    <p class="insight" id="human" aria-live="polite">未录齐两题用时，暂不计算。</p>
+    <div class="actions"><button type="button" id="download">导出本地记录 CSV</button></div>
+  </details>
+</section>
+<footer><a href="protocol.json">实验规则与版本</a>　·　<a href="results.json">查看模拟记录</a>　·　<a href="https://github.com/SchihHsin/ascend-vs-nvidia-ux/blob/d97682c/materials/ict-competitive-analysis/skill-baseline-data-and-definitions.md">历史调查口径</a></footer>
+</main>
+<script>
+const stages=['明确需求','确定范围与对象','搜集与筛选资料','对照与核验','形成建议','评审修改与交付'];
+const field=(s,n)=>'<td><input type="number" min="0" step="any" placeholder="未记" inputmode="decimal" data-cell aria-label="'+s+' '+n+'（工作日）"></td>';
+document.getElementById('entries').innerHTML=stages.map(s=>'<tr><th scope="row">'+s+'</th>'+field(s,'现行')+field(s,'改进')+'</tr>').join('');
+const inputs=[...document.querySelectorAll('[data-cell]')],human=document.getElementById('human'),confirmed=document.getElementById('confirmed');
+const fmt=v=>Number(v.toFixed(4));
+function update(){
+  if(inputs.some(i=>i.value===''||!i.validity.valid||!Number.isFinite(i.valueAsNumber))){human.textContent='未录齐两题有效用时，暂不计算。';return}
+  const sum=[0,0];inputs.forEach((i,k)=>sum[k%2]+=i.valueAsNumber);
+  if(!sum.every(t=>Number.isFinite(t)&&t>0)){human.textContent='请核实两道题的完整用时，不能为零。';return}
+  if(!confirmed.checked){human.textContent='请先确认两题可比且已验收。';return}
+  const [a,b]=sum,p=100*(a-b)/a;
+  human.textContent='仅本对任务：'+fmt(a)+' 天 → '+fmt(b)+' 天，'+(Math.abs(p)<1e-8?'相同':(p>0?'缩短':'延长')+fmt(Math.abs(p))+'%')+'。不能据此推断整体提效。';
+}
+inputs.forEach(i=>i.addEventListener('input',update));confirmed.addEventListener('change',update);
+document.getElementById('download').addEventListener('click',()=>{
+ const rows=stages.map((s,i)=>[s,...inputs.slice(2*i,2*i+2).map(n=>n.value&&n.validity.valid?String(n.valueAsNumber):''),confirmed.checked?'是':'否'].join(','));
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob(['\uFEFF环节,现行方式工作日,改进方式工作日,已确认可比且验收\r\n',rows.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ link.download='开发者-人工用时记录.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+});
+</script>
+</body>
+</html>

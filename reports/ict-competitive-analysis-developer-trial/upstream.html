@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教程里的 Add，怎样用回自己的 PyTorch 工程？｜昇腾在线实验完成页决策</title>
+<style>
+:root{--paper:#f7f5ef;--black:#1c2120;--muted:#515853;--warm:#ac3825;--line:#d7d5ca;--tint:#f4e6df;--white:#fff;--bar:91px;--mono:"SFMono-Regular",Menlo,Consolas,monospace;scroll-padding-top:var(--bar);scroll-snap-type:y proximity;scroll-behavior:smooth}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font:16px/1.7 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--black)}
+nav{position:sticky;top:0;background:var(--paper);z-index:5;border-bottom:1px solid var(--line)}
+.row,section{width:min(1250px,92%);margin:auto}.row{display:flex;align-items:center;gap:clamp(18px,3vw,44px);white-space:nowrap;overflow:auto;height:50px}
+.row strong{margin-right:auto}.row+.row{height:40px;border-top:1px solid var(--line);font-size:14px}
+.row a{display:flex;align-items:center;align-self:stretch;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent}
+.row a.on{color:var(--warm);border-bottom-color:currentColor;font-weight:bold}
+button,a{cursor:pointer;font:inherit;color:var(--warm);text-underline-offset:4px}button{border:0}button:focus-visible,a:focus-visible{outline:3px solid var(--warm);outline-offset:-3px}
+section{display:flex;flex-direction:column;justify-content:center;min-height:calc(100svh - var(--bar));padding:2.4rem 0;scroll-snap-align:start;border-bottom:1px solid var(--line)}
+section:last-child{border:0}.eyebrow,.source,small{font-size:13px;letter-spacing:.03em}.eyebrow{color:var(--warm);font-weight:700;display:flex;align-items:center;gap:12px}
+.eyebrow:before{content:"";background:currentColor;width:27px;height:3px}
+h1,h2,h3,h4,p,figure{margin:0}h1,h2{font-weight:670;letter-spacing:-.04em;line-height:1.29;text-wrap:balance}
+h1{font-size:clamp(37px,5.1vw,75px);margin:22px 0}h2{font-size:clamp(28px,3.2vw,46px);margin:12px 0 10px}
+h3{font-size:clamp(18px,1.58vw,22px);line-height:1.4;margin:5px 0 10px}
+p,dd{color:var(--muted)}em{color:var(--warm);font-style:normal}strong,b{color:var(--black)}.intro{font-size:clamp(16px,1.36vw,20px);line-height:1.65;max-width:56em}
+code,.source{font-family:var(--mono);letter-spacing:0;overflow-wrap:anywhere}code{font-size:.94em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:26px 0 16px}
+figure,.note,.panel{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:20px 24px;min-width:0}
+figure{padding:16px}figure p{margin-top:7px}figure h3{margin-top:14px}
+.frame{display:block;position:relative;aspect-ratio:2.6;width:100%;padding:0;overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:6px;cursor:zoom-in}
+.frame:hover{border-color:var(--warm)}.frame img{position:absolute;height:auto;max-width:none}
+.source{color:var(--muted);font-size:12px;margin-top:9px}.source b{color:var(--warm);margin-right:5px}.source small{float:right;color:var(--warm);font:inherit}
+.take{border-left:3px solid var(--warm);padding:12px 18px;background:var(--tint);color:var(--black);margin-top:8px}
+a.jump{display:inline-block;color:var(--white);background:var(--warm);padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:600}
+.actions{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-top:14px}
+table{width:100%;border-collapse:collapse;margin:30px 0 16px;table-layout:fixed}th,td{text-align:left;vertical-align:top;padding:18px;border-bottom:1px solid var(--line)}th{width:10%;padding-left:0}
+td{background:var(--white)}td+td{border-left:1px solid var(--line)}thead td{background:var(--tint);border-top:1px solid var(--line);font-weight:bold}
+.panel{padding:26px}.panel h3{font-size:24px}.panel p+p{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+dl{margin:25px 0;display:grid;grid-template-columns:29% 71%;border-top:2px solid}
+dt,dd{margin:0;padding:19px;border-bottom:1px solid var(--line)}dt{font-weight:650;font-size:18px}dd{background:var(--white)}
+dialog{padding:0;border:0;border-radius:10px;background:var(--white);width:min(1370px,95vw);max-height:95vh}dialog::backdrop{background:#191a18ba}
+dialog header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:12px;overflow-wrap:anywhere;font-size:14px}
+dialog button{white-space:nowrap;padding:5px 15px;background:var(--tint);border-radius:4px}
+#zoom{height:77vh;overflow:auto;overscroll-behavior:contain}#zoom img{display:block;width:100%;height:auto;cursor:zoom-in}#zoom.full img{width:auto;cursor:zoom-out}
+@media(max-width:900px){:root{scroll-snap-type:none}.row strong{display:none}.row{font-size:14px;gap:16px}.row+.row{font-size:13px}
+section{min-height:0;padding:36px 0}.grid{grid-template-columns:1fr;gap:14px}dl{display:block}dt{padding:14px 0}table,tbody,thead,tr,td,th{display:block}th{width:auto}td,th{padding:9px}td+td{border-left:0}td:before{content:attr(data-n);color:var(--warm);margin-right:10px}figure,.panel{padding:13px}.source small{float:none;margin-left:12px}body{font-size:15px}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto;scroll-snap-type:none}}
+</style></head><body>
+<nav aria-label="报告目录"><div class="row" id="phase"><strong>昇腾社区　/　在线实验完成页</strong><a href="#choice">决策</a><a href="#route">任务</a><a href="#start">平台证据</a><a href="#framework">框架资料</a><a href="#branch">行动建议</a></div>
+<div class="row" id="sub"></div></nav>
+<main>
+<section id="choice" data-title="首选动作">
+<div class="eyebrow">决策建议　/　仅改完成页</div>
+<h1>把教程里的 Add 用回工程，<br>先<em>认准是哪一份实现。</em></h1>
+<p class="intro">给刚做完在线实验、已有 PyTorch 工程的新手一个主动作：<strong>「核对这个 Add 的 PyTorch 接入条件」</strong>。点开就在本页看本课代码或安装包的出处和版本，再对照工程环境。</p>
+<div class="grid">
+<div class="note"><h3>为什么不先下载？</h3><p>能否导出未知。<a href="#identity">昇腾示例</a>特意区分自定义与内置 Add，<a href="#identity">CUDA 旧指南</a>也点名对应的完整代码。一个叫 Add 的文件或一段加法代码，还不足以认准本课实现。</p></div>
+<div class="note"><h3>为什么不直接跳适配文档？</h3><p><a href="#call">昇腾给出了适配示例，CUDA 则有独立样例试跑说明</a>。前者不保证与本课匹配，后者不证明自己的工程已调用。先核对，才能决定下一跳。</p></div>
+</div>
+<div class="actions"><a class="jump" href="#route">查看同任务对照 ↓</a><a href="#branch">直接看完成页怎么引导</a><small>情境假设：已在网页做完 Add。历史截图不代表当前页面，未实际运行。</small></div>
+</section>
+<section id="route" data-title="复用任务">
+<div class="eyebrow">同一任务　/　按用户动作对齐</div>
+<h2>在自己的工程里，调用自己学过的那个 Add</h2>
+<p class="intro">对照两边分别能给这个任务提供什么线索。每格来自独立截图，不表示相邻页面互链，也不代表一个用户走通了这条路。</p>
+<table aria-label="用户任务与证据覆盖">
+<thead><tr><th>任务</th><td><a href="#start">01　做完本课</a></td><td><a href="#identity">02　认准来源</a></td><td><a href="#versions">03　核对条件</a></td><td><a href="#call">04　接入后验证</a></td></tr></thead>
+<tbody>
+<tr><th>新手要做</th><td>保留教程信息和测试输入</td><td>找到本课对应代码或安装包</td><td>查目标设备与项目依赖</td><td>从项目里调用，核查实现与结果</td></tr>
+<tr><th>昇腾</th><td>A1　在线实验入口</td><td>A2　AddCustom 定义</td><td>A3　多组件版本表</td><td>A4　自定义接口与测试文件</td></tr>
+<tr><th>NVIDIA<br>CUDA</th><td>N1　云端练习介绍</td><td>N2　旧指南点名 vectorAdd 样例</td><td>N3　驱动与工具包兼容说明</td><td>N4　安装后运行独立样例</td></tr>
+<tr><th>两边未知</th><td>完成页实际动作和导出能力</td><td>本课与相邻样例是否同源</td><td>真实项目是否满足条件</td><td>本次 Add 被实际执行的记录与输出</td></tr>
+</tbody></table>
+<p class="take"><strong>比较边界：</strong>昇腾与 CUDA 的加法例子不等价。比较的是怎样从各自的教程走向复用；<a href="#framework">PyTorch 自身的注册说明</a>独立看，不当作任一平台已提供的流程。</p>
+</section>
+<section id="start" data-title="01 在线起点">
+<div class="eyebrow">01　/　历史原图　·　点图可放大，点击大图可切换原尺寸</div>
+<h2>在线练习是起点，完成页仍是未知</h2>
+<p class="intro">这里能确认的是学习入口或环境描述。两张图都没给出这次 Add 的完成状态。</p>
+<div class="grid">
+<figure><button type="button" class="frame" data-y="1930" aria-label="放大 A1 昇腾学习资源中的在线实验标签"><img loading="lazy" decoding="async" width="1440" height="2400" style="width:214.92537313432837%;left:-57.46268656716418%;top:-748.955223880597%" src="../../materials/ascend-vs-nvidia/screenshots/07-ascend-learn.png" alt="昇腾学习资源中的在线实验标签"></button><div class="source"><b>A1</b> 07-ascend-learn.png<small>查看原图 ↗</small></div>
+<figcaption><h3>昇腾　/　有名为「在线实验」的入口</h3><p>图下部「学习资源」中，右侧是「在线实验」，当前选中的是「在线课程」。看不到实验结束后给了什么，也不能判断能否下载。</p></figcaption></figure>
+<figure><button type="button" class="frame" data-y="5750" aria-label="放大 N1 NVIDIA 培训的云端 GPU 练习与课程基础容器说明"><img loading="lazy" decoding="async" width="2786" height="12696" style="width:204.85294117647058%;left:-102.94117647058823%;top:-1099.264705882353%" src="../../materials/ascend-vs-nvidia/screenshots/07-nvidia-training.png" alt="NVIDIA 培训的云端 GPU 练习与课程基础容器说明"></button><div class="source"><b>N1</b> 07-nvidia-training.png<small>查看原图 ↗</small></div>
+<figcaption><h3>NVIDIA　/　提到课程环境可复用</h3><p>培训页中部 Benefits 下排右两项介绍云端 GPU 练习，并提到能从 NGC 找课程同款基础容器。环境与学员代码是两件事，不能据此认定有 Add 课程或可导出。</p></figcaption></figure>
+</div>
+<p class="take"><strong>给完成页的启示：</strong>先告诉用户哪些信息属于本课，哪些只是环境参考。实际能拿到什么，确认后再承诺。</p>
+</section>
+<section id="identity" data-title="02 来源">
+<div class="eyebrow">02　/　历史原图</div>
+<h2>同样是加法，能否说清代码来自哪里？</h2>
+<p class="intro">一个办法是把自定义实现与内置算子分开命名，另一个是从教材点名完整样例。两者都比只写「Add」更容易核查。</p>
+<div class="grid">
+<figure><button type="button" class="frame" data-y="218" aria-label="放大 A2 昇腾 AddCustom 的命名理由与工程原型"><img loading="lazy" decoding="async" width="1440" height="2400" style="width:170.41420118343194%;left:-38.81656804733728%;top:-67.07692307692308%" src="../../materials/ascend-vs-nvidia/screenshots/comm-D-asc-05-customop-doc.png" alt="昇腾 AddCustom 的命名理由与工程原型"></button><div class="source"><b>A2</b> comm-D-asc-05-customop-doc.png<small>查看原图 ↗</small></div>
+<figcaption><h3>昇腾　/　明确区别于内置 Add</h3><p>「基于自定义算子工程的算子开发」首段写明为区别内置 Add，类型定为 <code>AddCustom</code>；工程创建例子列出 <code>add_custom.json</code>。这是文档示例，不能代填为本课标识。</p></figcaption></figure>
+<figure><button type="button" class="frame" data-y="8650" aria-label="放大 N2 CUDA 旧编程指南第 5 章的替代警告与 vectorAdd 完整样例链接"><img loading="lazy" decoding="async" width="2786" height="32766" style="width:138.26302729528535%;left:-33.99503722084367%;top:-1116.1290322580646%" src="../../materials/ascend-vs-nvidia/screenshots/comm-D-nv-02-cudaprogguide.png" alt="CUDA 旧编程指南第 5 章的替代警告与 vectorAdd 完整样例链接"></button><div class="source"><b>N2</b> comm-D-nv-02-cudaprogguide.png<small>查看原图 ↗</small></div>
+<figcaption><h3>NVIDIA　/　从章节指向具名代码</h3><p>旧编程指南 §5 的警告下方，正文把加法完整代码指向 <code>vectorAdd CUDA sample</code>。可借鉴这种点名方式；原文已标明旧版，链接现状和本课关系未核实。</p></figcaption></figure>
+</div>
+<p class="take"><strong>给完成页的启示：</strong>把课名和修订号，与已核实的源码位置、修订或包标识放在一起。缺少对应关系时，明确提示「尚未确认」，不能拿同名样例替换。</p>
+</section>
+<section id="versions" data-title="03 条件">
+<div class="eyebrow">03　/　历史原图</div>
+<h2>用项目的运行环境做判断</h2>
+<p class="intro">在线能运行，只说明当时的实验条件。用户回到自己的工程，先要知道在哪台机器、哪个环境里运行。</p>
+<div class="grid">
+<figure><button type="button" class="frame" data-y="4" aria-label="放大 A3 昇腾版本配套关系的第一张表和组件列"><img loading="lazy" decoding="async" width="1440" height="2200" style="width:100%;left:0%;top:-0.7222222222222222%" src="../../materials/ascend-vs-nvidia/screenshots/comm-DEC-asc-01-versionmatch-doc.png" alt="昇腾版本配套关系的第一张表和组件列"></button><div class="source"><b>A3</b> comm-DEC-asc-01-versionmatch-doc.png<small>查看原图 ↗</small></div>
+<figcaption><h3>昇腾　/　要核的是一组版本</h3><p>顶部「版本配套关系」表 1 将 CANN、PyTorch、Ascend Extension for PyTorch、Python 列在同一张表。表头提示要核哪些项，旧表中的行不能直接套给用户，也不能与 A4 混拼。</p></figcaption></figure>
+<figure><button type="button" class="frame" data-y="198" aria-label="放大 N3 NVIDIA CUDA Compatibility 文档关于驱动与工具包的说明"><img loading="lazy" decoding="async" width="2786" height="1546" style="width:168.84848484848484%;left:-37.57575757575758%;top:-31.2%" src="../../materials/ascend-vs-nvidia/screenshots/comm-DEC-nv-01-compat.png" alt="NVIDIA CUDA Compatibility 文档关于驱动与工具包的说明"></button><div class="source"><b>N3</b> comm-DEC-nv-01-compat.png<small>查看原图 ↗</small></div>
+<figcaption><h3>NVIDIA　/　说明兼容性有边界</h3><p>「CUDA Compatibility」开头说明 CUDA 应用、工具包组件与不同驱动版本的关系和限制。它能提醒开发者核查运行栈，不能单凭它确认 PyTorch 扩展可用。</p></figcaption></figure>
+</div>
+<p class="take"><strong>给完成页的启示：</strong>提示用户在项目实际使用的解释器、依赖清单和运行主机中查版本与设备。没有可用目标设备或条件不清，先保存核对项，询问项目维护者。</p>
+</section>
+<section id="call" data-title="04 工程调用">
+<div class="eyebrow">04　/　历史原图</div>
+<h2>有调用示例，和在自己的工程里调用过，差在哪？</h2>
+<p class="intro">同一个终点：让现有 PyTorch 项目调用对应实现并核对结果。两边资料分别提示了不同层次的检查。</p>
+<div class="grid">
+<figure><button type="button" class="frame" data-y="415" aria-label="放大 A4 昇腾适配开发的自定义算子接口、注册和测试文件"><img loading="lazy" decoding="async" width="1440" height="2400" style="width:173.07692307692307%;left:-40.625%;top:-129.6875%" src="../../materials/ascend-vs-nvidia/screenshots/comm-O-asc-01-torchnpu-doc.png" alt="昇腾适配开发的自定义算子接口、注册和测试文件"></button><div class="source"><b>A4</b> comm-O-asc-01-torchnpu-doc.png<small>查看原图 ↗</small></div>
+<figcaption><h3>昇腾　/　给出了适配和测试位置</h3><p>「适配开发」说明经 <code>torch_npu</code> 调用；文件树列出 <code>custom_ops/add_custom.py</code>、注册文件和测试。下方代码可查 <code>myops::add_custom</code> 与 <code>aclnnAddCustom</code>。这些是核对线索，不是本课调用记录。</p></figcaption></figure>
+<figure><button type="button" class="frame" data-y="21100" aria-label="放大 N4 CUDA 快速入门的 vectorAdd 构建运行与安装验证说明"><img loading="lazy" decoding="async" width="2786" height="32766" style="width:134.58937198067633%;left:-32.85024154589372%;top:-2650.24154589372%" src="../../materials/ascend-vs-nvidia/screenshots/07-nvidia-quickstart.png" alt="CUDA 快速入门的 vectorAdd 构建运行与安装验证说明"></button><div class="source"><b>N4</b> 07-nvidia-quickstart.png<small>查看原图 ↗</small></div>
+<figcaption><h3>NVIDIA　/　给出了独立验证动作</h3><p>Quick Start §4.1.3.1 第 5 步让用户取得样例，构建并运行 <code>vectorAdd</code>。这是该安装路径下的检查，不是从原工程加载、调用或验证 PyTorch 扩展。</p></figcaption></figure>
+</div>
+<p class="take"><strong>给完成页的启示：</strong>可以借鉴 CUDA 把验证目标写具体的做法。对这位新手，目标要换成「从我的工程测试里调用本课算子」，不能止于样例跑通。</p>
+</section>
+<section id="framework" data-title="独立来源">
+<div class="eyebrow">框架资料　/　不是 NVIDIA 或昇腾的完成页能力</div>
+<h2>PyTorch 解释怎样注册，不负责认出这次实验</h2>
+<div class="grid">
+<figure><button type="button" class="frame" data-y="368" aria-label="放大 F1 PyTorch Custom Operators 首段的内置运算与注册说明"><img loading="lazy" decoding="async" width="2786" height="5608" style="width:144.3523316062176%;left:-23.575129533678755%;top:-49.575129533678755%" src="../../materials/ascend-vs-nvidia/screenshots/comm-O-nv-01-cppextension.png" alt="PyTorch Custom Operators 首段的内置运算与注册说明"></button><div class="source"><b>F1</b> comm-O-nv-01-cppextension.png<small>查看原图 ↗</small></div>
+<figcaption><h3>PyTorch　/　区分已有运算与自定义运算</h3><p>「PyTorch Custom Operators」首段列举 <code>torch.add</code>，再说明自定义运算与框架子系统结合时，可通过 Python 的 <code>torch.library</code> 或 C++ 的 <code>TORCH_LIBRARY</code> 注册。</p></figcaption></figure>
+<div class="panel"><h3>核对框架接入时，多问一句</h3>
+<p><strong>工程加载的扩展，指向的到底是哪份代码？</strong> 图中后文还有「Custom C++ and CUDA Operators」入口。它提供框架侧查阅方向，不代表 NVIDIA 已经为教程生成了扩展。</p>
+<p><strong>已有对应封装时，</strong>核对版本、绑定与调用示例，不需要先让新手重做一遍注册。只有源码时，先确认有没有对应的适配说明或可用封装。</p>
+<p><strong>仅调用内置加法时，</strong>即使输出正确也只能作为数值参照，不能证明教程实现被调用。</p></div>
+</div>
+<p class="take"><strong>判断：</strong>平台负责给出与本课对应的实现和适用条件，框架资料可帮助理解接入方式。判断成功还要回到项目里的执行证据。</p>
+</section>
+<section id="branch" data-title="点开后怎么办">
+<div class="eyebrow">建议　/　以下是完成页拟提供的指引，不是现有功能</div>
+<h2>点开后先看：这是你刚做的那份 Add 吗？</h2>
+<p class="intro">主动作「<strong>核对这个 Add 的 PyTorch 接入条件</strong>」在本页展开一张清单。按下面的顺序判断，遇到缺项先停在那里。</p>
+<dl>
+<dt>01　找本课实现</dt><dd><strong>有出处：</strong>对照课名与课次、源码文件及修订号或构建包标识。若改过实验代码，还要核对本次改动是否保留。<br><strong>对不上或不能导出：</strong>回到本课说明，记下课名、章节、可见标识和改动，向课程维护者询问对应代码、包及使用条件。未确认前不把相似示例当成本课；不假设有找回入口。</dd>
+<dt>02　核实项目环境</dt><dd><strong>已知道运行主机：</strong>按实际昇腾设备型号、驱动、CANN、Python、PyTorch 及扩展版本，查目标版本的配套说明。<br><strong>无设备、不明或不匹配：</strong>保存本课来源和缺项，请项目维护者确认可用机器及环境。暂不覆盖现有依赖。</dd>
+<dt>03　选适用的调用示例</dt><dd><strong>有匹配的封装：</strong>只指向课程维护者核实过的同版接口说明和调用示例。若确认为 A4 所示的单算子 API 路线，可按「自定义算子适配开发 → 基于 C++ extensions → 单算子 API 调用适配」查「适配开发」「调用样例」。<br><strong>只有源码：</strong>先确认适配、构建和注册步骤；没有对应说明，向维护者索要。A4 仅见目录与适配示范，不保证其调用样例适用。</dd>
+</dl>
+<p><strong>上线前：</strong>课程负责人核实本课实现与引用位置，项目技术负责人核实可用组合和调用示例。若无法建立映射，只展示核对与求证办法，不给一键接入承诺。</p>
+</section>
+<section id="verify" data-title="怎么验收">
+<div class="eyebrow">建议　/　工程内验收方法，未实际运行</div>
+<h2>算对了，还要证明是它算的</h2>
+<p class="intro">在已有项目的测试目录新增一个最小用例。用该项目平时的环境和测试入口，按匹配说明加载扩展，在目标设备上把两份输入交给本课自定义接口。</p>
+<div class="grid">
+<div class="panel"><h3>依据一　确实执行了本课实现</h3>
+<p>把本课源码修订或包标识与项目实际加载的构建对应起来。检查这次测试的设备执行跟踪，确认自定义调用落到这份实现；也可用该实现独有的执行标记佐证。</p>
+<p><strong>只看到注册名、导入成功或输出值？</strong><br>还不能排除同名实现或回退到内置加法。标为「调用待确认」，请维护者协助核对执行记录。</p></div>
+<div class="panel"><h3>依据二　输出与参照一致</h3>
+<p>按本课支持的形状、类型选一组小输入。若允许两元素向量，可用 <code>[1, 2]</code> 和 <code>[3, 4]</code>，对照期望值 <code>[4, 6]</code>。同时核对形状、类型、设备与约定的误差范围。</p>
+<p><strong>实现命中但结果不符？</strong><br>保留最小输入、实际输出及依赖组合，回查输入约定与适配说明。未通过前不替换业务调用。</p></div>
+</div>
+<p class="take"><strong>两项都通过，才算在工程中用上本课 Add。</strong> 评审后可比较新旧引导下，条件齐备的新手能否交出这两项依据，条件不全者能否说清缺项和下一步。不能只看按钮点击。</p>
+<div class="actions"><a href="#choice">回到决策 ↑</a><small>图源为留存截图，原文件名和位置随图标注。截图时间及线上现状未核实。</small></div>
+</section>
+</main>
+<dialog aria-labelledby="name"><header><strong id="name"></strong><button id="close">关闭 ×</button></header><div id="zoom"><img alt=""></div></dialog>
+<script>
+const sections=[...document.querySelectorAll("main section")],nav=[...document.querySelectorAll("#phase a")],sub=document.querySelector("#sub"),box=document.querySelector("dialog"),zoom=document.querySelector("#zoom"),photo=zoom.firstElementChild;
+const indexes=nav.map(a=>sections.findIndex(s=>s.id===a.hash.slice(1)));
+let pos=-1,pending=false;
+function sync(){
+ pending=false;
+ const at=Math.max(0,sections.findLastIndex(s=>s.getBoundingClientRect().top<Math.max(120,innerHeight*.4)));
+ if(pos===at)return;
+ pos=at;
+ const group=indexes.findLastIndex(i=>i<=pos);
+ nav.forEach((a,i)=>a.classList.toggle('on',i===group));
+ sub.replaceChildren(...sections.slice(indexes[group],indexes[group+1]).map(s=>{
+  const item=document.createElement('a');item.href='#'+s.id;item.textContent=s.dataset.title;item.classList.toggle('on',sections[pos]===s);return item;
+ }));
+ if(location.hash!=='#'+sections[pos].id)history.replaceState(null,'','#'+sections[pos].id);
+}
+window.addEventListener('load',()=>{const target=document.getElementById(location.hash.slice(1));if(target)target.scrollIntoView({behavior:'instant'});sync();
+ window.addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(sync)}})
+});
+window.addEventListener('keydown',ev=>{
+ if(box.open||ev.ctrlKey||ev.metaKey||ev.altKey||ev.target.matches('input,textarea,select,[contenteditable]')||innerWidth<900)return;
+ const d=['PageDown','j','ArrowDown'].includes(ev.key)?1:['PageUp','k','ArrowUp'].includes(ev.key)?-1:0;
+ if(d&&sections[pos+d]){ev.preventDefault();sections[pos+d].scrollIntoView()}
+});
+document.querySelectorAll('.frame').forEach(btn=>btn.addEventListener('click',()=>{
+ const img=btn.querySelector('img');
+ document.getElementById('name').textContent=btn.nextElementSibling.textContent.replace('查看原图 ↗','')+' · 点击图片切换原尺寸';
+ zoom.classList.remove('full');
+ photo.onload=()=>{zoom.scrollTop=Math.max(0,+btn.dataset.y*photo.clientWidth/photo.naturalWidth-70);zoom.scrollLeft=0};
+ photo.alt=img.alt;photo.src=img.src;box.showModal();
+}));
+photo.addEventListener('click',ev=>{
+ const w=photo.clientWidth,x=ev.offsetX/w,y=ev.offsetY/w;
+ zoom.classList.toggle('full');zoom.scrollLeft=x*photo.clientWidth-zoom.clientWidth/2;zoom.scrollTop=y*photo.clientWidth-zoom.clientHeight/2;
+});
+document.getElementById('close').onclick=()=>box.close();
+box.onclick=ev=>{if(ev.target===box)box.close()};
+box.onclose=()=>photo.removeAttribute('src');
+</script></body></html>

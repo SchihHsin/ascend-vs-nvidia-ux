@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>做完 Add 实验，下一步去哪？ · 昇腾 × NVIDIA / CUDA × PyTorch（独立框架资料）</title>
+<style>
+:root{--paper:#f8f7f3;--card:#fff;--ink:#201e1a;--text:#49463f;--muted:#686560;--line:#dedbd2;--red:#a43724;--warm:#f5e9e2;--space:clamp(18px,5vw,76px);--bar:68px}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--bar) + 15px)}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.65 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+a,button{color:inherit}a{text-decoration:none}
+button{border:0;padding:0;background:transparent;font:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+h1,h2,h3,p,figure{margin:0}
+small,.meta,.eyebrow{font-size:13px;font-weight:400;line-height:1.65;color:var(--muted)}
+:where(p,small):empty{display:none}
+.wrap{width:min(1200px,100% - var(--space)*2);margin:auto}
+.bar{position:sticky;z-index:2;top:0;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar .wrap,.brand,nav,.legend,header,.bar button,.eyebrow{display:flex;align-items:center}
+.bar .wrap{height:var(--bar);gap:28px}
+.brand{flex:none;gap:10px;font-size:17px;font-weight:650}
+.mark{display:flex;gap:3px;align-items:end;height:22px}
+.mark i{width:5px;height:70%;background:var(--red);border-radius:1px}
+.mark i:nth-child(2){height:100%}
+.mark i:last-child{height:48%}
+nav{margin-left:auto;gap:26px;overflow:auto;white-space:nowrap;min-width:0;font-size:14px}
+nav a{padding:11px 0;color:var(--muted);border-bottom:2px solid transparent}
+nav a:hover,nav [aria-current]{color:var(--red);border-color:currentColor}
+.bar button{flex:none;gap:8px;font-size:14px;color:var(--text);padding-left:24px;border-left:1px solid var(--line)}
+.bar button:hover,.meta a:hover,footer a:hover{color:var(--red)}
+.intro{padding:clamp(38px,5vh,68px) 0 32px}
+.eyebrow{justify-content:space-between;gap:16px;margin-bottom:14px;font-variant-numeric:tabular-nums}
+.eyebrow b{color:var(--red);font-size:15px;letter-spacing:.02em}
+h1{font-size:clamp(31px,3.35vw,50px);font-weight:680;line-height:1.28;letter-spacing:-.035em;text-wrap:balance}
+.intro p{margin-top:15px;font-size:clamp(17px,1.5vw,21px);color:var(--text);max-width:54em}
+.intro .context{margin-top:14px;display:block}
+aside{padding:22px clamp(18px,2vw,32px) 14px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.legend{justify-content:space-between;gap:15px;font-size:17px;font-weight:600}
+figure{margin-top:14px}
+.zoom{display:block;width:100%;cursor:zoom-in;text-align:left}
+.view{display:block;overflow:hidden;border-radius:6px;background:var(--paper);position:relative}
+.view+.view{margin-top:6px}
+.view:after{content:"";position:absolute;inset:0;border:1px solid #201e1a1c;border-radius:inherit}
+.zoom:hover .view:after{border-color:var(--red)}
+.view img{display:block;width:100%;max-height:340px;object-fit:contain}
+.view.cropped img{position:absolute;max-height:none}
+.annotation-note{display:block;margin-top:6px;font-size:14px;color:var(--text)}
+.view.marked{container-type:inline-size;aspect-ratio:auto!important;background:white;padding-bottom:10px}
+.view.marked img,.annotation-note[hidden]{display:none}
+.view.marked .annotation-note{margin:0 auto;width:fit-content;max-width:calc(100% - 16px);padding:5px 12px;border-radius:7px;font-weight:600;text-align:center;line-height:1.45;print-color-adjust:exact;
+  transform:translateX(clamp(calc(50% - 50cqw + 8px),var(--offset),calc(50cqw - 50% - 8px)))}
+.view.marked canvas{display:block;width:100%;height:auto}
+.annotation-note.invalid{color:var(--red)}
+.caption,.caption span{display:flex;align-items:center;gap:6px}
+.caption{justify-content:space-between;flex-wrap:wrap;margin:10px 0 0;line-height:1.45;font-size:15px}
+.caption span{flex:none;font-size:13px;color:var(--red)}
+section{padding:50px 0 56px}
+section+section{border-top:1px solid var(--line)}
+header{gap:16px}
+.number{color:var(--red);font:italic 40px/1 Georgia,serif}
+h2{font-size:clamp(25px,2.2vw,33px);line-height:1.3;font-weight:650}
+header small{margin-left:auto;flex:none}
+.claim{font-size:clamp(18px,1.45vw,21px);margin:16px 0 24px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.facts article{display:flex;flex-direction:column;min-width:0;padding:clamp(16px,1.6vw,23px);background:var(--card);border-radius:12px;border:1px solid var(--line)}
+article .legend{flex-wrap:wrap;gap:2px 10px}
+article p{margin:10px 0 14px;color:var(--text)}
+.meta{border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+.meta a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.gap-note{margin:13px 0 0;font-size:14px;color:var(--text)}
+.gap-note b,article .gap-note{color:var(--red)}
+.docs{margin-top:14px;border-block:1px solid var(--line);font-size:14px}
+.docs summary{padding:10px 0;cursor:pointer;font-weight:600;color:var(--text)}
+.docs summary:hover{color:var(--red)}
+.docs article{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(135px,1fr) 3fr;gap:4px 20px}
+.docs .legend{font-size:14px;align-self:start;display:grid}
+.docs article p{margin:0}
+.docs .meta{grid-column:2;border:0;padding:0}
+.docs .meta span:after{content:" · "}
+.docs br{display:none}
+.sequence{color:var(--red)}
+.decision{margin-top:24px;display:grid;grid-template-columns:1fr 1.3fr 1fr;color:var(--text)}
+.decision div{padding:8px 26px}
+.decision div:first-child{padding-left:0}
+.decision div:last-child{padding-right:0}
+.decision div+div{border-left:1px solid var(--line)}
+h3{color:var(--red);font-size:15px;letter-spacing:.04em;margin-bottom:10px}
+strong{color:var(--ink)}
+.alt{font-size:14px;margin-top:10px;color:var(--muted)}
+footer{display:flex;justify-content:space-between;gap:20px;padding:25px 0 44px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer a{flex:none}
+.notes:not(:empty){max-width:65em;margin:0 0 12px;color:var(--text);font-size:15px}
+dialog{padding:0;width:min(94vw,1800px);border:0;border-radius:14px;color:var(--ink)}
+dialog::backdrop{background:#0f1015cd}
+dialog header{padding:12px 20px;justify-content:space-between;flex-wrap:wrap}
+dialog button{font-size:14px;padding:5px 12px;background:var(--paper);border-radius:6px}
+dialog .tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button[aria-pressed=true]{color:white;background:var(--red)}
+.detail-views{max-height:70vh;overflow:auto}
+.detail-views .view{margin-inline:auto}
+.detail-views .view+.view{margin-top:14px}
+.viewport{overflow:auto;max-height:70vh;background:var(--paper)}
+.viewport img{display:block;max-width:100%;max-height:70vh;margin:auto}
+.viewport.full img{max-width:none;max-height:none}
+@media screen and (max-width:840px){
+  :root{--bar:98px}
+  .bar .wrap{flex-wrap:wrap;gap:0;justify-content:space-between}
+  .bar button{border:0;padding:0}
+  nav{order:3;width:100%;gap:20px}
+  .decision{grid-template-columns:1fr;gap:18px}
+  .decision div,.decision div+div{padding:0;border:none}
+  section{padding:34px 0}
+  header{gap:10px}
+  .eyebrow{flex-wrap:wrap;gap:4px 12px}
+}
+@media screen and (max-width:670px){
+  .facts{grid-template-columns:1fr}
+  .docs article{display:block}
+  .docs .legend{display:flex}
+  .docs article p{margin:4px 0}
+  header{flex-wrap:wrap}
+}
+@media print{
+  body{background:white;font-size:10pt;line-height:1.42}
+  .wrap{width:100%}
+  .bar,dialog,footer a,aside .legend small{display:none}
+  .caption span{display:none}
+  .facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+  .docs::details-content{content-visibility:visible}
+  section{break-before:page;padding:0;display:flex;flex-direction:column}
+  .claim{font-size:12pt;margin:10px 0}
+  .facts article{padding:10px}
+  figure,.decision,.docs,.gap-note{margin-top:8px}
+  .decision div{padding:4px 10px}
+  article p,.alt{margin:6px 0}
+  .meta,.docs,.gap-note,.alt,footer,.notes:not(:empty){font-size:9pt;line-height:1.4}
+  .meta,.docs article,.docs summary{padding:5px 0}
+  .docs{order:1;break-inside:avoid}
+  .docs article{grid-template-columns:135px 1fr}
+  .docs .legend{font-size:9pt;gap:0}
+  footer{margin-top:10px;padding:8px 0;break-inside:avoid}
+  article,figure,.decision div{break-inside:avoid}
+  .intro{padding:8mm 0}
+}
+</style>
+</head>
+<body id="overview">
+<div class="bar"><div class="wrap">
+<a class="brand" href="#overview"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>竞品分析</a>
+<nav aria-label="报告章节"><a href="#overview" aria-current="location">概览</a><a href="#finding-F1">从在线实验带走什么</a><a href="#finding-F2">认准本课的 Add</a><a href="#finding-F3">在工程中验证调用</a></nav>
+<button id="print"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2"/></svg>打印</button>
+</div></div>
+<main class="wrap">
+<div class="intro">
+<div class="eyebrow"><b>昇腾 × NVIDIA / CUDA × PyTorch（独立框架资料）</b><small></small></div>
+<h1>做完 Add 实验，下一步去哪？</h1>
+<p>建议把「核对这个 Add 能否接入我的 PyTorch 工程」放在完成提示下。点开本课核对单，先查代码是否来自这节课，再对照项目环境。只给下载或下一课，都不能帮新手判断自己调到的是哪个 Add。</p>
+<small class="context">情境假设：新手已完成网页教程，手上有一个 PyTorch 工程 · 仅据历史截图定性对照，非连续操作。采集时间与权限未知，页面可能已变。</small>
+</div>
+
+        <section id="finding-F1">
+          <header><span class="number">01</span><h2>从在线实验带走什么</h2>
+            <small>F1 · 证据不足</small></header>
+          <p class="claim">昇腾入口告诉新手去哪找实验和框架工具；NVIDIA 培训介绍指出一种可沿用的环境。完成页还需要回答：我刚做的代码能不能带走？</p>
+          <div class="facts"><article data-ref="A1">
+      <div class="legend"><b>昇腾</b><small>A1 · 截图</small></div>
+      <figure id="source-1">
+        <button class="zoom" aria-label="查看原图：昇腾 · A1 · 「获取开发资源」开发工具栏；「开启学习成长」下排 · 模拟指引 · 看框架适配入口" aria-haspopup="dialog">
+          <span class="view" data-region="330,1065,474,142" data-point="380,1098" data-color="#2f6fed"><img id="image-1" src="../../materials/ascend-vs-nvidia/screenshots/08-ascend-developer.png" alt="昇腾 · A1 · 「获取开发资源」开发工具栏；「开启学习成长」下排 · 模拟指引 · 看框架适配入口"></span><span class="view" data-region="650,1608,342,139"><img data-copy="image-1" alt="昇腾 · A1 · 「获取开发资源」开发工具栏；「开启学习成长」下排 · 模拟指引 · 看框架适配入口"></span>
+          <span class="annotation-note">模拟指引 · 看框架适配入口</span>
+          <span class="caption"><b>入口分属两个区域</b><span>2 处局部 · 放大
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>
+          </span></span>
+        </button>
+      </figure><p>「PyTorch 框架适配」放在开发工具里，「在线实验」放在学习区。两个入口同页可见，画面未显示它们如何衔接。</p>
+      <div class="meta"><span>「获取开发资源」开发工具栏；「开启学习成长」下排</span><br>08-ascend-developer.png · 截图日期未知 · 开发者首页</div>
+    </article><article data-ref="N1">
+      <div class="legend"><b>NVIDIA / CUDA</b><small>N1 · 截图</small></div>
+      <figure id="source-2">
+        <button class="zoom" aria-label="查看原图：NVIDIA / CUDA · N1 · Benefits of NVIDIA Hands-On Training 下排右侧两栏 · 仅说明 · 看右栏 Reduce Time to Production" aria-haspopup="dialog">
+          <span class="view" data-region="677,4775,1420,148"><img id="image-2" src="../../materials/ascend-vs-nvidia/screenshots/07-nvidia-training.png" alt="NVIDIA / CUDA · N1 · Benefits of NVIDIA Hands-On Training 下排右侧两栏 · 仅说明 · 看右栏 Reduce Time to Production"></span><span class="view" data-region="1394,5625,1274,607"><img data-copy="image-2" alt="NVIDIA / CUDA · N1 · Benefits of NVIDIA Hands-On Training 下排右侧两栏 · 仅说明 · 看右栏 Reduce Time to Production"></span>
+          <span class="annotation-note">仅说明 · 看右栏 Reduce Time to Production</span>
+          <span class="caption"><b>页面说明可沿用什么环境</b><span>2 处局部 · 放大
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>
+          </span></span>
+        </button>
+      </figure><p>培训页介绍云端 GPU 练习，并称课程同款基础环境容器可从 NGC 目录获取。这是关于环境的说明，未指明本课代码，也没验证容器能否取得。</p>
+      <div class="meta"><span>Benefits of NVIDIA Hands-On Training 下排右侧两栏</span><br>07-nvidia-training.png · 截图日期未知 · DLI 培训介绍</div>
+    </article></div><p class="gap-note"><b>画面限制</b>　两边都是外围介绍，缺完成页、导出反馈及本地项目画面。不能据此认定有或没有导出能力。</p>
+          <div class="decision">
+            <div><h3>对用户的影响</h3><p>新手可能把云端运行成功当成本机也能运行，或误以为课程环境自带自己刚写的算子。</p></div>
+            <div><h3>设计建议</h3><p>即使无法识别本机，<strong>也可在完成页展开一张静态核对单，分开列“本课代码”和“我的运行环境”。</strong></p>
+              <p class="alt">先让用户记下课程名、章节和可见的版本号。没有标明的信息写“待确认”，不显示一键接入。</p></div>
+            <div><h3>如何验证</h3><p>给出一个只有课程环境、没有源码的情境，观察新手会不会把环境误认作可直接安装的 Add。</p></div>
+          </div>
+        </section>
+        <section id="finding-F2">
+          <header><span class="number">02</span><h2>认准本课的 Add</h2>
+            <small>F2 · 假设</small></header>
+          <p class="claim">借鉴 CUDA 在示例旁点名源文件去向的做法，再借用 CANN 区分内置算子的命名方式。先帮用户确认“哪一份代码”，再谈怎么安装。</p>
+          <div class="facts"><article data-ref="A2">
+      <div class="legend"><b>昇腾</b><small>A2 · 截图</small></div>
+      <figure id="source-3">
+        <button class="zoom" aria-label="查看原图：昇腾 · A2 · 快速入门 → 基于自定义算子工程的算子开发，导语与工程创建第 1 步 · 模拟指引 · 核对 op 字段值" aria-haspopup="dialog">
+          <span class="view" data-region="332,134,830,160"><img id="image-3" src="../../materials/ascend-vs-nvidia/screenshots/comm-D-asc-05-customop-doc.png" alt="昇腾 · A2 · 快速入门 → 基于自定义算子工程的算子开发，导语与工程创建第 1 步 · 模拟指引 · 核对 op 字段值"></span><span class="view" data-region="366,376,774,142" data-point="592,498" data-color="#2f6fed"><img data-copy="image-3" alt="昇腾 · A2 · 快速入门 → 基于自定义算子工程的算子开发，导语与工程创建第 1 步 · 模拟指引 · 核对 op 字段值"></span>
+          <span class="annotation-note">模拟指引 · 核对 op 字段值</span>
+          <span class="caption"><b>先区分自定义与内置加法</b><span>2 处局部 · 放大
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>
+          </span></span>
+        </button>
+      </figure><p>导语说明为区别内置 Add，把算子类型命名为 AddCustom；示例定义也写着这个名字。可以按名字核对实现，但名字相同不能证明源码相同。</p>
+      <div class="meta"><span>快速入门 → 基于自定义算子工程的算子开发，导语与工程创建第 1 步</span><br>comm-D-asc-05-customop-doc.png · 截图日期未知 · CANN 社区版教程</div>
+    </article><article data-ref="N2">
+      <div class="legend"><b>NVIDIA / CUDA</b><small>N2 · 截图</small></div>
+      <figure id="source-4">
+        <button class="zoom" aria-label="查看原图：NVIDIA / CUDA · N2 · 文档标题；第 5 章中 5.1 Kernels 前一段及首段代码 · 模拟指引 · 看完整样例入口" aria-haspopup="dialog">
+          <span class="view" data-region="680,170,2050,140"><img id="image-4" src="../../materials/ascend-vs-nvidia/screenshots/comm-D-nv-02-cudaprogguide.png" alt="NVIDIA / CUDA · N2 · 文档标题；第 5 章中 5.1 Kernels 前一段及首段代码 · 模拟指引 · 看完整样例入口"></span><span class="view" data-region="680,9208,2048,101" data-point="2503,9268" data-color="#2f6fed"><img data-copy="image-4" alt="NVIDIA / CUDA · N2 · 文档标题；第 5 章中 5.1 Kernels 前一段及首段代码 · 模拟指引 · 看完整样例入口"></span><span class="view" data-region="696,9860,1120,242"><img data-copy="image-4" alt="NVIDIA / CUDA · N2 · 文档标题；第 5 章中 5.1 Kernels 前一段及首段代码 · 模拟指引 · 看完整样例入口"></span>
+          <span class="annotation-note">模拟指引 · 看完整样例入口</span>
+          <span class="caption"><b>把讲解与完整样例名放在一起</b><span>3 处局部 · 放大
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>
+          </span></span>
+        </button>
+      </figure><p>旧指南在向量加法示例旁直接点名完整代码入口 vectorAdd CUDA sample，内核片段写作 VecAdd。该例用于对照“怎样找回代码”，不是昇腾课程实现。</p>
+      <div class="meta"><span>文档标题；第 5 章中 5.1 Kernels 前一段及首段代码</span><br>comm-D-nv-02-cudaprogguide.png · 截图日期未知 · CUDA C++ 旧版指南</div>
+    </article></div><p class="gap-note"><b>画面限制</b>　两个示例都不是本课交付清单。没有证据证明入口可达、样例与线上代码一致，或下一节的适配示例和它们版本配套。</p>
+          <div class="decision">
+            <div><h3>对用户的影响</h3><p>同一组输入，内置加法也可能给出正确答案。即使搜到一个同名样例，也不一定找回了本课的实现。</p></div>
+            <div><h3>设计建议</h3><p>课程维护者能确认对应关系时，<strong>在核对单给出本课源码位置、修订标识和自定义算子名，让用户逐项比对。</strong></p>
+              <p class="alt">查不到时，回教程的代码段和配套资料找仓库、路径及版本。仍不明确，带课程名和章节向维护者索要对应源码及接入说明；先不装同名包。</p></div>
+            <div><h3>如何验证</h3><p>摆出内置加法、不同修订的同名示例和本课源码，看新手能否选对并指出依据。没有匹配项时应知道如何求证。</p></div>
+          </div>
+        </section>
+        <section id="finding-F3">
+          <header><span class="number">03</span><h2>在工程中验证调用</h2>
+            <small>F3 · 假设</small></header>
+          <p class="claim">昇腾适配示例给出了可核对的注册名与测试文件。CUDA 方向的注册线索来自 PyTorch 自身。两边都要在原工程里核实“调用了谁”和“算得对不对”。</p>
+          <div class="facts"><article data-ref="A3">
+      <div class="legend"><b>昇腾</b><small>A3 · 截图</small></div>
+      <figure id="source-5">
+        <button class="zoom" aria-label="查看原图：昇腾 · A3 · 适配开发 → 前提条件、适配文件结构、操作步骤第 1 步的 registration.cpp · 模拟指引 · 看自定义接口注册" aria-haspopup="dialog">
+          <span class="view" data-region="334,247,820,145"><img id="image-5" src="../../materials/ascend-vs-nvidia/screenshots/comm-O-asc-01-torchnpu-doc.png" alt="昇腾 · A3 · 适配开发 → 前提条件、适配文件结构、操作步骤第 1 步的 registration.cpp · 模拟指引 · 看自定义接口注册"></span><span class="view" data-region="369,585,757,180"><img data-copy="image-5" alt="昇腾 · A3 · 适配开发 → 前提条件、适配文件结构、操作步骤第 1 步的 registration.cpp · 模拟指引 · 看自定义接口注册"></span><span class="view" data-region="420,949,730,148" data-point="533,1030" data-color="#2f6fed"><img data-copy="image-5" alt="昇腾 · A3 · 适配开发 → 前提条件、适配文件结构、操作步骤第 1 步的 registration.cpp · 模拟指引 · 看自定义接口注册"></span>
+          <span class="annotation-note">模拟指引 · 看自定义接口注册</span>
+          <span class="caption"><b>从注册名找到接口和测试线索</b><span>3 处局部 · 放大
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>
+          </span></span>
+        </button>
+      </figure><p>文档写明 CANN 和 PyTorch 安装前提。示例列出 Python 调用接口 add_custom.py、测试脚本 test_add_custom.py，并在 myops 下注册 add_custom。它们是适配示例，不代表本课已有对应包。</p>
+      <div class="meta"><span>适配开发 → 前提条件、适配文件结构、操作步骤第 1 步的 registration.cpp</span><br>comm-O-asc-01-torchnpu-doc.png · 截图日期未知 · Ascend Extension for PyTorch</div>
+    </article><article data-ref="P1">
+      <div class="legend"><b>PyTorch（独立框架资料）</b><small>P1 · 截图</small></div>
+      <figure id="source-6">
+        <button class="zoom" aria-label="查看原图：PyTorch（独立框架资料） · P1 · PyTorch Custom Operators 首段及 Integrating custom C++ and/or CUDA code with PyTorch · 模拟指引 · 看 C++ / CUDA 教程入口" aria-haspopup="dialog">
+          <span class="view" data-region="446,389,1940,462"><img id="image-6" src="../../materials/ascend-vs-nvidia/screenshots/comm-O-nv-01-cppextension.png" alt="PyTorch（独立框架资料） · P1 · PyTorch Custom Operators 首段及 Integrating custom C++ and/or CUDA code with PyTorch · 模拟指引 · 看 C++ / CUDA 教程入口"></span><span class="view" data-region="460,1515,1880,220" data-point="1131,1702" data-color="#2f6fed"><img data-copy="image-6" alt="PyTorch（独立框架资料） · P1 · PyTorch Custom Operators 首段及 Integrating custom C++ and/or CUDA code with PyTorch · 模拟指引 · 看 C++ / CUDA 教程入口"></span>
+          <span class="annotation-note">模拟指引 · 看 C++ / CUDA 教程入口</span>
+          <span class="caption"><b>框架给出 CUDA 代码接入方向</b><span>2 处局部 · 放大
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>
+          </span></span>
+        </button>
+      </figure><p>PyTorch 把内置 torch.add 与需注册的新算子分开解释，另列 C++ / CUDA 接入教程。此图说明框架侧该查什么，不能证明 NVIDIA 课程已提供注册或跳转。</p>
+      <div class="meta"><span>PyTorch Custom Operators 首段及 Integrating custom C++ and/or CUDA code with PyTorch</span><br>comm-O-nv-01-cppextension.png · 截图日期未知 · PyTorch 文档，非 NVIDIA 页面</div>
+    </article></div><p class="gap-note"><b>画面限制</b>　无用户设备、配套版本、真实调用记录或运行输出。下述操作是建议的验收方式，不是实测结果。</p>
+          <div class="decision">
+            <div><h3>对用户的影响</h3><p>扩展已安装或算子已注册，只能说明准备工作做到了哪一步。只在示例目录里跑测试，也不能说明原工程用了它。</p></div>
+            <div><h3>设计建议</h3><p>确认源码后，<strong>让用户在项目运行环境中查设备、CANN、PyTorch 和 torch_npu 版本，对照对应版本安装指南。匹配后按本课说明构建、加载扩展，在原工程测试目录加一个最小用例调用该接口。</strong></p>
+              <p class="alt">设备或版本不明就先查项目依赖清单、向环境管理员核实。若本课尚无配套适配说明，先联系维护者确认，不照搬图中注册名。</p></div>
+            <div><h3>如何验证</h3><p>用同一次测试留两项证据：① 用调用跟踪或实现内断点确认命中本课源码构建的自定义实现；② 用支持的输入核对形状和数值，例如 [1, 2] 与 [3, 4] 应得 [4, 6]。没命中查加载和注册；结果不符查输入和实现。两项都通过才算用上。</p></div>
+          </div>
+        </section>
+<footer><div><p class="notes">建议上线前，用同一教程、同一工程，对照仅提供通用文档入口的方案。分别观察新手能否找回本课代码、在条件不明时停止安装，并拿出调用记录和结果对照。点击按钮不算接入成功。</p><p>验收要求：在自己的工程里，能证明实际调用了教程那份自定义 Add，并且输出符合预期。</p><p>不含：实际运行、平台优劣排名</p></div><a href="#overview">返回顶部 ↑</a></footer>
+</main>
+<dialog aria-labelledby="caption">
+<header><b id="caption"></b><div class="tools"><button id="focus" hidden>放大局部</button><button id="size">查看原尺寸</button><button id="close">关闭</button></div></header>
+<div class="viewport" tabindex="0"><img alt=""></div>
+<div class="detail-views" tabindex="0" hidden></div>
+</dialog>
+<script>
+const dialog=document.querySelector("dialog"),pane=dialog.querySelector(".viewport"),size=document.querySelector("#size");
+const focusBtn=dialog.querySelector("#focus"),detailsPane=dialog.querySelector(".detail-views");
+document.querySelector("#print").onclick=()=>window.print();
+for(const img of document.querySelectorAll("img[data-copy]")){
+  img.src=document.getElementById(img.dataset.copy).src;
+}
+// Draw a separate preview in image coordinates. The full-size viewer keeps the source bytes.
+function annotate(view,img,x,y,w,h){
+  const [px,py]=view.dataset.point.split(",").map(Number);
+  const button=view.closest(".zoom"),note=button.querySelector(".annotation-note");
+  if(!(px>=x&&px<x+w&&py>=y&&py<y+h)){
+    note.textContent="标注越界 · 请核对原图";
+    note.classList.add("invalid");
+    console.error("标注点超出原图",img.alt);
+    return;
+  }
+  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+  if(!ctx)return;
+  const width=1200,scale=Math.min(width/w,1920/h);
+  const left=(width-w*scale)/2,height=Math.ceil(h*scale);
+  const tx=left+(px-x)*scale,ty=(py-y)*scale,color=view.dataset.color;
+  canvas.width=width;
+  canvas.height=height+64;
+  ctx.fillStyle="white";
+  ctx.fillRect(0,0,width,canvas.height);
+  ctx.drawImage(img,x,y,w,h,left,0,w*scale,h*scale);
+  const cx=Math.max(120,Math.min(width-120,tx+(tx>width/2?-60:60)));
+  const cy=canvas.height;
+  // A short leader is easier to trace on a tall page than a line across unrelated controls.
+  const angle=Math.atan2(cy-ty,cx-tx),length=Math.hypot(cy-ty,cx-tx);
+  ctx.save();
+  ctx.translate(tx,ty);
+  ctx.rotate(angle);
+  ctx.beginPath();ctx.arc(0,0,16,0,2*Math.PI);
+  ctx.strokeStyle=color;ctx.lineWidth=7;ctx.globalAlpha=.58;ctx.stroke();
+  ctx.beginPath();ctx.arc(0,0,6,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();
+  ctx.globalAlpha=1;ctx.lineWidth=5;ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.beginPath();ctx.moveTo(Math.min(length,230),0);ctx.lineTo(21,0);
+  ctx.moveTo(37,-9);ctx.lineTo(21,0);ctx.lineTo(37,9);
+  ctx.shadowColor="white";ctx.shadowBlur=4;ctx.stroke();
+  ctx.restore();
+  const [r,g,b]=color.slice(1).match(/../g).map(v=>parseInt(v,16));
+  note.style.background=color;
+  note.style.color=(r*299+g*587+b*114)>145000?"#15151b":"white";
+  note.style.setProperty("--offset",(100*cx/width-50)+"cqw");
+  canvas.setAttribute("aria-hidden","true");
+  view.append(canvas,note);view.classList.add("marked");
+}
+for(const view of document.querySelectorAll("[data-region],[data-point]")){
+  const img=view.querySelector("img");
+  function crop(){
+    const [x,y,w,h]=view.dataset.region?view.dataset.region.split(",").map(Number):
+                    [0,0,img.naturalWidth,img.naturalHeight];
+    if(x+w>img.naturalWidth||y+h>img.naturalHeight){
+      view.closest("button").querySelector(".caption span").textContent="选区越界 · 查看原图";
+      const note=view.closest("button").querySelector(".annotation-note");
+      if(note)note.hidden=true;
+      console.error("截图选区超出原图",img.alt);
+      return;
+    }
+    if(view.dataset.point)annotate(view,img,x,y,w,h);
+    if(!view.dataset.region)return;
+    view.style.aspectRatio=w+"/"+h;
+    view.style.setProperty("--region-width",w+"px");
+    img.style.width=100*img.naturalWidth/w+"%";
+    img.style.left=-100*x/w+"%";
+    img.style.top=-100*y/h+"%";
+    view.classList.add("cropped");
+  }
+  if(img.complete)crop();
+  else img.addEventListener("load",crop,{once:true});
+}
+let collapsed=[];
+window.addEventListener("beforeprint",()=>{
+  collapsed=Array.from(document.querySelectorAll(".docs:not([open])"));
+  for(const el of collapsed)el.open=true;
+});
+window.addEventListener("afterprint",()=>{for(const el of collapsed)el.open=false});
+function reset(full,detail=false){
+  pane.hidden=detail;
+  detailsPane.hidden=!detail;
+  focusBtn.setAttribute("aria-pressed",String(detail));
+  focusBtn.textContent=detail?"查看原图":detailsPane.querySelector("canvas")?"查看标注":"放大局部";
+  detailsPane.scrollTo(0,0);
+  pane.classList.toggle("full",full);
+  size.textContent=full?"适应窗口":"查看原尺寸";
+  pane.scrollTo(0,0);
+}
+for(const button of document.querySelectorAll(".zoom")){
+  button.onclick=()=>{
+    const img=button.querySelector("img");
+    const regions=button.querySelectorAll(".view.cropped,.view.marked");
+    detailsPane.replaceChildren(...Array.from(regions,el=>{
+      const copy=el.cloneNode(true);
+      copy.querySelector("img").removeAttribute("id");
+      const canvas=copy.querySelector("canvas");
+      if(canvas)canvas.getContext("2d").drawImage(el.querySelector("canvas"),0,0);
+      copy.style.maxWidth="max(760px,var(--region-width))";
+      return copy;
+    }));
+    focusBtn.hidden=!regions.length;
+    pane.querySelector("img").src=img.src;
+    pane.querySelector("img").alt=img.alt;
+    document.querySelector("#caption").textContent=img.alt;
+    dialog.showModal();
+    reset(false);
+  };
+}
+size.onclick=()=>reset(!pane.classList.contains("full"));
+focusBtn.onclick=()=>reset(false,detailsPane.hidden);
+document.querySelector("#close").onclick=()=>dialog.close();
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+const links=Array.from(document.querySelectorAll("nav a"));
+function highlight(){
+  const offset=document.querySelector(".bar").getBoundingClientRect().bottom+35;
+  const bottom=window.scrollY+innerHeight>=document.documentElement.scrollHeight-2;
+  let active=links[0];
+  for(const link of links.slice(1)){
+    if(bottom||document.querySelector(link.hash).getBoundingClientRect().top<=offset)active=link;
+  }
+  for(const link of links){
+    if(link===active)link.setAttribute("aria-current","location");
+    else link.removeAttribute("aria-current");
+  }
+}
+window.addEventListener("scroll",highlight,{passive:true});
+window.addEventListener("resize",highlight);
+window.addEventListener("load",highlight);
+</script>
+</body>
+</html>
