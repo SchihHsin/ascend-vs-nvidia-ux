@@ -492,13 +492,12 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
 .section-tabs span[role=link]{pointer-events:auto}
 
 .pilot .study-source{color:var(--accent);font-size:var(--fs-body);font-weight:600;text-decoration:underline;text-underline-offset:4px;align-self:flex-start}
-.pilot-33 .pilot-grid :is(th,td):not(:first-child){font-variant-numeric:tabular-nums;text-align:right}
+.pilot-33 .pilot-grid :is(th,td){text-align:left;font-variant-numeric:tabular-nums}
 .pilot-33 .pilot-grid :is(th,td){padding-block:1.55vh!important}
 .pilot-33 .pilot-grid tr:last-child td{color:var(--ink)!important;font-weight:750;background:#eeedff!important}
-.pilot-34 .pilot-grid td{padding-block:3.4vh!important}
-.skill-sim .pilot-visual h2{font-size:clamp(19px,1.55vw,27px);line-height:1.4;color:var(--ink)}
-.skill-sim .pilot-visual p{font-size:var(--fs-body);color:var(--ink2);line-height:1.5}
-.skill-sim .example-links{display:flex;gap:1.5vw}
+.pilot-33 .pilot-grid tr:last-child td:last-child{font-size:var(--fs-h2)!important;color:var(--accent)!important}
+.proof-pair.pilot-34 .cmp-img img{height:100%;object-fit:contain;object-position:center}
+.skill-sim .pilot-visual h2{font-size:var(--fs-h2);line-height:1.4;color:var(--ink)}
 .skill-sim .pilot-grid :is(th,td){padding-block:1.55vh!important}
 
 /* 实施案例：保留来源原图，只限定演示时看到的区域。 */
@@ -680,14 +679,14 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
   </section>
 
   <section class="slide s-gray preview-agenda">
-    <header class="head"><div class="head-l"><h1>目录</h1><p class="sub">历史调查和工具试验沿用已有资料。第 36–48 页为模拟结项，不代表圈员实测或正式验收。</p></div><div class="page-no">02 / 15</div></header>
+    <header class="head"><div class="head-l"><h1>目录</h1><p class="sub">第 33–35 页是开发者单题的 Agent 对照记录。第 36–48 页为虚构的结项示例，不代表圈员实测。</p></div><div class="page-no">02 / 15</div></header>
     <div class="body-area"><div class="agenda-layout"><div class="agenda-list">
       <article class="agenda-item"><div class="agenda-index">01</div><div class="agenda-copy"><h3>D 选择课题</h3><p>界定具体设计任务，回顾现有方式的用时与局限。</p></div><div class="agenda-pages">03–08</div></article>
       <article class="agenda-item"><div class="agenda-index">02</div><div class="agenda-copy"><h3>M 把握现状 &amp; 目标设定</h3><p>从设计师反馈和工作流程中选出改善重点，明确计时口径。</p></div><div class="agenda-pages">09–13</div></article>
       <article class="agenda-item"><div class="agenda-index">03</div><div class="agenda-copy"><h3>A 根因分析</h3><p>沿六个阶段查找原因，区分优先改善项与外部限制。</p></div><div class="agenda-pages">14–20</div></article>
-      <article class="agenda-item"><div class="agenda-index">04</div><div class="agenda-copy"><h3>I 拟定对策 &amp; 对策实施</h3><p>用开发者案例说明三项对策，用六对模拟任务核算时间与质量。</p></div><div class="agenda-pages">21–44</div></article>
+      <article class="agenda-item"><div class="agenda-index">04</div><div class="agenda-copy"><h3>I 拟定对策 &amp; 对策实施</h3><p>用开发者课题对照两版 Skill，再用六对虚构任务演示效果核算。</p></div><div class="agenda-pages">21–44</div></article>
       <article class="agenda-item"><div class="agenda-index">05</div><div class="agenda-copy"><h3>C 成果标准化和总结</h3><p>说明哪些任务可以复用、如何复核，以及下一轮优先解决什么。</p></div><div class="agenda-pages">45–48</div></article>
-    </div></div><div class="end-path-links"><span>快速查看</span><a class="end-jump" href="#27">三项做法 <span aria-hidden="true">↗</span></a><a class="end-jump" href="#38">六对明细 <span aria-hidden="true">↗</span></a><a class="end-jump" href="#39">目标达成 <span aria-hidden="true">↗</span></a><a class="end-jump" href="#45">标准化 <span aria-hidden="true">↗</span></a><a class="end-jump" href="#48">结项全景 <span aria-hidden="true">↗</span></a></div></div>
+    </div></div><div class="end-path-links"><span>快速查看</span><a class="end-jump" href="#27">三项做法 <span aria-hidden="true">↗</span></a><a class="end-jump" href="#33">开发者对照 <span aria-hidden="true">↗</span></a><a class="end-jump" href="#38">六对明细 <span aria-hidden="true">↗</span></a><a class="end-jump" href="#39">目标达成 <span aria-hidden="true">↗</span></a><a class="end-jump" href="#45">标准化 <span aria-hidden="true">↗</span></a><a class="end-jump" href="#48">结项全景 <span aria-hidden="true">↗</span></a></div></div>
   </section>
 
   <section class="slide s-gray">
@@ -853,7 +852,7 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
     <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:27%"><col style="width:73%"></colgroup><thead><tr><th scope="col">需要确认</th><th scope="col">本次分析范围</th></tr></thead><tbody>
 <tr><td>谁在使用</td><td>会写基础代码，<b>第一次学习如何开发算子</b>的人。</td></tr>
 <tr><td>从哪里开始</td><td>打开入门教程，跟着示例完成一次<b>加法运算</b>。</td></tr>
-<tr><td>做到哪一步</td><td>能在<b>自己的项目中</b>运行同一个示例，核对计算结果和运行速度。</td></tr>
+<tr><td>做到哪一步</td><td>在<b>自己的 PyTorch 工程</b>中调用本课的加法算子，并确认结果正确。</td></tr>
 <tr><td>比较哪两条路径</td><td>昇腾的在线实验和 NVIDIA 的入门指南。两边都看<b>如何从练习过渡到实际使用</b>。</td></tr>
 <tr><td>需要哪些证据</td><td>教程入口、示例文件、运行说明和预期结果。<b>不比较硬件性能</b>。</td></tr></tbody></table></div></div>
   </div></div>
@@ -893,12 +892,12 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
     <div class="cx-concl"><span class="ck">设计重点</span><span class="cv">昇腾在跟做示例时领先 6 分，到了独立使用时落后 18 分。优先看新手离开在线实验后，能否继续用同一份代码。</span><a href="ascend-vs-nvidia-operator-learning-journey.html#op" target="_blank" rel="noopener">拓展研究（10 项）↗</a></div>
   </div>
 </section>
-<section class="slide s-gray pilot proof-pair project-pair" data-chapter="3" data-title="实验完成页应提供项目文件、运行步骤和预期结果">
-  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>实验完成页应提供项目文件、运行步骤和预期结果</h1><p class="sub">回看第 3 步｜昇腾已有接入文档，但新手还得自己把文档和刚做完的练习对应起来。</p></div><div class="page-no">31 / 41</div></header>
+<section class="slide s-gray pilot proof-pair project-pair" data-chapter="3" data-title="完成页先说明示例代码从哪里获取、哪些工程可以使用">
+  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>完成页先说明示例代码从哪里获取、哪些工程可以使用</h1><p class="sub">回看第 3 步｜昇腾已有接入文档，但新手还得自己把文档和刚做完的练习对应起来。</p></div><div class="page-no">31 / 41</div></header>
   <div class="body-area"><div class="evidence-pair"><article class="cmp glass"><div class="cmp-body"><span>昇腾 · 自定义算子文档</span><h2>文档列出了需要准备的文件</h2><p>文档有<b>文件清单</b>，新手还得自己找出示例代码对应哪个文件。</p></div><a class="cmp-img asc-doc" href="../materials/ascend-vs-nvidia/screenshots/comm-O-asc-01-torchnpu-doc.png" target="_blank" rel="noopener"><img src="../materials/ascend-vs-nvidia/screenshots/comm-O-asc-01-torchnpu-doc.png" alt="昇腾自定义算子接入文档中的前提条件和文件结构，点击查看原图。"></a></article>
 <article class="cmp glass"><div class="cmp-body"><span>NVIDIA 开发路径 · PyTorch 官方教程</span><h2>按代码类型给出下一步的教程</h2><p>页面说明<b>两种方式分别适合什么情况</b>，并给出对应教程。</p></div><a class="cmp-img torch-doc" href="../materials/ascend-vs-nvidia/screenshots/comm-O-nv-01-cppextension.png" target="_blank" rel="noopener"><img src="../materials/ascend-vs-nvidia/screenshots/comm-O-nv-01-cppextension.png" alt="PyTorch 自定义扩展教程中的两种接入方式，点击查看原图。"></a></article></div>
 <div class="step-checks"><b>AI 核对同一示例的说明</b><span>代码放在哪个文件</span><span>需要安装哪些版本</span><span>如何编译</span><span>如何让项目识别它</span><span>如何调用</span></div>
-<div class="cx-concl"><span class="ck">如何验证</span><span class="cv">让新手从完成页下载刚才的加法示例，按说明在自己的项目中运行，再换一组输入，看能否独立核对结果。</span><a href="ascend-vs-nvidia-operator-learning-journey.html#op" target="_blank" rel="noopener">查看相关研究 ↗</a></div></div>
+<div class="cx-concl"><span class="ck">如何验证</span><span class="cv">先核实本课代码能否获取。若能获取，请新手在自己的工程里运行，核对实际调用的算子和计算结果。</span><a href="ascend-vs-nvidia-operator-learning-journey.html#op" target="_blank" rel="noopener">查看相关研究 ↗</a></div></div>
 </section>
 <section class="slide s-gray pilot step-score" data-chapter="3" data-title="同样点一次，为什么两版原型的得分不同？">
   <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>同样点一次，为什么两版原型的得分不同？</h1><p class="sub">新版 Skill 评分示例｜计算运维工程师查完一台设备，接着要查相邻设备。</p></div><div class="page-no">32 / 41</div></header>
@@ -913,43 +912,74 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
 </tbody></table></div></div>
   </div></div>
 </section>
-<section class="slide s-gray pilot pilot-33" data-chapter="3" data-title="早期模拟 · 增加检查步骤后，平均每题多用 0.90 秒">
-  <header class="head"><div class="head-l"><div class="eyebrow">06 / 早期模拟验证</div><h1>早期模拟 · 增加检查步骤后，平均每题多用 0.90 秒</h1><p class="sub">两组 Agent 使用同一版 Skill 和相同资料，仅改变检查要求。共 6 道题、12 份初稿，计时包含初稿和首轮盲审。</p></div><div class="page-no">33 / 41</div></header>
+<section class="slide s-gray pilot pilot-33" data-chapter="3" data-title="开发者课题模拟：交稿前的业务确认从 10 轮减到 5 轮">
+  <header class="head"><div class="head-l"><div class="eyebrow">06 / 开发者课题对照</div><h1>开发者课题模拟：交稿前的业务确认从 10 轮减到 5 轮</h1><p class="sub">由 Agent 分别模拟业务方、两名设计师和评审。两名设计师使用同一批历史截图，各自独立完成一次分析。</p></div><div class="page-no">33 / 48</div></header>
   <div class="body-area"><div class="sm2">
-    <div class="sm2-left"><h2>平均用时增加 3.7%，仅 2 道题更快</h2><p>在常规分析的基础上，实验组还要<b>写清决策边界、核对操作前后状态、说明建议适用条件</b>。</p><p>实验组每题写初稿多用 <b>1.07 秒</b>，盲审少用 <b>0.17 秒</b>。每题只测一次，秒级差异可能受运行波动影响。</p><div class="cx-concl"><span class="ck">范围</span><span class="cv">未计入找资料、业务沟通和交付修改，不能据此判断圈员能否节省 30% 的时间。</span></div><a class="study-source" href="https://github.com/SchihHsin/ascend-vs-nvidia-ux/blob/main/materials/ict-competitive-analysis/agent-pilot-2026-12-22/README.md" target="_blank" rel="noopener">查看 12 份答卷、计时与盲审记录 ↗</a></div>
-    <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:40%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup><thead><tr><th scope="col">分析任务</th><th scope="col">常规（秒）</th><th scope="col">实验（秒）</th><th scope="col">差值（秒）</th></tr></thead><tbody><tr><td>页面入口 · 找入门课程</td><td>30.174</td><td>25.345</td><td>−4.829</td></tr>
-<tr><td>页面入口 · 选择求助渠道</td><td>26.704</td><td>30.503</td><td>+3.799</td></tr>
-<tr><td>运维处置 · 确认接手</td><td>21.944</td><td>24.492</td><td>+2.548</td></tr>
-<tr><td>运维处置 · 交班核查</td><td>21.744</td><td>25.042</td><td>+3.298</td></tr>
-<tr><td>状态反馈 · 首次越界</td><td>26.190</td><td>25.391</td><td>−0.799</td></tr>
-<tr><td>状态反馈 · 监控缺数</td><td>19.254</td><td>20.641</td><td>+1.387</td></tr>
-<tr><td>每题平均</td><td>24.335</td><td>25.236</td><td>+0.901</td></tr></tbody></table></div></div>
+    <div class="sm2-left">
+      <h2>新手做完实验，页面该引导他做什么？</h2>
+      <p>新手在线跑通了加法算子 Add，想把它用到自己的 PyTorch 工程。设计师要对照<b>昇腾和 NVIDIA 的做法</b>，给出建议。</p>
+      <p>项目版先确认<b>怎样才算用上了这个算子</b>，再核对资料能说明什么。阅读顺序和排版由设计师决定。</p>
+      <div class="cx-concl"><span class="ck">差别</span><span class="cv">方向确定后，项目版直接出稿。仅这一环节就少了 3 轮确认。</span></div>
+      <a class="study-source" href="ict-competitive-analysis-developer-trial/index.html#work" target="_blank" rel="noopener">查看两版逐轮问答 ↗</a>
+    </div>
+    <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid" aria-label="按工作环节归类的交稿前业务问答，一问一答为一轮">
+      <colgroup><col style="width:19%"><col style="width:41%"><col style="width:40%"></colgroup>
+      <thead><tr><th scope="col">确认事项</th><th scope="col">原版 Skill</th><th scope="col">项目版 Skill</th></tr></thead>
+      <tbody>
+        <tr><td>明确需求</td><td><b>3 轮</b> · 目标、范围、比较维度</td><td><b>2 轮</b> · 成功标准、业务限制</td></tr>
+        <tr><td>取证与分析</td><td><b>3 轮</b> · 查哪些图、缺证怎么办、能否开始分析</td><td><b>2 轮</b> · 查哪些图、缺少证据时能比较什么</td></tr>
+        <tr><td>确定建议</td><td><b>1 轮</b> · 先核对接入条件</td><td><b>1 轮</b> · 先核对来源和环境</td></tr>
+        <tr><td>准备交稿</td><td><b>3 轮</b> · 分析稿、阅读顺序、样式</td><td><b>0 轮</b> · 直接完成图文报告</td></tr>
+        <tr><td>合计</td><td>10 轮</td><td>5 轮</td></tr>
+      </tbody></table></div></div>
   </div></div>
 </section>
-<section class="slide s-gray pilot pilot-34" data-chapter="3" data-title="早期模拟 · 24 条结论有依据，两条建议仍需补充条件">
-  <header class="head"><div class="head-l"><div class="eyebrow">06 / 早期模拟验证</div><h1>早期模拟 · 24 条结论有依据，两条建议仍需补充条件</h1><p class="sub">首轮盲审全部通过。评分示例预填了“通过”，因此另请 3 个 Agent 在无默认答案的情况下复核，隐藏分组和用时。</p></div><div class="page-no">34 / 41</div></header>
-  <div class="body-area"><div class="sm2">
-    <div class="sm2-left"><h2>两条建议都把未经核实的状态当成事实</h2><p>第二轮复核中，常规组有 <b>4/6</b> 的建议通过，实验组有 <b>6/6</b> 通过。常规组两条建议修改后通过复审，两组均无重大返工。</p><p>补充复核和修改<b>未计入前页用时</b>。每组只有六份，且评审与分析使用同一模型，不能据此推算业务采纳率。</p><div class="cx-concl"><span class="ck">复核</span><span class="cv">因此，后续试点把补查、退回修改和验收纳入计时，比较整项任务的用时。</span></div></div>
-    <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:20%"><col style="width:37%"><col style="width:43%"></colgroup><thead><tr><th scope="col">问题</th><th scope="col">原建议遗漏了什么</th><th scope="col">复审通过的改法</th></tr></thead><tbody><tr><td>开发者求助</td><td>截图只显示「支持」，还不能确定<b>谁受理</b>。直接改名「官方支持」可能误导用户。</td><td>先核实受理方和服务范围。由官方受理时再改名，并比较找论坛和找官方的<b>首次点击正确率</b>。</td></tr>
-<tr><td>运维接手</td><td>接手成功只说明<b>有人处理</b>，不能据此显示故障仍在，也不能假定有升级截止时间。</td><td>接手和故障状态分别展示。故障状态<b>以监控为准</b>，缺数据标「未知」；确认暂停升级且有截止时间时才显示。</td></tr></tbody></table></div></div>
-  </div></div>
+<section class="slide s-gray pilot proof-pair pilot-34" data-chapter="3" data-title="两份初稿都通过了盲审，项目版直接标出了核对位置">
+  <header class="head"><div class="head-l"><div class="eyebrow">06 / 开发者课题对照</div><h1>两份初稿都通过了盲审，项目版直接标出了核对位置</h1><p class="sub">同一份昇腾文档在两份报告中的呈现。评审 Agent 不知道分组，按相同的 5 项标准验收。点击截图可打开对应原稿。</p></div><div class="page-no">34 / 48</div></header>
+  <div class="body-area">
+    <div class="evidence-pair">
+      <article class="cmp glass">
+        <div class="cmp-body"><span>原版 Skill · 5 / 5 项通过</span><h2>用文字说明如何区分两种加法</h2><p>文档把自定义加法命名为 <b>AddCustom</b>。原版建议先确认代码或安装包来自这节课，再核对适用版本。</p></div>
+        <a class="cmp-img" href="ict-competitive-analysis-developer-trial/upstream.html#identity" target="_blank" rel="noopener"><img src="ict-competitive-analysis-developer-trial/upstream-add.png" alt="打开原版报告：昇腾文档对自定义加法的说明和源文件片段"></a>
+      </article>
+      <article class="cmp glass">
+        <div class="cmp-body"><span>项目版 Skill · 5 / 5 项通过</span><h2>在代码中标出要核对的算子名称</h2><p>箭头指向 <b>op 字段</b>。项目版建议在完成页列出本课代码和工程环境，方便新手逐项核对。</p></div>
+        <a class="cmp-img" href="ict-competitive-analysis-developer-trial/project.html#finding-F2" target="_blank" rel="noopener"><img src="ict-competitive-analysis-developer-trial/project-add.png" alt="打开项目版报告：箭头标出 op 字段中的 AddCustom，标注为模拟指引"></a>
+      </article>
+    </div>
+    <div class="cx-concl"><span class="ck">验收</span><span class="cv">两份报告都建议在工程里核实：运行的是本课的算子，且计算结果正确。只看结果，无法排除调用了内置加法。</span><a href="ict-competitive-analysis-developer-trial/index.html#review" target="_blank" rel="noopener">查看盲审记录 ↗</a></div>
+  </div>
 </section>
-<section class="slide s-gray pilot skill-sim" data-chapter="3" data-title="两版都能按要求改稿，项目版在运维模拟中少问一轮">
-  <header class="head"><div class="head-l"><div class="eyebrow">06 / 模拟验证</div><h1>两版都能按要求改稿，项目版在运维模拟中少问一轮</h1><p class="sub">两项独立模拟｜开发者首页看能否只改指定内容，计算运维看交稿前后的沟通和修改次数。都未测完整分析时间。</p></div><div class="page-no">35 / 41</div></header>
+<section class="slide s-gray pilot skill-sim" data-chapter="3" data-title="确认次数减少了，能否提前交付还要看实际用时">
+  <header class="head"><div class="head-l"><div class="eyebrow">06 / 开发者课题对照</div><h1>确认次数减少了，能否提前交付还要看实际用时</h1><p class="sub">单题 Agent 模拟｜两版都从现成图库选材，未测从零收集资料、等待业务回复和人工核验的时间。</p></div><div class="page-no">35 / 48</div></header>
   <div class="body-area"><div class="sm2">
-    <div class="sm2-left"><h2>开发者首页：只改论坛建议</h2><p>评审要求保留找入门课的建议，<b>不改“论坛”的名称</b>，只补充用途说明和验证办法。</p><p>两版都按要求修订。项目版建议在论坛旁写<b>“和其他开发者讨论技术问题”</b>，再让新手指出去哪儿向同行求助。</p><div class="cx-concl"><span class="ck">复核</span><span class="cv">项目版保留了课程建议原文和四处原图证据，只改了论坛相关内容。</span></div><div class="example-links"><a class="study-source" href="../materials/ict-competitive-analysis/skill-trial/workflow/upstream.html" target="_blank" rel="noopener">原版交付 ↗</a><a class="study-source" href="../materials/ict-competitive-analysis/skill-trial/workflow/project.html#finding-F2" target="_blank" rel="noopener">项目版交付 ↗</a></div></div>
-    <div class="pilot-visual"><h2>计算运维：索取样本时一并确认分析范围</h2><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:43%"><col style="width:28%"><col style="width:29%"></colgroup><thead><tr><th scope="col">观察项</th><th scope="col">原版 Skill</th><th scope="col">项目版 Skill</th></tr></thead><tbody>
-<tr><td>初稿前业务问答</td><td>6 轮</td><td><b>5 轮</b></td></tr>
-<tr><td>初稿盲审通过项</td><td>5 / 5</td><td>5 / 5</td></tr>
-<tr><td>退回修改</td><td>0 轮</td><td>0 轮</td></tr>
-<tr><td>会话总 Token</td><td>5,053,290</td><td>3,804,217</td></tr>
-<tr><td>非缓存输入与输出</td><td>134,593</td><td>110,938</td></tr>
-</tbody></table></div><p>两版各试一次，只比较首份 HTML。当时未加入操作标注。Token 只计模拟设计师会话，总量包含缓存输入。</p><a class="study-source" href="ict-competitive-analysis-compute-ops/index.html#results" target="_blank" rel="noopener">查看运维问答、盲审与用量 ↗</a></div>
+    <div class="sm2-left">
+      <h2>两版查图数量相近，都没有退改</h2>
+      <p>两版都缺少四项证据：<b>真实完成页、能否导出本课代码、工程版本是否匹配、实际调用及结果</b>。报告都说明了哪些判断还需验证。</p>
+      <p>圈员试点要单独记录<b>因等待业务回复而耽搁的时间</b>，以及查图、核实建议和返工的用时。能并行的工作不重复计时。</p>
+      <div class="cx-concl"><span class="ck">目标</span><span class="cv">从接题到验收交付，平均完整分析时间缩短 30%。用真实课题计时，不用问答轮数或 Token 换算工作日。</span></div>
+      <a class="study-source" href="ict-competitive-analysis-developer-trial/index.html#cal" target="_blank" rel="noopener">按工作日记录一对真实课题 ↗</a>
+    </div>
+    <div class="pilot-visual">
+      <h2>开发者课题 · 两份报告的工作记录</h2>
+      <div class="interview-table-wrap glass"><table class="interview-table pilot-grid">
+        <colgroup><col style="width:46%"><col style="width:27%"><col style="width:27%"></colgroup>
+        <thead><tr><th scope="col">观察项</th><th scope="col">原版 Skill</th><th scope="col">项目版 Skill</th></tr></thead>
+        <tbody>
+          <tr><td>交稿前业务确认</td><td>10 轮</td><td><b>5 轮</b></td></tr>
+          <tr><td>查阅原图 / 报告引用</td><td>15 张 / 9 张</td><td>14 张 / 6 张</td></tr>
+          <tr><td>尚未证实的事实</td><td>4 项</td><td>4 项</td></tr>
+          <tr><td>退回修改 / 重大返工</td><td>0 轮 / 0 次</td><td>0 轮 / 0 次</td></tr>
+          <tr><td>会话总 Token（含缓存）</td><td>4,626,737</td><td>3,403,923</td></tr>
+          <tr><td>非缓存输入与输出 Token</td><td>126,595</td><td>115,519</td></tr>
+        </tbody></table></div>
+      <a class="study-source" href="ict-competitive-analysis-developer-trial/index.html" target="_blank" rel="noopener">查看试验条件、用图和会话记录 ↗</a>
+    </div>
   </div></div>
 </section>
 <section class="slide s-gray pilot closeout end-36 " data-chapter="3" data-title="六位设计师各做两道题，比较从接题到交付的完整用时">
   <header class="head"><div class="head-l"><div class="eyebrow">06 / 圈员试点<span class="sample-flag">模拟结项 · 非实测</span></div>
-    <h1>六位设计师各做两道题，比较从接题到交付的完整用时</h1><p class="sub">2027 年 1 月情境推演｜六个匿名配对、十二份交付。以下题目、用时和验收结果均为虚构，不对应具体圈员。</p></div><div class="page-no">36 / 48</div></header>
+    <h1>六位设计师各做两道题，比较从接题到交付的完整用时</h1><p class="sub">模拟结项｜从本页起，六对任务、用时及验收结果均为虚构。实际已归档 0 / 6 对，不含前面的开发者单题。</p></div><div class="page-no">36 / 48</div></header>
   <div class="body-area"><div class="sm2"><div class="sm2-left"><h2>同一人做两道相近的题</h2><p><b>现行方式</b>沿用日常 AI 工具与可用的 Skill。<b>改进方式</b>先和业务方确认范围，再按任务取证、对照，最后只改评审指出的部分。</p><p>每类任务安排两人，<b>A 先用现行方式，B 先用改进方式</b>。先匹配难度和资料条件，再随机分题，不复用上一题的答案。</p><div class="cx-concl"><span class="ck">范围</span><span class="cv">只比较单一设计场景的桌面研究，不包含完整产品战略研究或设计方案制作。</span></div></div><div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid end-smaller"><colgroup><col style="width:15%"><col style="width:21%"><col style="width:32%"><col style="width:32%"></colgroup><thead><tr><th scope="col">配对</th><th scope="col">业务场景</th><th scope="col">现行方式的题目</th><th scope="col">改进方式的题目</th></tr></thead><tbody>
 <tr><td>入口 A</td><td>开发者门户</td><td>查算子开发示例</td><td>找本地部署教程</td></tr>
 <tr><td>入口 B</td><td>云服务官网</td><td>查实例定价说明</td><td>找规格选型指南</td></tr>
@@ -986,7 +1016,7 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
 <section class="slide s-gray pilot closeout end-39 " data-chapter="3" data-title="完整分析时间从平均 30 小时降至 20 小时，缩短 33.3%">
   <header class="head"><div class="head-l"><div class="eyebrow">06 / 效果确认<span class="sample-flag">模拟结项 · 非实测</span></div>
     <h1>完整分析时间从平均 30 小时降至 20 小时，缩短 33.3%</h1><p class="sub">唯一目标是完整分析时间缩短 30%。在相同的交付要求下，以六对任务的现行均值为基准。</p></div><div class="page-no">39 / 48</div></header>
-  <div class="body-area"><div class="end-kpi"><div class="big-stat"><div class="end-supt">模拟结果 · 平均每题</div><strong>−33.3<span>%</span></strong><h2>比目标上限少 1 小时</h2><p>每题平均节省 <b>10 小时</b>。这是六对任务的整体结果，不代表每个业务场景都能节省三成。</p><a class="end-jump" href="#38">查看六对明细 <span aria-hidden="true">↗</span></a></div>
+  <div class="body-area"><div class="end-kpi"><div class="big-stat"><div class="end-supt">模拟结果 · 平均每题</div><strong>−33.3<span>%</span></strong><h2>比目标上限少 1 小时</h2><p>若按每天 8 小时折算，本例平均每题从 <b>3.75 个工作日</b>降至 <b>2.5 个工作日</b>。该结果仅用于演示。</p><a class="end-jump" href="#38">查看六对明细 <span aria-hidden="true">↗</span></a></div>
 <div class="glass bar-card"><div class="plot-title">平均完整分析时间 <small>小时 / 题</small></div>
 <div class="metric-bar m0"><b>现行</b><div class="bar-track"><i style="width:100%"></i></div><strong>30</strong></div><div class="metric-bar m1"><b>目标上限</b><div class="bar-track"><i style="width:70%"></i></div><strong>21</strong></div><div class="metric-bar m2"><b>改进</b><div class="bar-track"><i style="width:66.66666666666666%"></i></div><strong>20</strong></div>
 <p>缩短率 = 1 − (120 ÷ 6) ÷ (180 ÷ 6) = <b>33.3%</b>。<br>按两组均值计算，不对六个百分比取平均。</p></div></div></div>
@@ -1017,7 +1047,7 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
 </section>
 <section class="slide s-gray pilot closeout end-42 " data-chapter="3" data-title="首轮结论多保留 9 条，重大返工少了 2 题">
   <header class="head"><div class="head-l"><div class="eyebrow">06 / 效果确认<span class="sample-flag">模拟结项 · 非实测</span></div>
-    <h1>首轮结论多保留 9 条，重大返工少了 2 题</h1><p class="sub">假设每题首稿都有 6 条关键结论。保留按结论计，重大返工按任务计，二者不作为新增目标。</p></div><div class="page-no">42 / 48</div></header>
+    <h1>首轮结论多保留 9 条，重大返工少了 2 题</h1><p class="sub">六对虚构任务，与第 33–35 页的单题试验分开统计。假设每题首稿有 6 条关键结论，重大返工按任务计。</p></div><div class="page-no">42 / 48</div></header>
   <div class="body-area"><div class="sm2"><div class="sm2-left"><h2>前期多问，交稿后少改</h2><p>两组各有 36 条首轮结论。经必要核验，<b>核心判断不变</b>才算保留，补充出处不算重写。</p><p>初稿前的问答合计增加 6 轮，提交后的修改减少 7 轮。补查用时少了 <b>18 小时</b>，已计入对应阶段。</p><div class="cx-concl"><span class="ck">口径</span><span class="cv">只要重定范围、重找核心证据或重做结构，就记一次重大返工。同一题不重复计。</span></div></div><div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid nums"><colgroup><col style="width:42%"><col style="width:29%"><col style="width:29%"></colgroup><thead><tr><th scope="col">辅助观察项</th><th scope="col">现行</th><th scope="col">改进</th></tr></thead><tbody>
 <tr><td>首轮结论保留</td><td>21 / 36 · 58.3%</td><td>30 / 36 · 83.3%</td></tr>
 <tr><td>重大返工任务</td><td>3 / 6 · 50.0%</td><td>1 / 6 · 16.7%</td></tr>
@@ -1081,7 +1111,7 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
 </section>
 <section class="slide s-gray pilot closeout end-48 " data-chapter="4" data-title="从接题到交付，平均每题少用 10 小时">
   <header class="head"><div class="head-l"><div class="eyebrow">07 / 活动总结<span class="sample-flag">模拟结项 · 非实测</span></div>
-    <h1>从接题到交付，平均每题少用 10 小时</h1><p class="sub">结项全景｜这是完整结项的模拟示例，真实配对结果尚未录入。点击各项可回看对应章节。</p></div><div class="page-no">48 / 48</div></header>
+    <h1>从接题到交付，平均每题少用 10 小时</h1><p class="sub">模拟结项｜实际已归档：圈员配对 0 / 6，独立复用 0 / 3。下方节时数据和推广建议仅作演示。</p></div><div class="page-no">48 / 48</div></header>
   <div class="body-area"><div class="end-map"><div class="end-summary"><div><span>完整分析时间 · 模拟</span><strong>30 → 20 <small>小时 / 题</small></strong></div><div><span>目标 −30%</span><strong>−33.3%</strong></div><p>六对任务中五对更快。<br>先在入口和运维任务中复用，状态反馈必须有连续证据。</p></div>
 <div class="end-path"><a href="#7"><em>D</em><h2>选择课题</h2><p>传统分析用时接近设计用时。</p><b>历史投入对比 ↗</b></a><a href="#13"><em>M</em><h2>把握现状</h2><p>从接题计到验收，只看一个改善目标。</p><b>完整时间 −30% ↗</b></a><a href="#20"><em>A</em><h2>根因分析</h2><p>16 项候选中，优先应对 6 项工作问题和 1 项外部限制。</p><b>查看优先项 ↗</b></a><a href="#27"><em>I</em><h2>实施对策</h2><p>先定范围，按任务取证，再把差异写成建议。</p><b>查看开发者案例 ↗</b></a><a href="#46"><em>C</em><h2>标准化</h2><p>换人独立复用，取证不足的任务单独处理。</p><b>查看复用边界 ↗</b></a></div>
 <div class="end-focus"><strong>下一轮课题</strong><span>如何在接题时识别取证难度，减少跨系统状态核对中的等待与返工？</span><a class="end-jump" href="#39">效果确认 <span aria-hidden="true">↗</span></a><a class="end-jump" href="#2">返回目录 <span aria-hidden="true">↗</span></a></div></div></div>
@@ -1427,7 +1457,6 @@ const fishSvg=document.querySelector('#fishbone svg');if(fishSvg){
     }
 
     const fields=["性质","配对任务","执行顺序","方式","领域","题目","明确目标（小时）","范围与对象（小时）","收集资料（小时）","对照分析（小时）","形成建议（小时）","调整交付（小时）","净用时（小时）","初稿前业务问答轮数","退回修改轮数","其中补查时数","首轮保留数","重大返工（0/1）","设计师人时","业务与复核人时","分摊培训及维护人时","总Token（万，含缓存输入）","首轮关键结论数","最终验收","发生：确认设计决策后重选对象（0/1）","发生：替代对象缺少可比依据（0/1）","发生：初稿缺少角色或操作步骤（0/1）","发生：公开资料缺少关键状态（0/1）","发生：补充业务规则后改写判断（0/1）","发生：局部修改误改已确认内容（0/1）","发生：复核时需重新寻找原证据（0/1）"];
-    const flags=fields.slice(-7);
     document.getElementById('sampleCsv').addEventListener('click',()=>{
       const lines=sample.flatMap(r=>[0,1].map(i=> {
         const mode=i?'改进':'现行';
@@ -1437,10 +1466,7 @@ const fishSvg=document.querySelector('#fishbone svg');if(fishSvg){
       download('竞速圈-模拟明细-非实测',[fields,...lines]);
     });
     document.getElementById('blankCsv').addEventListener('click',()=>{
-      const headers=['配对任务','执行顺序','方式','设计师编号','题目','角色和目标','对象数','难度及资料权限','工具版本','验收要求','接题时间','验收交付时间','明确目标（小时）','范围与对象（小时）','收集资料（小时）','对照分析（小时）','形成建议（小时）','调整交付（小时）','重叠时间扣除（小时）','六段合计扣除重叠（小时）','其中必要等待（小时）','其中返工（小时）','其中补查（小时，不重复加总）','初稿前业务问答轮数（一问一答一轮）','退回修改轮数（按意见重新交付一次为一轮）','设计师会话总 Token（含缓存输入，不可得留空）','其中缓存输入 Token','参与者合计人时','额外维护人时','首轮关键结论数','核验后保留数','重大返工及原因','证据和版本位置','验收人','验收通过（是或否）','异常及处理说明'];
-      headers[27]='参与者合计人时（不含另列培训维护）';
-      headers[28]='另列培训维护人时';
-      headers.push('其中设计师人时','其中业务与复核人时','验收与修订凭证编号',...flags);
+      const headers=['配对任务','执行顺序','方式','设计师编号','题目','角色和目标','对象数','难度及资料权限','工具版本','验收要求','接题时间','验收交付时间','明确目标（小时）','范围与对象（小时）','收集资料（小时）','对照分析（小时）','形成建议（小时）','调整交付（小时）','重叠时间扣除（小时）','六段合计扣除重叠（小时）','其中必要等待（小时）','其中等待业务确认且无法继续（小时，已含在必要等待内）','其中人工查图与核实建议（小时，已含在六段内）','其中返工（小时）','其中补查（小时，不重复加总）','初稿前业务问答轮数（一问一答一轮）','退回修改轮数（按意见重新交付一次为一轮）','设计师会话总 Token（含缓存输入，不可得留空）','其中缓存输入 Token','参与者合计人时（不含另列培训维护）','另列培训维护人时','首轮关键结论数','核验后保留数','重大返工及原因','证据和版本位置','验收人','验收通过（是或否）','异常及处理说明','其中设计师人时','其中业务与复核人时','验收与修订凭证编号','发生：确认设计决策后重选对象（0/1）','发生：替代对象缺少可比依据（0/1）','发生：初稿缺少角色或操作步骤（0/1）','发生：公开资料缺少关键状态（0/1）','发生：补充业务规则后改写判断（0/1）','发生：局部修改误改已确认内容（0/1）','发生：复核时需重新寻找原证据（0/1）'];
       const rows=sample.flatMap(r=>[r.first,r.first==='现行'?'改进':'现行'].map((mode,j)=>
         [r.id,j+1,mode,...Array(headers.length-3).fill('')]));
       download('竞速圈-配对实测空表',[headers,...rows]);

@@ -1,6 +1,6 @@
 # 竞速圈｜6 对 Agent 桌面分析与盲审记录
 
-2026-12-22 · [原始记录](records.json) · [复算脚本](verify.mjs) · [汇报第 34 页](https://schihhsin.github.io/ascend-vs-nvidia-ux/reports/ict-competitive-analysis-qcc-v2.html#34)
+2026-12-22 · [原始记录](records.json) · [复算脚本](verify.mjs) · [历史汇报源文件（第 33–34 页）](https://github.com/SchihHsin/ascend-vs-nvidia-ux/blob/e926719/reports/ict-competitive-analysis-qcc-v2.html#L809-L829)
 
 固定题目和证据后，新增步骤没有缩短本轮处理时间。6 对中 2 对更快，4 对更慢。现行组每题 24.335 秒，改进组 25.236 秒，**改进组多用 3.70%**。这轮没有计入独立选题、开放检索、业务沟通和真实交付，不能用来判定圈员的完整分析时间是否缩短 30%。
 
