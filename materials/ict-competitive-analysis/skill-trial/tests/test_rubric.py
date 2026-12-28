@@ -60,6 +60,17 @@ class RubricTest(unittest.TestCase):
         self.assertAlmostEqual(scores["B"], (100 + 800 / 9 + 0) / 3)
         self.assertEqual(journey.profile(self.doc)["stages"][0]["totals"], scores)
 
+    def test_annotation_does_not_change_the_path_or_scores(self):
+        before = journey.profile(self.doc)
+        self.doc["evidence"]["Aimg"]["annotation"] = dict(mode="模拟指引", label="看场次", x=20, y=30)
+        self.doc["evidence"]["Brun"]["annotation"] = dict(mode="实操", label="点场次", x=42, y=80)
+        review.validate(self.doc)
+        self.assertEqual(before, journey.profile(self.doc))
+        self.doc["synthetic"] = True
+        self.row["status"] = "假设"
+        with self.assertRaisesRegex(ValueError, "标注"):
+            review.validate(self.doc)
+
     def test_switches_use_the_same_fixed_scale(self):
         self.checks["effort"].update(count="switches", name="工具切换数")
         self.metrics["effort"]["A"]["events"] = []

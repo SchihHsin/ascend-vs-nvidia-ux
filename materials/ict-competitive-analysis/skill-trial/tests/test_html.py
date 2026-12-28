@@ -158,6 +158,54 @@ class HtmlExportTest(unittest.TestCase):
                     data = originals[attrs["data-copy"]]
                 self.assertTrue(data == (SHOTS / row["source"]).read_bytes(), "图片与证据不符")
 
+    def test_annotations_follow_the_task_not_the_shared_image(self):
+        evidence = self.doc["evidence"]
+        source = SHOTS / evidence["A1"]["source"]
+        evidence["A1"].update(regions=[[300, 20, 120, 70], [440, 20, 100, 70]],
+                              annotation=dict(mode="模拟指引", x=510, y=60, label="点「学习」", color="#7c5cf0"))
+        evidence["A2"]["annotation"] = dict(mode="模拟指引", x=574, y=60, label="点「论坛」")
+        html = self.export(self.modified_record(), "--image", f"A1={source}", "--image", f"A2={source}")
+        self.assertEqual(html.count("data:image/png;base64,"), 1)
+        for fid, ref, other in [("F1", "A1", "A2"), ("F2", "A2", "A1")]:
+            text = "".join(self.page.cards["finding-" + fid, ref]["text"])
+            self.assertIn("模拟指引", text)
+            self.assertIn(evidence[ref]["annotation"]["label"], text)
+            self.assertNotIn(evidence[other]["annotation"]["label"], text)
+
+    def test_annotation_note_and_literal_label(self):
+        row = self.doc["evidence"]["A1"]
+        label = '未见 <img src=x onerror="alert(1)">'
+        row["annotation"] = dict(mode="仅说明", label=label)
+        html = self.export(self.modified_record(), "--image", f"A1={SHOTS / row['source']}")
+        self.assertIn(label, "".join(self.page.cards["finding-F1", "A1"]["text"]))
+        self.assertNotIn(label, html)
+
+    def test_annotation_does_not_grant_image_permission(self):
+        row = self.doc["evidence"]["A1"]
+        row["source"] = str(SHOTS / row["source"])
+        row["annotation"] = dict(mode="模拟指引", x=510, y=60, label="点「学习」")
+        self.export(self.modified_record(), watch_images=True)
+        self.assertEqual(self.page.images, [])
+        self.assertNotIn("点「学习」", "".join(self.page.texts))
+
+    def test_invalid_screenshot_annotation(self):
+        row = self.doc["evidence"]["A1"]
+        point = dict(x=510, y=60, label="点「学习」", mode="模拟指引")
+        for invalid in [None, {}, dict(x=510, y=60, label="点「学习」"),
+                        dict(mode="模拟指引", label="点「学习」", x=510),
+                        *(dict(point, mode=m) for m in ("实操", "视频回放", "仅说明", "未知")),
+                        dict(point, x=True), dict(point, y=-1), dict(point, x=3.5),
+                        dict(point, label=" "), dict(point, color="#abcdef;background:red")]:
+            with self.subTest(annotation=invalid):
+                row["annotation"] = invalid
+                self.export(self.modified_record(), "--image", f"A1={SHOTS / row['source']}", reject=True)
+        row["annotation"] = point
+        # 右边界不属于选区；两处局部都包含同一点时，不能猜测标在哪一处。
+        for regions in [[[440, 20, 70, 70]], [[440, 20, 100, 70], [500, 30, 40, 60]]]:
+            with self.subTest(regions=regions):
+                row["regions"] = regions
+                self.export(self.modified_record(), "--image", f"A1={SHOTS / row['source']}", reject=True)
+
     def test_partial_images_and_document(self):
         evidence = self.doc["evidence"]
         evidence["A1"]["regions"] = [[0, 0, 1, 1], [2, 3, 4, 5]]

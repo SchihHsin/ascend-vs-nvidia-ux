@@ -39,6 +39,11 @@ def picture(key, item, image, embedded):
     label = escape(f"{item['product']} · {key} · {item['location']}")
     anchor = '' if number in embedded else f' id="source-{number}"'
     regions = item.get("regions", [])
+    mark = item.get("annotation")
+    note = ""
+    if mark:
+        note = f'<span class="annotation-note">{escape(mark["mode"])} · {escape(mark["label"])}</span>'
+        label += " · " + escape(mark["mode"]) + " · " + escape(mark["label"])
     views = []
     for box in regions or [None]:
         if number in embedded:
@@ -47,12 +52,18 @@ def picture(key, item, image, embedded):
             src = f'id="image-{number}" src="{image_url(path)}"'
             embedded.add(number)
         region = f' data-region="{",".join(map(str, box))}"' if box else ""
-        views.append(f'<span class="view"{region}><img {src} alt="{label}"></span>')
+        target = ""
+        if mark and "x" in mark:
+            x, y = mark["x"], mark["y"]
+            if not box or (box[0] <= x < box[0]+box[2] and box[1] <= y < box[1]+box[3]):
+                target = f' data-point="{x},{y}" data-color="{mark.get("color", "#2f6fed")}"'
+        views.append(f'<span class="view"{region}{target}><img {src} alt="{label}"></span>')
     mode = "原图" if not regions else ("局部" if len(regions) == 1 else f"{len(regions)} 处局部")
     caption = escape(item.get("caption", ""))
     return f"""<figure{anchor}>
         <button class="zoom" aria-label="查看原图：{label}" aria-haspopup="dialog">
           {''.join(views)}
+          {note}
           <span class="caption"><b>{caption}</b><span>{mode} · 放大
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>
           </span></span>
@@ -74,7 +85,7 @@ def observation(key, item, images, embedded, walking=False):
     visual = ""
     if key in images:
         visual = picture(key, item, images[key], embedded)
-    elif item["kind"] in ("截图", "抽帧") or "regions" in item or "image_gap" in item:
+    elif item["kind"] in ("截图", "抽帧") or "regions" in item or "image_gap" in item or "annotation" in item:
         reason = escape(item.get("image_gap", "本报告未附原图，请按下方出处核对。"))
         visual = f'<p class="gap-note">未附图 · {reason}</p>'
     note = ""

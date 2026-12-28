@@ -9,6 +9,8 @@
 
 两版都可离线打开、放大原图。新版浏览器验收后将摘要精简至设计建议，把限制和共同测试条件移至页尾，并用压缩包中的脚本复现最终页。检查桌面 1440×900、1280×720 与手机 390×844 的原图加载、锚点、缩放关闭和横向溢出。两份 HTML 复用各自的修订稿，不把本次生成网页的工作量计入前一轮三道快查的时间，也不据此评估提效。
 
+[操作标注示例](workflow/project-annotated.html)沿用原有两项判断，给找课程、找论坛两种任务标出建议入口。点击图片可核对无标注原图。[v4 记录](workflow/review-v4.json)仅增加截图选区和操作标注。箭头是基于静态截图的模拟指引，不代表用户实测，不改变前两版报告、评分和用时。
+
 正式任务与修订默认交付 HTML。下方 Markdown 和 JSON 为此前验证记录，保留用于审计与复核。
 
 ## 怎么试用
@@ -19,7 +21,7 @@
 
 > $competitive-analysis continue 课程建议原字保留。只改论坛，给入口旁加一句说明，更新验证办法。
 
-其他项目可把 [独立压缩包](../../../output/competitive-analysis-qcc.zip) 解到项目的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code），确保下一层是 `competitive-analysis/SKILL.md`。原有同名版本请先备份，勿叠放。脚本要求 Python 3.9+；本地视频抽帧另需 FFmpeg，字幕定位和其他脚本不需要。包内有指标定义，不含试评原图、访谈记录或视频。包校验值 SHA-256：`406c555495f22b183330884243b05623015c4de385ebd5ae95c5f4b1880c78b0`。
+其他项目可把 [独立压缩包](../../../output/competitive-analysis-qcc.zip) 解到项目的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code），确保下一层是 `competitive-analysis/SKILL.md`。原有同名版本请先备份，勿叠放。脚本要求 Python 3.9+；本地视频抽帧另需 FFmpeg，字幕定位和其他脚本不需要。包内有指标定义，不含试评原图、访谈记录或视频。包校验值 SHA-256：`deece379b540e1d03013de91fb8b58c0ebe19b167cdbf0c14ae420b631692c84`。
 
 ### 通用旅程评估 · v0.2 试行
 
@@ -49,7 +51,7 @@ python3 -B .agents/skills/competitive-analysis/scripts/ux_metrics.py --record ma
 python3 -B materials/ict-competitive-analysis/experience-metrics/build.py --check
 ```
 
-最后一条去掉 `--check` 可离线更新手册和试评 JSON。当前共 65 项回归测试，含 13 项旧版评分、12 项旅程和 11 项通用评估测试；下文计数为各历史版本当时的记录。
+最后一条去掉 `--check` 可离线更新手册和试评 JSON。当前共 70 项回归测试，其中 5 项新增测试覆盖操作标注与评分隔离；下文计数为各历史版本当时的记录。
 
 ### 计算运维 · 按用户旅程逐步核对
 

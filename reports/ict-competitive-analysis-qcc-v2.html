@@ -514,6 +514,14 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
 .proof-pair .cmp-img img{position:absolute;display:block;max-width:none;top:0;left:0}
 .proof-pair .cmp-img{height:min(35vh,22vw);background:#fff}
 .proof-pair .cmp-img img{width:100%}
+.learn-pair .proof-options{display:flex;align-self:center;gap:.3vw;border:1px solid var(--card-border);background:var(--card-glass);border-radius:24px;padding:4px}
+.learn-pair .proof-options button{border:0;border-radius:22px;background:transparent;padding:.8vh 1.35vw;color:var(--ink2);font:inherit;font-size:var(--fs-body);cursor:pointer}
+.learn-pair .proof-options button[aria-pressed="true"]{background:var(--g-ink);color:#fff;font-weight:650}
+.learn-pair .nav-mark{height:auto;aspect-ratio:2.56}
+.learn-pair .nav-mark img{width:187.5%;left:-18%}
+.learn-pair .proof-stage{display:grid;min-height:0}
+.learn-pair .proof-stage .proof-view{display:grid;grid-area:1 / 1;align-content:center;gap:2vh;min-width:0;min-height:0}
+.learn-pair .proof-view[hidden]{visibility:hidden;pointer-events:none}
 .learn-pair .learn img{width:110%;left:-5%;transform:translateY(-19.4%)}
 .learn-pair .quick img{width:124%;left:0;top:0}
 .project-pair .asc-doc img{width:160%;left:-35%;transform:translateY(-9.8%)}
@@ -725,7 +733,7 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
     <div class="sm2-left"><h2>设计师要决定完成页放什么</h2><p>如果只比较两家网站有多少教程，交稿时仍然答不上来：<b>新手做完练习，下一步需要什么？</b></p><p>先和业务方<b>定好比较范围</b>，再用项目版 Skill <b>把判断和原图放在一起</b>，最后<b>逐步比较</b>新手在哪里需要帮助。</p><div class="cx-concl"><span class="ck">验证</span><span class="cv">提前确认多花的时间，能否从减少补查和改稿中省回来？</span></div><a class="study-source" href="../output/competitive-analysis-qcc.zip" target="_blank" rel="noopener">下载项目版 Skill 试用包 ↗</a></div>
     <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:22%"><col style="width:42%"><col style="width:36%"></colgroup><thead><tr><th scope="col">环节</th><th scope="col">设计师和业务方</th><th scope="col">AI 辅助完成</th></tr></thead><tbody>
 <tr><td>接题与选例</td><td>明确<b>谁在什么情况下做什么</b>，圈定可比对象和排除项。</td><td>列出候选对象、可比理由和需要确认的业务条件。</td></tr>
-<tr><td>收集与核验</td><td>复核关键操作，区分<b>实际操作、资料描述和未知情况</b>。</td><td>每条判断附上操作记录、原图或视频中的具体时间。</td></tr>
+<tr><td>收集与核验</td><td>复核关键操作，区分<b>实际操作、资料描述和未知情况</b>。</td><td>按任务标出操作位置，附上原图或视频时间码。</td></tr>
 <tr><td>对照与建议</td><td>确认完成标准，判断<b>哪一步值得改</b>，说明适用条件。</td><td>模拟用户完成同一任务，逐步标出差异和缺少的证据。</td></tr>
 <tr><td>评审与交付</td><td>复核改动，请业务方确认<b>建议能否用于决策</b>。</td><td>更新指定内容，保留已确认的判断和证据，交付 HTML。</td></tr>
 </tbody></table></div></div>
@@ -743,11 +751,29 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
 <tr><td>需要哪些证据</td><td>教程入口、示例文件、运行说明和预期结果。<b>不比较硬件性能</b>。</td></tr></tbody></table></div></div>
   </div></div>
 </section>
-<section class="slide s-gray pilot proof-pair learn-pair" data-chapter="3" data-title="对策二 · 对照入门页面，看新手第一步能做什么">
-  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>对策二 · 对照入门页面，看新手第一步能做什么</h1><p class="sub">把原图和判断放在一起。评审时可以直接核对页面提供了什么，不用重新找资料。</p></div><div class="page-no">29 / 41</div></header>
-  <div class="body-area"><div class="evidence-pair"><article class="cmp glass"><div class="cmp-body"><span>昇腾 · 学习页</span><h2>按开发方向选课，也能在线练习</h2><p>新手可以选择学习路径，也能在<b>“在线实验”</b>里直接动手。</p></div><a class="cmp-img learn" href="../materials/ascend-vs-nvidia/screenshots/07-ascend-learn-path.png" target="_blank" rel="noopener"><img src="../materials/ascend-vs-nvidia/screenshots/07-ascend-learn-path.png" alt="昇腾学习路径和学习资源中的在线实验入口，点击查看原图。"></a></article>
+<section class="slide s-gray pilot proof-pair learn-pair" data-chapter="3" data-title="对策二 · 在截图上标出关键操作，方便核对判断">
+  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>对策二 · 在截图上标出关键操作，方便核对判断</h1><p class="sub">开发者案例｜按任务标出每一步看哪里、点哪里。复核时，可以从结论直接找到对应画面。</p></div><div class="page-no">29 / 41</div></header>
+  <div class="body-area">
+  <div class="proof-options" role="group" aria-label="开发者案例"><button type="button" aria-pressed="true" aria-controls="marked-nav">操作标注</button><button type="button" aria-pressed="false" aria-controls="learn-start">入门页面对照</button></div>
+  <div class="proof-stage">
+  <div class="proof-view" id="marked-nav">
+    <div class="evidence-pair">
+<article class="cmp glass">
+  <div class="cmp-body"><span>算子开发者 · 查开发说明</span><h2>我要查算子的写法，先看「文档」</h2></div>
+  <a class="cmp-img nav-mark nav-op" href="../materials/ascend-vs-nvidia/screenshots/08-ascend-dev-nav.png" target="_blank" rel="noopener"><img src="../materials/ascend-vs-nvidia/screenshots/08-ascend-dev-nav-op.png" alt="模拟指引：箭头指向昇腾导航中的文档。点击查看无标注原图。"></a>
+</article>
+<article class="cmp glass">
+  <div class="cmp-body"><span>训练开发者 · 找学习路径</span><h2>我要跟着课程练习，先看「学习」</h2></div>
+  <a class="cmp-img nav-mark nav-train" href="../materials/ascend-vs-nvidia/screenshots/08-ascend-dev-nav.png" target="_blank" rel="noopener"><img src="../materials/ascend-vs-nvidia/screenshots/08-ascend-dev-nav-train.png" alt="模拟指引：箭头指向昇腾导航中的学习。点击查看无标注原图。"></a>
+</article>
+    </div>
+    <div class="cx-concl"><span class="ck">模拟指引</span><span class="cv">同一张导航图，任务不同，入口也不同。点击标注图可以核对原图，实际跳转结果还需操作验证。</span><a href="../materials/ict-competitive-analysis/skill-trial/workflow/project-annotated.html" target="_blank" rel="noopener">查看 Skill 标注示例 ↗</a></div>
+  </div>
+  <div class="proof-view" id="learn-start" hidden><div class="evidence-pair"><article class="cmp glass"><div class="cmp-body"><span>昇腾 · 学习页</span><h2>按开发方向选课，也能在线练习</h2><p>新手可以选择学习路径，也能在<b>“在线实验”</b>里直接动手。</p></div><a class="cmp-img learn" href="../materials/ascend-vs-nvidia/screenshots/07-ascend-learn-path.png" target="_blank" rel="noopener"><img src="../materials/ascend-vs-nvidia/screenshots/07-ascend-learn-path.png" alt="昇腾学习路径和学习资源中的在线实验入口，点击查看原图。"></a></article>
 <article class="cmp glass"><div class="cmp-body"><span>NVIDIA · 快速入门指南</span><h2>先选操作系统，再按说明安装</h2><p>新手可以根据自己的电脑，查看 <b>Windows 或 Linux</b> 安装说明。</p></div><a class="cmp-img quick" href="../materials/ascend-vs-nvidia/screenshots/07-nvidia-quickstart-3.2-op.png" target="_blank" rel="noopener"><img src="../materials/ascend-vs-nvidia/screenshots/07-nvidia-quickstart-3.2-op.png" alt="NVIDIA 快速入门指南的操作系统目录，点击查看原图。"></a></article></div>
 <div class="cx-concl"><span class="ck">判断</span><span class="cv">两张图说明新手可以从哪里开始。要知道示例能不能用到自己的项目里，还要接着往下看。</span><a href="ascend-vs-nvidia-operator-learning-journey.html#op" target="_blank" rel="noopener">查看开发者研究 ↗</a></div></div>
+  </div>
+  </div>
 </section>
 <section class="slide s-gray pilot journey-demo" data-chapter="3" data-title="对策三 · 逐步比较，差距最大的是独立使用示例">
   <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>对策三 · 逐步比较，差距最大的是独立使用示例</h1><p class="sub">开发者上手学习的五个任务｜沿用原研究的体验评分，满分 100 分。点击分数查看原图。</p></div><div class="page-no">30 / 41</div></header>
@@ -868,7 +894,7 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
   <div class="body-area"><div class="sm2">
     <div class="sm2-left"><h2>先让另一位圈员独立复用，再决定是否发布</h2><p>若试点达到目标，先从<b>交付质量合格、节省时间且投入合理</b>的任务组复用。结果不稳定的场景继续试验。</p><p>用新题检查其他设计师能否按材料完成工作。保留<b>适用范围、版本、负责人和变更原因</b>，过期示例标明停用。</p><div class="cx-concl"><span class="ck">维护</span><span class="cv">发布后每月抽查一个新任务。遇到业务规则、资料权限或工具变化，先复核再更新。</span></div></div>
     <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:26%"><col style="width:50%"><col style="width:24%"></colgroup><thead><tr><th scope="col">拟沉淀的材料</th><th scope="col">保留哪些内容</th><th scope="col">拟维护人</th></tr></thead><tbody><tr><td>分析范围确认单</td><td>设计问题、<b>纳入与排除项</b>、可比理由、确认记录。</td><td>陈旭令、季舒婷</td></tr>
-<tr><td>操作证据清单</td><td>来源、版本、<b>关键步骤与时间码</b>、访问限制及核对人。</td><td>石涵睿、雷先维</td></tr>
+<tr><td>操作证据清单</td><td>来源、版本、<b>操作路径、标注图与原图</b>、视频时间码、访问限制和核对人。</td><td>石涵睿、雷先维</td></tr>
 <tr><td>体验对照样例</td><td>以<b>开发者学习</b>为例，保留每步的任务、原图和从差异推导建议的过程。</td><td>王心宇、梁雪微</td></tr>
 <tr><td>交付与复查记录</td><td>验收规则、<b>保留项与修改项</b>、分段用时及修订历史。</td><td>徐文静、时昕昱</td></tr>
 <tr><td>工具与使用说明</td><td>维护<b>项目版 Skill 和旅程评估手册</b>，按业务更新案例和适用边界。</td><td>时昕昱、各组代表</td></tr></tbody></table></div></div>
@@ -881,7 +907,7 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
     <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:24%"><col style="width:39%"><col style="width:37%"></colgroup><thead><tr><th scope="col">汇报人</th><th scope="col">要回答的问题</th><th scope="col">带到评审现场的材料</th></tr></thead><tbody><tr><td>时昕昱</td><td>从接题到交付，<b>总体节省了多少时间</b>？</td><td>六对记录、验收结果和额外投入。</td></tr>
 <tr><td>陈旭令、季舒婷</td><td>提前选定对象，是否减少<b>中途换范围</b>？</td><td>候选清单、业务确认和改稿记录。</td></tr>
 <tr><td>王心宇、雷先维</td><td>对照同一处置任务，<b>建议如何影响设计取舍</b>？</td><td>逐步操作记录、评分依据和业务方反馈。</td></tr>
-<tr><td>梁雪微、石涵睿</td><td>关键状态能否直接定位，<b>补查花了多久</b>？</td><td>原始画面、时间码和复核记录。</td></tr>
+<tr><td>梁雪微、石涵睿</td><td>关键状态能否直接定位，<b>补查花了多久</b>？</td><td>标注图、原始画面、时间码和复核记录。</td></tr>
 <tr><td>徐文静、圈长</td><td>哪些做法可以复用，<b>哪些还要再试</b>？</td><td>复用样例、例外情况和后续分工。</td></tr></tbody></table></div></div>
   </div></div>
 </section>
@@ -997,7 +1023,7 @@ applyCauseDecisions();
 const solutionGroups=[
   {"id":"R1","causes":["开始前没明确要支持的设计决策","修改前没说清保留项和修改项"],"options":[{"text":"仅延长提示词，重复目标和修改要求","reason":"容易补充，但缺少对目标理解与修改边界的检查","scores":[1,5,5]},{"text":"先由 AI 给出候选对象，再和业务方圈定比较范围；修改时只动约定内容","reason":"保留备选思路，也能在深入分析前排除跑偏的对象","scores":[5,3,5],"pick":true},{"text":"每轮由设计师手工检查并修改全部内容","reason":"可控制结果，但人工投入较高","scores":[5,1,5]}],"action":"与业务方确认设计问题和修改边界","measures":["请业务方明确要决定什么，AI 给出候选案例和推荐理由。","设计师与业务方选定对象，注明排除项。","评审时标出保留项和修改项，复核修订稿。"],"goal":"每份分析都能对应一项决策，修改不影响已确认内容。","owners":["时昕昱、陈旭令、孙晨栋","石涵睿复核"],"time":"11月"},
   {"id":"R3","causes":["输入缺少判断所需的业务背景"],"options":[{"text":"每次直接上传更多原始背景资料","reason":"资料增加仍需筛选，关键规则可能被淹没","scores":[3,3,5]},{"text":"按具体任务询问角色、业务规则和关键状态","reason":"只追问影响判断的缺项，业务方可直接核对","scores":[5,3,5],"pick":true},{"text":"一次建设覆盖全部领域的大型知识库","reason":"准备和维护成本高，难以快速验证","scores":[5,1,1]}],"action":"按任务补齐判断所需的业务信息","measures":["用真实需求写明角色、触发条件和目标。","遇到不清楚的术语或规则，由业务方确认。","把确认结果用于竞品筛选，留存选择依据。"],"goal":"列出影响选择的规则，说明每个入选对象的可比之处。","owners":["梁雪微、雷先维、王心宇","时昕昱整合"],"time":"12月"},
-  {"id":"R4","causes":["关键结论没有对应来源证据"],"options":[{"text":"仅在报告末尾统一列出参考链接","reason":"读者仍需自行判断链接支持哪条结论","scores":[1,5,5]},{"text":"把关键结论和具体页面、截图或视频时间码放在一起","reason":"复核者可从结论直接找到原画面","scores":[5,3,5],"pick":true},{"text":"全部结论都由设计师重新查证","reason":"适合高影响问题，不宜作为全部任务的默认流程","scores":[5,1,5]}],"action":"让结论能直接回到操作证据","measures":["记录关键动作、操作前后画面、来源和日期。","把原图放在对应结论旁，视频标注时间码。","由另一位圈员按引用位置核对结论。"],"goal":"关键结论均有可定位的依据；未核实内容不作事实引用。","owners":["陈旭令、时昕昱","雷先维协作"],"time":"11月"},
+  {"id":"R4","causes":["关键结论没有对应来源证据"],"options":[{"text":"仅在报告末尾统一列出参考链接","reason":"读者仍需自行判断链接支持哪条结论","scores":[1,5,5]},{"text":"把关键结论和具体页面、截图或视频时间码放在一起","reason":"复核者可从结论直接找到原画面","scores":[5,3,5],"pick":true},{"text":"全部结论都由设计师重新查证","reason":"适合高影响问题，不宜作为全部任务的默认流程","scores":[5,1,5]}],"action":"让结论能直接回到操作证据","measures":["记录关键动作、操作前后画面、来源和日期。","在关键界面标注用户操作位置与路径，关联原始截图及视频时间码。","由另一位圈员按引用位置核对结论。"],"goal":"关键结论均有可定位的依据；未核实内容不作事实引用。","owners":["陈旭令、时昕昱","雷先维协作"],"time":"11月"},
   {"id":"E1","causes":["公开资料难呈现关键状态（外部条件）"],"options":[{"text":"增加公开网页搜索数量","reason":"扩大检索仍不能保证公开材料包含真实状态","scores":[1,5,5]},{"text":"优先实际体验，无法进入时比对操作视频与文档","reason":"保留替代材料的适用范围，不把宣传图当成实操证明","scores":[5,3,5],"pick":true},{"text":"所有受限场景均依赖专家进入真实环境","reason":"仍受账号、环境和人力条件约束","scores":[5,1,1]}],"action":"分层取证，标明无法确认的状态","measures":["在授权环境中记录关键操作。","无法实操时，用视频还原步骤，用文档核对条件。","未见的状态标明限制，不推断功能不存在。"],"goal":"区分可核实的步骤与暂时看不到的状态，说明证据局限。","owners":["陈旭令、雷先维","时昕昱整合"],"time":"12月"},
   {"id":"R2","causes":["替代对象没有明确筛选标准","分析框架没有围绕角色和任务"],"options":[{"text":"沿用通用功能清单，对各产品逐项打分","reason":"看不出操作和接管条件","scores":[1,5,5]},{"text":"按同一角色和任务走查各产品，逐步比较体验","reason":"用操作记录判断用户在哪一步需要重新查找或核对","scores":[5,3,5],"pick":true},{"text":"为每个业务领域分别开发一套完整 Skill","reason":"建设和后续维护负担较高","scores":[5,1,1]}],"action":"沿用户旅程逐步对照，提出设计建议","measures":["明确角色、起点和完成标准，确认每一步要检查什么。","AI 连续操作，按相同标准逐步评分，缺少证据时留空。","设计师复核原图，结合业务规则说明建议的采用条件。"],"goal":"每条建议都能指出具体步骤、体验差异、证据和适用条件。","owners":["王心宇、雷先维","时昕昱整合"],"time":"12月"}
 ];
@@ -1039,10 +1065,20 @@ function applyCountermeasureReview(){
   });
 }
 applyCountermeasureReview();
+const proofSwitch=document.querySelector('.learn-pair .proof-options');
+proofSwitch.addEventListener('click',event=>{
+  const target=event.target.closest('button');
+  if(!target)return;
+  for(const button of proofSwitch.querySelectorAll('button')){
+    const active=target===button;
+    button.setAttribute('aria-pressed',String(active));
+    document.getElementById(button.getAttribute('aria-controls')).hidden=!active;
+  }
+});
 /* #16–#26：只强调段落中的判断词与行动词，避免整段同一字重。 */
 function emphasizeRootKeywords(){
   const terms=[
-    '用户旅程','完成标准','连续操作','逐步评分','复核原图','走查各产品','操作记录','候选对象','业务方','修改项','排除项','可比之处','角色、业务规则和关键状态','触发条件','选择依据','关键动作','具体页面','视频时间码','替代材料','操作视频与文档','关键操作','不能支持','核对条件','使用限制','实操','可比对象','体验维度','处理机制','关键步骤','业务规则','设计决策','采用条件','设计建议','适用范围',
+    '用户旅程','完成标准','连续操作','逐步评分','复核原图','操作位置与路径','原始截图','走查各产品','操作记录','候选对象','业务方','修改项','排除项','可比之处','角色、业务规则和关键状态','触发条件','选择依据','关键动作','具体页面','视频时间码','替代材料','操作视频与文档','关键操作','不能支持','核对条件','使用限制','实操','可比对象','体验维度','处理机制','关键步骤','业务规则','设计决策','采用条件','设计建议','适用范围',
     '开始前没明确要支持的设计决策','没有核对分析结果是否超出已定范围','已确认范围','必选或排除项','主动变更',
     '初始任务输入','追问记录','查询词','命中结果','同义词转换','替代对象','适用条件',
     '角色任务','系统变化','真实任务和失败场景','账号或环境阻断','业务背景','逐项对照',

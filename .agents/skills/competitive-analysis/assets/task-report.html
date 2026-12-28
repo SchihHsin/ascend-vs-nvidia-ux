@@ -46,6 +46,13 @@ figure{margin-top:14px}
 .zoom:hover .view:after{border-color:var(--red)}
 .view img{display:block;width:100%;max-height:340px;object-fit:contain}
 .view.cropped img{position:absolute;max-height:none}
+.annotation-note{display:block;margin-top:6px;font-size:14px;color:var(--text)}
+.view.marked{container-type:inline-size;aspect-ratio:auto!important;background:white;padding-bottom:10px}
+.view.marked img,.annotation-note[hidden]{display:none}
+.view.marked .annotation-note{margin:0 auto;width:fit-content;max-width:calc(100% - 16px);padding:5px 12px;border-radius:7px;font-weight:600;text-align:center;line-height:1.45;print-color-adjust:exact;
+  transform:translateX(clamp(calc(50% - 50cqw + 8px),var(--offset),calc(50cqw - 50% - 8px)))}
+.view.marked canvas{display:block;width:100%;height:auto}
+.annotation-note.invalid{color:var(--red)}
 .caption,.caption span{display:flex;align-items:center;gap:6px}
 .caption{justify-content:space-between;flex-wrap:wrap;margin:10px 0 0;line-height:1.45;font-size:15px}
 .caption span{flex:none;font-size:13px;color:var(--red)}
@@ -167,15 +174,62 @@ document.querySelector("#print").onclick=()=>window.print();
 for(const img of document.querySelectorAll("img[data-copy]")){
   img.src=document.getElementById(img.dataset.copy).src;
 }
-for(const view of document.querySelectorAll("[data-region]")){
+// Draw a separate preview in image coordinates. The full-size viewer keeps the source bytes.
+function annotate(view,img,x,y,w,h){
+  const [px,py]=view.dataset.point.split(",").map(Number);
+  const button=view.closest(".zoom"),note=button.querySelector(".annotation-note");
+  if(!(px>=x&&px<x+w&&py>=y&&py<y+h)){
+    note.textContent="标注越界 · 请核对原图";
+    note.classList.add("invalid");
+    console.error("标注点超出原图",img.alt);
+    return;
+  }
+  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+  if(!ctx)return;
+  const width=1200,scale=Math.min(width/w,1920/h);
+  const left=(width-w*scale)/2,height=Math.ceil(h*scale);
+  const tx=left+(px-x)*scale,ty=(py-y)*scale,color=view.dataset.color;
+  canvas.width=width;
+  canvas.height=height+64;
+  ctx.fillStyle="white";
+  ctx.fillRect(0,0,width,canvas.height);
+  ctx.drawImage(img,x,y,w,h,left,0,w*scale,h*scale);
+  const cx=Math.max(120,Math.min(width-120,tx+(tx>width/2?-60:60)));
+  const cy=canvas.height;
+  // A short leader is easier to trace on a tall page than a line across unrelated controls.
+  const angle=Math.atan2(cy-ty,cx-tx),length=Math.hypot(cy-ty,cx-tx);
+  ctx.save();
+  ctx.translate(tx,ty);
+  ctx.rotate(angle);
+  ctx.beginPath();ctx.arc(0,0,16,0,2*Math.PI);
+  ctx.strokeStyle=color;ctx.lineWidth=7;ctx.globalAlpha=.58;ctx.stroke();
+  ctx.beginPath();ctx.arc(0,0,6,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();
+  ctx.globalAlpha=1;ctx.lineWidth=5;ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.beginPath();ctx.moveTo(Math.min(length,230),0);ctx.lineTo(21,0);
+  ctx.moveTo(37,-9);ctx.lineTo(21,0);ctx.lineTo(37,9);
+  ctx.shadowColor="white";ctx.shadowBlur=4;ctx.stroke();
+  ctx.restore();
+  const [r,g,b]=color.slice(1).match(/../g).map(v=>parseInt(v,16));
+  note.style.background=color;
+  note.style.color=(r*299+g*587+b*114)>145000?"#15151b":"white";
+  note.style.setProperty("--offset",(100*cx/width-50)+"cqw");
+  canvas.setAttribute("aria-hidden","true");
+  view.append(canvas,note);view.classList.add("marked");
+}
+for(const view of document.querySelectorAll("[data-region],[data-point]")){
   const img=view.querySelector("img");
-  const [x,y,w,h]=view.dataset.region.split(",").map(Number);
   function crop(){
+    const [x,y,w,h]=view.dataset.region?view.dataset.region.split(",").map(Number):
+                    [0,0,img.naturalWidth,img.naturalHeight];
     if(x+w>img.naturalWidth||y+h>img.naturalHeight){
       view.closest("button").querySelector(".caption span").textContent="选区越界 · 查看原图";
+      const note=view.closest("button").querySelector(".annotation-note");
+      if(note)note.hidden=true;
       console.error("截图选区超出原图",img.alt);
       return;
     }
+    if(view.dataset.point)annotate(view,img,x,y,w,h);
+    if(!view.dataset.region)return;
     view.style.aspectRatio=w+"/"+h;
     view.style.setProperty("--region-width",w+"px");
     img.style.width=100*img.naturalWidth/w+"%";
@@ -196,7 +250,7 @@ function reset(full,detail=false){
   pane.hidden=detail;
   detailsPane.hidden=!detail;
   focusBtn.setAttribute("aria-pressed",String(detail));
-  focusBtn.textContent=detail?"查看全图":"放大局部";
+  focusBtn.textContent=detail?"查看原图":detailsPane.querySelector("canvas")?"查看标注":"放大局部";
   detailsPane.scrollTo(0,0);
   pane.classList.toggle("full",full);
   size.textContent=full?"适应窗口":"查看原尺寸";
@@ -205,10 +259,12 @@ function reset(full,detail=false){
 for(const button of document.querySelectorAll(".zoom")){
   button.onclick=()=>{
     const img=button.querySelector("img");
-    const regions=button.querySelectorAll(".view.cropped");
+    const regions=button.querySelectorAll(".view.cropped,.view.marked");
     detailsPane.replaceChildren(...Array.from(regions,el=>{
       const copy=el.cloneNode(true);
       copy.querySelector("img").removeAttribute("id");
+      const canvas=copy.querySelector("canvas");
+      if(canvas)canvas.getContext("2d").drawImage(el.querySelector("canvas"),0,0);
       copy.style.maxWidth="max(760px,var(--region-width))";
       return copy;
     }));

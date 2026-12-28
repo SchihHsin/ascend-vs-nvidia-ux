@@ -36,6 +36,31 @@ def names(item, key, allow_empty=False):
     return set(values)
 
 
+def validate_annotation(key, row, synthetic):
+    mark = row["annotation"]
+    fields(mark, "mode label", f"{key} 的 annotation")
+    require(mark.keys() <= {"mode", "label", "color", "x", "y"},
+            f"{key} 的 annotation 含未知字段")
+    mode = mark["mode"]
+    require(mode in ("模拟指引", "实操", "视频回放", "仅说明"), f"{key} 的标注类型无效")
+    color = mark.get("color", "#2f6fed")
+    require(text(color) and re.fullmatch(r"#[0-9a-fA-F]{6}", color),
+            f"{key} 的标注颜色应为 #RRGGBB")
+    if mode == "仅说明":
+        require("x" not in mark and "y" not in mark, f"{key} 仅说明不标坐标")
+        return
+    require(row["kind"] in ("截图", "实操", "抽帧", "视频"), f"{key} 缺少可定位的界面证据")
+    if mode != "模拟指引":
+        allowed = ("实操",) if mode == "实操" else ("视频", "抽帧")
+        require(not synthetic and row["kind"] in allowed, f"{key} 的标注和操作依据不符")
+    x, y = mark.get("x"), mark.get("y")
+    require(all(type(v) is int and v >= 0 for v in (x, y)), f"{key} 需要原图像素坐标 x、y")
+    if "regions" in row:
+        require(sum(left <= x < left+w and top <= y < top+h
+                    for left, top, w, h in row["regions"]) == 1,
+                f"{key} 的标注点必须落在且只落在一个展示区域内")
+
+
 def validate(doc):
     require(isinstance(doc, dict), "需要 JSON 对象")
     require(type(doc.get("synthetic", False)) is bool, "synthetic 请用布尔值")
@@ -67,6 +92,8 @@ def validate(doc):
                 isinstance(box, list) and len(box) == 4 and all(type(v) is int for v in box)
                 and min(box[:2]) >= 0 and min(box[2:]) > 0 for box in boxes),
                 f"{key} 的 regions 需要原图像素坐标列表 [[左, 上, 宽, 高], …]")
+        if "annotation" in row:
+            validate_annotation(key, row, doc.get("synthetic", False))
         require(row["product"] in products and row["task"] in tasks, f"{key} 超出范围")
         require(row["kind"] in ("截图", "文档", "实操", "视频", "抽帧", "字幕", "宣传", "受阻", "未找到"),
                 f"{key} 未区分证据类型")
