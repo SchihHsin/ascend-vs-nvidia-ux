@@ -444,6 +444,60 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
 .qcc-root-scope .slide.s-gray .evaluation-table{height:57vh}
 .qcc-root-scope .slide.s-gray .evaluation-table thead th{padding-inline:.25vw}
 .qcc-root-scope .slide.s-gray.single-evaluation .evaluation-table{height:45vh}
+
+/* 返工回溯与实施对照：沿用前文的页眉、玻璃表和图文节奏。 */
+.cause-replay .replay-path{list-style:none;padding:1.25vh 2.2vw;margin:0}
+.cause-replay .replay-path li{position:relative;display:grid;gap:.5vh;padding:2.35vh 0 2.35vh 2.7vw;line-height:1.55}
+.cause-replay .replay-path li::before{content:"";position:absolute;left:0;top:calc(2.35vh + .75em);width:.72em;height:.72em;transform:translateY(-50%);border-radius:50%;background:var(--ink3)}
+.cause-replay .replay-path li:not(:last-child)::after{content:"";position:absolute;left:calc(.36em - .5px);top:calc(2.35vh + 1.3em);height:calc(100% - 1.1em);width:1px;background:#b9c0d0}
+.cause-replay .replay-path li b{font-size:var(--fs-h2);color:var(--ink)}
+.cause-replay .replay-path li span{font-size:var(--fs-body);color:var(--ink2)}
+.cause-replay .replay-path li:last-child b,.cause-replay .replay-path li:last-child span{color:var(--accent);font-weight:700}
+.cause-replay .replay-path li:last-child::before{background:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
+.pilot.work-change .proof-reference{display:block;height:22vh}
+.pilot.work-change .proof-reference img{display:block;width:100%;height:100%;object-fit:contain;border-radius:12px}
+.qcc-root-scope .slide.s-gray .plan-table .plan-person{white-space:nowrap}
+.qcc-root-scope .slide.s-gray .confirm-table td:nth-child(6) span{display:inline-block}
+.qcc-root-scope .slide.s-gray .plan-table thead th:last-child{padding-inline:.1vw}
+.qcc-root-scope .chrome:has(.root-stage-tabs){top:5vh;left:4vw;right:4vw;height:auto}
+.qcc-root-scope .slide.s-gray .report-table .cause-summary-action{font-weight:700}
+.qcc-root-scope .plan-table-slide .head a{color:var(--accent);text-underline-offset:.2em;margin-left:1em;font-weight:700}
+.cause-replay .replay-scope{font-size:var(--fs-body);line-height:1.6;color:var(--ink2)}
+.cause-replay .replay-scope b{color:var(--ink);margin-right:1em}
+.qcc-root-scope .slide.s-gray .report-table{font-size:var(--fs-body)}
+.qcc-root-scope .slide.s-gray .report-table :is(td,th){font-size:var(--fs-body);line-height:1.45}
+.qcc-root-scope .slide.s-gray:is(.confirm-slide,.cause-summary-slide,.eval-slide,.plan-table-slide){
+  --fs-body:clamp(15px,1.12vw,18px);--fs-sm:clamp(12px,.82vw,14.5px);
+}
+.qcc-root-scope .slide.s-gray .confirm-table :is(th,td){padding:.7vh .55vw;overflow-wrap:anywhere}
+.qcc-root-scope .slide.s-gray .confirm-table th:nth-child(2){width:8%}
+.qcc-root-scope .slide.s-gray .confirm-table th:nth-child(4){width:16%}
+.qcc-root-scope .slide.s-gray .confirm-table th:nth-child(5){width:21%}
+.qcc-root-scope .slide.s-gray .confirm-table th:nth-child(8){width:9%}
+.qcc-root-scope .slide.s-gray .confirm-table th:last-child{width:7%;text-align:center}
+.qcc-root-scope .slide.s-gray .evaluation-table .evaluation-reason{font-size:var(--fs-body);color:var(--ink2);margin-top:.65vh;line-height:1.45}
+.qcc-root-scope .slide.s-gray .evaluation-table .description b{font-weight:700;color:var(--ink)}
+.qcc-root-scope .slide.s-gray .evaluation-table .cause,.qcc-root-scope .slide.s-gray .plan-table .cause{font-weight:500}
+.qcc-root-scope .report-table .work-name{display:block;margin-bottom:.7vh;font-weight:750;color:var(--accent)}
+.qcc-root-scope .slide.s-gray .report-table-shell{margin-block:auto}
+.qcc-root-scope .slide.s-gray .plan-table .plan-item{line-height:1.5}
+.qcc-root-scope .slide.s-gray .plan-table .plan-time{white-space:nowrap}
+.qcc-root-scope .slide.s-gray .cause-summary-table :is(td,th):first-child{width:12%;font-weight:700}
+.qcc-root-scope .slide.s-gray .cause-summary-table tbody td:first-child{color:var(--accent)}
+.qcc-root-scope .slide.s-gray .cause-summary-table td{line-height:1.6}
+.qcc-root-scope .slide.s-gray .cause-summary-table td strong{display:block;margin-bottom:.5vh}
+.pilot.work-change .pilot-grid td,.pilot.work-change .pilot-grid th{padding-block:1.7vh!important}
+.work-change .pilot-grid tbody td:last-child{background:#efeffe!important}
+.work-change .study-source+.study-source{margin-top:-.6vh}
+.learn-pair .proof-stage .proof-view[hidden]{display:none}
+.learn-pair .proof-view .sm2{flex:0 1 auto}
+.learn-pair .proof-view .sm2 .cx-concl{grid-template-columns:auto minmax(0,1fr)}
+.learn-pair .proof-view .sm2 .cx-concl .cv{font-size:var(--fs-body)}
+@media(max-height:720px),(min-aspect-ratio:19/10){
+  .qcc-root-scope .slide.s-gray .report-table :is(td,th){line-height:1.33;padding-block:.5vh}
+  .pilot.work-change .pilot-grid td,.pilot.work-change .pilot-grid th{padding-block:1.2vh!important}
+}
+
 /* 试点与成果标准化：沿用同一套灰底标题、左文右表和玻璃表格。 */
 .pilot .body-area{padding-bottom:4.2vh}
 .pilot .sm2{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.64fr) minmax(0,1.36fr);gap:2.3vw;align-items:stretch}
@@ -583,8 +637,8 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
     <div class="body-area"><div class="agenda-layout"><div class="agenda-list">
       <article class="agenda-item"><div class="agenda-index">01</div><div class="agenda-copy"><h3>D 选择课题</h3><p>界定具体设计任务，回顾现有方式的用时与局限。</p></div><div class="agenda-pages">03–08</div></article>
       <article class="agenda-item"><div class="agenda-index">02</div><div class="agenda-copy"><h3>M 把握现状 &amp; 目标设定</h3><p>从设计师反馈和工作流程中选出改善重点，明确计时口径。</p></div><div class="agenda-pages">09–13</div></article>
-      <article class="agenda-item"><div class="agenda-index">03</div><div class="agenda-copy"><h3>A 根因分析</h3><p>沿六个阶段查找原因，区分优先改善项与外部限制。</p></div><div class="agenda-pages">14–20</div></article>
-      <article class="agenda-item"><div class="agenda-index">04</div><div class="agenda-copy"><h3>I 拟定对策 &amp; 对策实施</h3><p>用开发者课题对照两版 Skill，再由圈员验证完整分析时间。</p></div><div class="agenda-pages">21–39</div></article>
+      <article class="agenda-item"><div class="agenda-index">03</div><div class="agenda-copy"><h3>A 根因分析</h3><p>回看选对象、找资料、做对照时的补做经历，核对原因。</p></div><div class="agenda-pages">14–23</div></article>
+      <article class="agenda-item"><div class="agenda-index">04</div><div class="agenda-copy"><h3>I 拟定对策 &amp; 对策实施</h3><p>用同一道开发者课题展示三项改进，安排圈员配对验证。</p></div><div class="agenda-pages">24–39</div></article>
       <article class="agenda-item"><div class="agenda-index">05</div><div class="agenda-copy"><h3>C 成果标准化和总结</h3><p>根据复测结果决定推广范围、维护方式和复盘分工。</p></div><div class="agenda-pages">40–41</div></article>
     </div></div></div>
   </section>
@@ -708,10 +762,51 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
 
 <div class="qcc-root-scope"><section class="slide s-cover" data-title="根因分析"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="active">A 根因分析</span><span class="">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">14 / 26</span></div>
 <div class="cover-grid cause-intro"><div class="cover-copy"><h1>根因分析</h1>
-<div class="cause-points"><div class="cause-point"><b>目标</b><span>比当前 AI 辅助方式缩短 30%</span></div><div class="cause-point"><b>初步分析</b><span>沿六个阶段追查：哪些工作让设计师反复找资料、换对象或改结论？</span></div></div></div></div></section>
+<div class="cause-points"><div class="cause-point"><b>目标</b><span>从接题到验收，完整分析时间缩短 30%</span></div><div class="cause-point"><b>初步分析</b><span>先回顾选对象、找资料、做对照时的补做经历，再用鱼骨图和要因确认表逐项核查。</span></div></div></div></div></section>
+</div>
+<section class="slide s-gray pilot cause-replay" data-chapter="2" data-title="品牌诉求明确后，设计师又补找了一轮首页案例">
+  <header class="head"><div class="head-l"><div class="eyebrow">案例回溯 1 / 选对象</div><h1>品牌诉求明确后，设计师又补找了一轮首页案例</h1><p class="sub">首页设计 · 12 月圈员讨论回顾</p></div><div class="page-no"></div></header>
+  <div class="body-area"><div class="sm2">
+    <div class="sm2-left"><h2>同样是看首页，选例标准不同</h2><p>第一轮先看<b>首页的视觉呈现</b>。后来业务方提出要突出品牌，设计师又去找能说明品牌表达的案例。</p><p>原来的参考能说明页面怎么排，却未必能解释<b>用户如何一眼认出品牌</b>。</p>
+      <div class="cx-concl"><span class="ck">追问</span><span class="cv">补找源于前期遗漏，还是后来新增了要求？</span></div>
+    </div>
+    <div class="pilot-visual"><ol class="glass replay-path" aria-label="逐项追溯">
+      <li><b>补找了什么？</b><span>能让用户认出品牌的首页案例。</span></li>
+      <li><b>原来的参考为什么不够？</b><span>视觉布局可以参考，却解释不了页面如何体现品牌。</span></li>
+      <li><b>选例前缺少什么？</b><span>没有先确认这次要决定的是页面布局，还是品牌表达。</span></li>
+    </ol><p class="replay-scope"><b>如何区分</b>核对首轮需求与后续反馈。若业务方中途新增目标，单独记为需求变更。</p></div>
+  </div></div>
+</section>
+<section class="slide s-gray pilot cause-replay" data-chapter="2" data-title="拿到视频链接，设计师仍要逐段回看">
+  <header class="head"><div class="head-l"><div class="eyebrow">案例回溯 2 / 找资料</div><h1>拿到视频链接，设计师仍要逐段回看</h1><p class="sub">网络营销 · 12 月圈员讨论回顾</p></div><div class="page-no"></div></header>
+  <div class="body-area"><div class="sm2">
+    <div class="sm2-left"><h2>能打开来源，仍要找具体画面</h2><p>AI 给出可借鉴的做法，附上一条<b>完整视频链接</b>。设计师需要反复拖动进度条，找出能支持判断的片段。</p><p>这次补查发生在<b>复核结论</b>时。换一个人接手，也需要知道判断对应哪一段。</p>
+      <div class="cx-concl"><span class="ck">追问</span><span class="cv">是资料里没有这一步，还是有画面却找不到？</span></div>
+    </div>
+    <div class="pilot-visual"><ol class="glass replay-path" aria-label="逐项追溯">
+      <li><b>为什么还要回看视频？</b><span>复核者要确认竞品在什么情境下采用了这项做法。</span></li>
+      <li><b>链接为什么不够？</b><span>链接只指向整段视频，无法直接跳到那次操作。</span></li>
+      <li><b>引用时漏了什么？</b><span>结论旁没有保留对应画面或视频时间码。</span></li>
+    </ol><p class="replay-scope"><b>如何区分</b>如果视频本身没展示关键操作，就要另找资料。补时间码只能解决定位问题。</p></div>
+  </div></div>
+</section>
+<section class="slide s-gray pilot cause-replay" data-chapter="2" data-title="初稿只介绍产品，设计师还要按岗位走查">
+  <header class="head"><div class="head-l"><div class="eyebrow">案例回溯 3 / 做对照</div><h1>初稿只介绍产品，设计师还要按岗位走查</h1><p class="sub">企业业务 · 季舒婷访谈摘要</p></div><div class="page-no"></div></header>
+  <div class="body-area"><div class="sm2">
+    <div class="sm2-left"><h2>同一款产品，不同岗位做的事不同</h2><p>业务想了解<b>秘书、法务等角色的使用体验</b>。拿到的分析以产品为单位，介绍整体体验。</p><p>设计师还要自己操作，才能知道<b>每个岗位在哪一步遇到问题</b>。</p>
+      <div class="cx-concl"><span class="ck">追问</span><span class="cv">岗位是最初就提出的，还是评审时新增的？</span></div>
+    </div>
+    <div class="pilot-visual"><ol class="glass replay-path" aria-label="逐项追溯">
+      <li><b>为什么还要自己操作？</b><span>设计师需要还原秘书和法务各自怎样完成工作。</span></li>
+      <li><b>产品介绍为什么不能直接用？</b><span>知道产品有什么功能，仍看不出每个岗位在哪一步遇到困难。</span></li>
+      <li><b>分析时漏了什么？</b><span>初稿没有把同一产品的操作拆到具体岗位和任务。</span></li>
+    </ol><p class="replay-scope"><b>如何区分</b>只对照需求中明确提出的岗位。评审时新加的岗位不算首稿遗漏。</p></div>
+  </div></div>
+</section>
+<div class="qcc-root-scope">
 <section class="slide s-gray fish-slide" data-title="鱼骨图：研究过程根因分析">
   <div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="active">A 根因分析</span><span class="">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">15 / 26</span></div>
-   <header class="head"><div class="head-l"><div class="eyebrow">01 / 根因分析</div><h1>沿工作过程追查竞品分析耗时长的原因</h1><p class="sub">黄色为需要核对的末端原因。公开资料和访问权限属于外部限制，单独评估应对办法。</p></div></header>
+   <header class="head"><div class="head-l"><div class="eyebrow">01 / 根因分析</div><h1>鱼骨图：沿分析过程排查 16 项候选原因</h1><p class="sub">黄色标出可从工作方式入手核查的原因。公开资料和访问权限属于外部限制，单独记录。</p></div></header>
   <div class="fish-wrap">
     <div class="fish-tools-zone">
     <div class="fish-toolbar" aria-label="鱼骨图查看工具">
@@ -722,47 +817,59 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
   </div>
   <div class="fish-legend"><span><i class="fish-key"></i> 黄色：待确认的末端原因；“条件”为外部限制</span><span>按钮缩放 · 拖动平移 · 双击恢复全图</span></div>
 </section>
-<section class="slide s-gray confirm-slide" data-title="要因确认（1）· 范围与对象"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="active">A 根因分析</span><span class="">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">16 / 26</span></div><header class="head"><div class="head-l"><div class="eyebrow">02 / 要因确认</div><h1>要因确认（1）· 范围与对象</h1><p class="sub">10 月初筛，12 月结合共创案例复核。“是”表示优先应对，“否”表示本轮不单列。</p></div></header><div class="table-shell confirm-shell report-table-shell"><table class="data-table confirm-table report-table"><thead><tr><th>原因</th><th>确认内容</th><th>确认方法</th><th>判定标准</th><th>确认结果</th><th>责任人</th><th>影响</th><th>要因确认</th></tr></thead><tbody></tbody></table></div><div class="status-note"><b>确认结论</b><span>访谈反馈是问题线索；因素是否发生及其影响需要过程记录，外部条件单独列出。</span></div></section>
-<section class="slide s-gray confirm-slide" data-title="要因确认（2）· 体验对照与资料来源"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="active">A 根因分析</span><span class="">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">17 / 26</span></div><header class="head"><div class="head-l"><div class="eyebrow">02 / 要因确认</div><h1>要因确认（2）· 体验对照与资料来源</h1><p class="sub">10 月初筛，12 月结合共创案例复核。“是”表示优先应对，“否”表示本轮不单列。</p></div></header><div class="table-shell confirm-shell report-table-shell"><table class="data-table confirm-table report-table"><thead><tr><th>原因</th><th>确认内容</th><th>确认方法</th><th>判定标准</th><th>确认结果</th><th>责任人</th><th>影响</th><th>要因确认</th></tr></thead><tbody></tbody></table></div><div class="status-note"><b>确认结论</b><span>访谈反馈是问题线索；因素是否发生及其影响需要过程记录，外部条件单独列出。</span></div></section>
-<section class="slide s-gray confirm-slide" data-title="要因确认（3）· 业务判断与修改"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="active">A 根因分析</span><span class="">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">18 / 26</span></div><header class="head"><div class="head-l"><div class="eyebrow">02 / 要因确认</div><h1>要因确认（3）· 业务判断与修改</h1><p class="sub">10 月初筛，12 月结合共创案例复核。“是”表示优先应对，“否”表示本轮不单列。</p></div></header><div class="table-shell confirm-shell report-table-shell"><table class="data-table confirm-table report-table"><thead><tr><th>原因</th><th>确认内容</th><th>确认方法</th><th>判定标准</th><th>确认结果</th><th>责任人</th><th>影响</th><th>要因确认</th></tr></thead><tbody></tbody></table></div><div class="status-note"><b>确认结论</b><span>访谈反馈是问题线索；因素是否发生及其影响需要过程记录，外部条件单独列出。</span></div></section>
-<section class="slide s-gray confirm-slide" data-title="要因确认（4）· 核验与复用"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="active">A 根因分析</span><span class="">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">19 / 26</span></div><header class="head"><div class="head-l"><div class="eyebrow">02 / 要因确认</div><h1>要因确认（4）· 核验与复用</h1><p class="sub">10 月初筛，12 月结合共创案例复核。“是”表示优先应对，“否”表示本轮不单列。</p></div></header><div class="table-shell confirm-shell report-table-shell"><table class="data-table confirm-table report-table"><thead><tr><th>原因</th><th>确认内容</th><th>确认方法</th><th>判定标准</th><th>确认结果</th><th>责任人</th><th>影响</th><th>要因确认</th></tr></thead><tbody></tbody></table></div><div class="status-note"><b>确认结论</b><span>访谈反馈是问题线索；因素是否发生及其影响需要过程记录，外部条件单独列出。</span></div></section>
-<section class="slide s-gray cause-summary-slide" data-title="六项工作做法和一项外部限制需要优先应对"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="active">A 根因分析</span><span class="">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">20 / 26</span></div><header class="head"><div class="head-l"><div class="eyebrow">02 / 要因确认</div><h1>六项工作做法和一项外部限制需要优先应对</h1><p class="sub"></p></div></header><div class="summary-table-wrap table-shell report-table-shell"><table class="cause-summary-table report-table"><thead><tr><th>序号</th><th>本轮优先应对项</th><th>试点时核对什么</th></tr></thead><tbody></tbody></table></div><div class="status-note"><b>归组说明</b><span>已确认现象、外部条件与待验证因素分开记录；待证据充分后再确定正式对策。</span></div></section>
-<section class="slide s-gray eval-slide " data-title="对策选择 1 · 先确认分析范围，再选参考对象"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="">A 根因分析</span><span class="active">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">21 / 26</span></div><header class="head"><div class="head-l"><div class="eyebrow">03 / 对策评价和选择</div><h1>对策选择 1 · 先确认分析范围，再选参考对象</h1><p class="sub">按有效性、低成本和实施性分别预估 1、3、5 分，分数越高越好。三项等权，同分时优先看有效性。</p></div></header><div class="evaluation-table-wrap table-shell report-table-shell"><table class="evaluation-table report-table"><colgroup><col style="width:16%"><col style="width:4%"><col style="width:48%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:7%"><col style="width:10%"></colgroup><thead><tr><th rowspan="2">优先应对项</th><th colspan="2">对策方案</th><th colspan="3">评估</th><th rowspan="2">综合<br>得分</th><th rowspan="2">选定<br>方案</th></tr><tr><th>编号</th><th>描述</th><th>有效性</th><th>低成本</th><th>实施性</th></tr></thead><tbody></tbody></table></div><div class="score-rule evaluation-table-note"><b>评分说明</b><span>1／3／5 分：有效性为间接／部分／直接；低成本为高／中／低投入；实施性为难／需适配／可用通用方法。等权相加，同分优先有效性。</span></div></section>
-<section class="slide s-gray eval-slide " data-title="对策选择 2 · 保留关键操作的证据，减少重复查找"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="">A 根因分析</span><span class="active">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">22 / 26</span></div><header class="head"><div class="head-l"><div class="eyebrow">03 / 对策评价和选择</div><h1>对策选择 2 · 保留关键操作的证据，减少重复查找</h1><p class="sub">按有效性、低成本和实施性分别预估 1、3、5 分，分数越高越好。三项等权，同分时优先看有效性。</p></div></header><div class="evaluation-table-wrap table-shell report-table-shell"><table class="evaluation-table report-table"><colgroup><col style="width:16%"><col style="width:4%"><col style="width:48%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:7%"><col style="width:10%"></colgroup><thead><tr><th rowspan="2">优先应对项</th><th colspan="2">对策方案</th><th colspan="3">评估</th><th rowspan="2">综合<br>得分</th><th rowspan="2">选定<br>方案</th></tr><tr><th>编号</th><th>描述</th><th>有效性</th><th>低成本</th><th>实施性</th></tr></thead><tbody></tbody></table></div><div class="score-rule evaluation-table-note"><b>评分说明</b><span>1／3／5 分：有效性为间接／部分／直接；低成本为高／中／低投入；实施性为难／需适配／可用通用方法。等权相加，同分优先有效性。</span></div></section>
-<section class="slide s-gray eval-slide single-evaluation" data-title="对策选择 3 · 从体验差异推导设计建议"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="">A 根因分析</span><span class="active">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">23 / 26</span></div><header class="head"><div class="head-l"><div class="eyebrow">03 / 对策评价和选择</div><h1>对策选择 3 · 从体验差异推导设计建议</h1><p class="sub">按有效性、低成本和实施性分别预估 1、3、5 分，分数越高越好。三项等权，同分时优先看有效性。</p></div></header><div class="evaluation-table-wrap table-shell report-table-shell"><table class="evaluation-table report-table"><colgroup><col style="width:16%"><col style="width:4%"><col style="width:48%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:7%"><col style="width:10%"></colgroup><thead><tr><th rowspan="2">优先应对项</th><th colspan="2">对策方案</th><th colspan="3">评估</th><th rowspan="2">综合<br>得分</th><th rowspan="2">选定<br>方案</th></tr><tr><th>编号</th><th>描述</th><th>有效性</th><th>低成本</th><th>实施性</th></tr></thead><tbody></tbody></table></div><div class="score-rule evaluation-table-note"><b>评分说明</b><span>1／3／5 分：有效性为间接／部分／直接；低成本为高／中／低投入；实施性为难／需适配／可用通用方法。等权相加，同分优先有效性。</span></div></section>
-<section class="slide s-gray plan-table-slide " data-title="对策拟定 1 · 先确认分析范围，再选参考对象"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="">A 根因分析</span><span class="active">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">24 / 26</span></div><header class="head"><div class="head-l"><div class="eyebrow">04 / 对策拟定</div><h1>对策拟定 1 · 先确认分析范围，再选参考对象</h1><p class="sub">责任人和时间对应对策拟定。试点另行安排，由圈员用真实设计课题验证。</p></div></header><div class="plan-table-wrap table-shell report-table-shell"><table class="plan-table report-table"><colgroup><col style="width:15%"><col style="width:17%"><col style="width:29%"><col style="width:19%"><col style="width:14%"><col style="width:6%"></colgroup><thead><tr><th>优先应对项</th><th>对策</th><th>措施</th><th>目标</th><th>责任人</th><th>完成时间</th></tr></thead><tbody></tbody></table></div></section>
-<section class="slide s-gray plan-table-slide " data-title="对策拟定 2 · 保留关键操作的证据，减少重复查找"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="">A 根因分析</span><span class="active">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">25 / 26</span></div><header class="head"><div class="head-l"><div class="eyebrow">04 / 对策拟定</div><h1>对策拟定 2 · 保留关键操作的证据，减少重复查找</h1><p class="sub">责任人和时间对应对策拟定。试点另行安排，由圈员用真实设计课题验证。</p></div></header><div class="plan-table-wrap table-shell report-table-shell"><table class="plan-table report-table"><colgroup><col style="width:15%"><col style="width:17%"><col style="width:29%"><col style="width:19%"><col style="width:14%"><col style="width:6%"></colgroup><thead><tr><th>优先应对项</th><th>对策</th><th>措施</th><th>目标</th><th>责任人</th><th>完成时间</th></tr></thead><tbody></tbody></table></div></section>
-<section class="slide s-gray plan-table-slide single-plan" data-title="对策拟定 3 · 从体验差异推导设计建议"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="">A 根因分析</span><span class="active">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">26 / 26</span></div><header class="head"><div class="head-l"><div class="eyebrow">04 / 对策拟定</div><h1>对策拟定 3 · 从体验差异推导设计建议</h1><p class="sub">责任人和时间对应对策拟定。试点另行安排，由圈员用真实设计课题验证。</p></div></header><div class="plan-table-wrap table-shell report-table-shell"><table class="plan-table report-table"><colgroup><col style="width:15%"><col style="width:17%"><col style="width:29%"><col style="width:19%"><col style="width:14%"><col style="width:6%"></colgroup><thead><tr><th>优先应对项</th><th>对策</th><th>措施</th><th>目标</th><th>责任人</th><th>完成时间</th></tr></thead><tbody></tbody></table></div></section></div>
-<section class="slide s-gray pilot implementation" data-chapter="3" data-title="三项对策，针对选错竞品、反复补查和多次改稿">
-  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>三项对策，针对选错竞品、反复补查和多次改稿</h1><p class="sub">算子开发者学习案例｜跟着教程跑通加法示例后，新手怎样才能把这段代码用到自己的项目里？</p></div><div class="page-no">27 / 41</div></header>
-  <div class="body-area"><div class="sm2">
-    <div class="sm2-left"><h2>设计师要决定完成页放什么</h2><p>如果只比较两家网站有多少教程，交稿时仍然答不上来：<b>新手做完练习，下一步需要什么？</b></p><p>先和业务方<b>定好比较范围</b>，再用项目版 Skill <b>把判断和原图放在一起</b>，最后<b>逐步比较</b>新手在哪里需要帮助。</p><div class="cx-concl"><span class="ck">验证</span><span class="cv">提前确认多花的时间，能否从减少补查和改稿中省回来？</span></div><a class="study-source" href="../output/competitive-analysis-qcc.zip" target="_blank" rel="noopener">下载项目版 Skill 试用包 ↗</a></div>
-    <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:22%"><col style="width:42%"><col style="width:36%"></colgroup><thead><tr><th scope="col">环节</th><th scope="col">设计师和业务方</th><th scope="col">AI 辅助完成</th></tr></thead><tbody>
-<tr><td>接题与选例</td><td>明确<b>谁在什么情况下做什么</b>，圈定可比对象和排除项。</td><td>列出候选对象、可比理由和需要确认的业务条件。</td></tr>
-<tr><td>收集与核验</td><td>复核关键操作，区分<b>实际操作、资料描述和未知情况</b>。</td><td>按任务标出操作位置，附上原图或视频时间码。</td></tr>
-<tr><td>对照与建议</td><td>确认完成标准，判断<b>哪一步值得改</b>，说明适用条件。</td><td>模拟用户完成同一任务，逐步标出差异和缺少的证据。</td></tr>
-<tr><td>评审与交付</td><td>复核改动，请业务方确认<b>建议能否用于决策</b>。</td><td>更新指定内容，保留已确认的判断和证据，交付 HTML。</td></tr>
-</tbody></table></div></div>
-  </div></div>
+<section class="slide s-gray confirm-slide" data-title="要因确认 1 · 选对象：确认设计重点前就开始选例"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="active">A 根因分析</span><span class="">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">19 / 41</span></div><header class="head"><div class="head-l"><div class="eyebrow">02 / 要因确认</div><h1>要因确认 1 · 选对象：确认设计重点前就开始选例</h1><p class="sub">对照案例中的具体缺口和补做记录。是：两者对应；否：现有材料不足以认定。10 月日期为排期示例，12 月补充案例。</p></div></header><div class="table-shell confirm-shell report-table-shell"><table class="data-table confirm-table report-table"><thead><tr><th>原因</th><th>确认内容</th><th>确认方法</th><th>判定标准</th><th>确认结果</th><th>责任人</th><th>影响</th><th>要因确认</th></tr></thead><tbody></tbody></table></div></section>
+<section class="slide s-gray confirm-slide" data-title="要因确认 2 · 找资料：有来源却找不到具体画面"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="active">A 根因分析</span><span class="">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">20 / 41</span></div><header class="head"><div class="head-l"><div class="eyebrow">02 / 要因确认</div><h1>要因确认 2 · 找资料：有来源却找不到具体画面</h1><p class="sub">对照案例中的具体缺口和补做记录。是：两者对应；否：现有材料不足以认定。10 月日期为排期示例，12 月补充案例。</p></div></header><div class="table-shell confirm-shell report-table-shell"><table class="data-table confirm-table report-table"><thead><tr><th>原因</th><th>确认内容</th><th>确认方法</th><th>判定标准</th><th>确认结果</th><th>责任人</th><th>影响</th><th>要因确认</th></tr></thead><tbody></tbody></table></div></section>
+<section class="slide s-gray confirm-slide" data-title="要因确认 3 · 做对照：初稿未按岗位拆分操作"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="active">A 根因分析</span><span class="">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">21 / 41</span></div><header class="head"><div class="head-l"><div class="eyebrow">02 / 要因确认</div><h1>要因确认 3 · 做对照：初稿未按岗位拆分操作</h1><p class="sub">对照案例中的具体缺口和补做记录。是：两者对应；否：现有材料不足以认定。10 月日期为排期示例，12 月补充案例。</p></div></header><div class="table-shell confirm-shell report-table-shell"><table class="data-table confirm-table report-table"><thead><tr><th>原因</th><th>确认内容</th><th>确认方法</th><th>判定标准</th><th>确认结果</th><th>责任人</th><th>影响</th><th>要因确认</th></tr></thead><tbody></tbody></table></div></section>
+<section class="slide s-gray confirm-slide" data-title="要因确认 4 · 交付与复用：多轮调整不能证明误改"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="active">A 根因分析</span><span class="">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">22 / 41</span></div><header class="head"><div class="head-l"><div class="eyebrow">02 / 要因确认</div><h1>要因确认 4 · 交付与复用：多轮调整不能证明误改</h1><p class="sub">对照案例中的具体缺口和补做记录。是：两者对应；否：现有材料不足以认定。10 月日期为排期示例，12 月补充案例。</p></div></header><div class="table-shell confirm-shell report-table-shell"><table class="data-table confirm-table report-table"><thead><tr><th>原因</th><th>确认内容</th><th>确认方法</th><th>判定标准</th><th>确认结果</th><th>责任人</th><th>影响</th><th>要因确认</th></tr></thead><tbody></tbody></table></div></section>
+<section class="slide s-gray cause-summary-slide" data-title="要因汇总：选例目标不清、证据难定位、岗位步骤缺失"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="active">A 根因分析</span><span class="">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">23 / 41</span></div><header class="head"><div class="head-l"><div class="eyebrow">02 / 要因确认</div><h1>要因汇总：选例目标不清、证据难定位、岗位步骤缺失</h1><p class="sub">16 项候选中，3 项有对应的补做案例。资料限制单独记录，防止误改列入交付检查。实际耗时由圈员试点验证。</p></div></header><div class="summary-table-wrap table-shell report-table-shell"><table class="cause-summary-table report-table"><thead><tr><th>工作</th><th>设计师补做了什么</th><th>案例支持的要因</th><th>改善方向</th></tr></thead><tbody></tbody></table></div></section>
+<section class="slide s-gray eval-slide " data-title="对策选择 1 · 选对象"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="">A 根因分析</span><span class="active">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">24 / 41</span></div><header class="head"><div class="head-l"><div class="eyebrow">03 / 对策评价和选择</div><h1>对策选择 1 · 选对象</h1><p class="sub">方案预估 · 1／3／5 分：有效性看作用是间接、部分还是直接；低成本看投入高、中、低；实施性看难实施、需适配、可直接用。等权相加，同分优先有效性。</p></div></header><div class="evaluation-table-wrap table-shell report-table-shell"><table class="evaluation-table report-table"><colgroup><col style="width:16%"><col style="width:4%"><col style="width:48%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:7%"><col style="width:10%"></colgroup><thead><tr><th rowspan="2">要因</th><th colspan="2">对策方案</th><th colspan="3">评估</th><th rowspan="2">综合<br>得分</th><th rowspan="2">选定<br>方案</th></tr><tr><th>编号</th><th>描述</th><th>有效性</th><th>低成本</th><th>实施性</th></tr></thead><tbody></tbody></table></div></section>
+<section class="slide s-gray eval-slide " data-title="对策选择 2 · 找资料"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="">A 根因分析</span><span class="active">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">25 / 41</span></div><header class="head"><div class="head-l"><div class="eyebrow">03 / 对策评价和选择</div><h1>对策选择 2 · 找资料</h1><p class="sub">方案预估 · 1／3／5 分：有效性看作用是间接、部分还是直接；低成本看投入高、中、低；实施性看难实施、需适配、可直接用。等权相加，同分优先有效性。</p></div></header><div class="evaluation-table-wrap table-shell report-table-shell"><table class="evaluation-table report-table"><colgroup><col style="width:16%"><col style="width:4%"><col style="width:48%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:7%"><col style="width:10%"></colgroup><thead><tr><th rowspan="2">要因</th><th colspan="2">对策方案</th><th colspan="3">评估</th><th rowspan="2">综合<br>得分</th><th rowspan="2">选定<br>方案</th></tr><tr><th>编号</th><th>描述</th><th>有效性</th><th>低成本</th><th>实施性</th></tr></thead><tbody></tbody></table></div></section>
+<section class="slide s-gray eval-slide " data-title="对策选择 3 · 做对照"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="">A 根因分析</span><span class="active">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">26 / 41</span></div><header class="head"><div class="head-l"><div class="eyebrow">03 / 对策评价和选择</div><h1>对策选择 3 · 做对照</h1><p class="sub">方案预估 · 1／3／5 分：有效性看作用是间接、部分还是直接；低成本看投入高、中、低；实施性看难实施、需适配、可直接用。等权相加，同分优先有效性。</p></div></header><div class="evaluation-table-wrap table-shell report-table-shell"><table class="evaluation-table report-table"><colgroup><col style="width:16%"><col style="width:4%"><col style="width:48%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:7%"><col style="width:10%"></colgroup><thead><tr><th rowspan="2">要因</th><th colspan="2">对策方案</th><th colspan="3">评估</th><th rowspan="2">综合<br>得分</th><th rowspan="2">选定<br>方案</th></tr><tr><th>编号</th><th>描述</th><th>有效性</th><th>低成本</th><th>实施性</th></tr></thead><tbody></tbody></table></div></section>
+<section class="slide s-gray plan-table-slide " data-title="三项对策的分工和验收要求"><div class="chrome"><div class="brand"><span>QCC · 泛 ICT 竞品分析提效</span><b>根因分析及对策拟定</b></div><nav class="section-tabs root-stage-tabs" aria-label="QCC 阶段"><span class="">D 选择课题</span><span class="">M 把握现状 & 目标设定</span><span class="">A 根因分析</span><span class="active">I 拟定对策 & 对策实施</span><span class="">C 成果标准化和总结</span></nav><span class="page-no">27 / 41</span></div><header class="head"><div class="head-l"><div class="eyebrow">04 / 对策拟定</div><h1>三项对策的分工和验收要求</h1><p class="sub">11–12 月为对策拟定安排。实施时由业务方确认需求、设计师判断取舍、圈员交叉核验。统一记录从接题到验收的完整时间。<a href="../output/competitive-analysis-qcc.zip" target="_blank" rel="noopener">下载项目版 Skill 试用包 ↗</a></p></div></header><div class="plan-table-wrap table-shell report-table-shell"><table class="plan-table report-table"><colgroup><col style="width:15%"><col style="width:17%"><col style="width:29%"><col style="width:19%"><col style="width:14%"><col style="width:6%"></colgroup><thead><tr><th>工作与要因</th><th>对策</th><th>措施</th><th>验收与记录</th><th>责任人</th><th>完成时间</th></tr></thead><tbody></tbody></table></div></section></div>
+<section class="slide s-gray pilot scope-demo work-change" data-chapter="3" data-title="选对象｜先确定设计决策，再筛选能回答问题的材料">
+  <header class="head"><div class="head-l"><div class="eyebrow">对策实施 1 / 选对象</div><h1>先确定完成页要解决的问题，再选参考</h1><p class="sub">开发者课题 · 两版都指定比较昇腾和 NVIDIA，设计师要筛选的是可比的教程和示例。</p></div><div class="page-no"></div></header>
+  <div class="body-area"><ol class="dev-route" aria-label="算子开发者旅程，本次聚焦上手学习"><li>找入口</li><li class="focus">上手学习</li><li>配置环境</li><li>写代码、查文档</li><li>编译运行</li><li>调试求助</li><li>进阶学习</li></ol>
+    <div class="sm2"><div class="sm2-left"><h2>能算出结果，未必用对了代码</h2>
+      <p>新手在线跑通加法示例，接下来要把<b>本课的代码用到自己的工程</b>。实验完成页该给他什么？</p>
+      <p>两版都确认需求。项目版先让业务方界定<b>怎样才算完成</b>，再据此筛选材料。</p>
+      <div class="cx-concl"><span class="ck">试点核查</span><span class="cv">保留首轮清单，核对后来换了哪些对象、为什么换、用了多久。新增需求另计。</span></div>
+      <a class="study-source" href="ict-competitive-analysis-developer-trial/index.html#work" target="_blank" rel="noopener">核对两版接题问答 ↗</a>
+      <a class="study-source" href="ict-competitive-analysis-designer-simulation/index.html#log-b" target="_blank" rel="noopener">另看无线运维接题示例 ↗</a>
+    </div>
+    <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid">
+      <colgroup><col style="width:18%"><col style="width:39%"><col style="width:43%"></colgroup>
+      <thead><tr><th>接题环节</th><th>原版 Skill</th><th>项目版 Skill</th></tr></thead>
+      <tbody>
+      <tr><td>先问什么</td><td>要支持哪项设计决定，比较哪些平台和维度？</td><td>加法算对就行，还是必须<b>调用本课的算子</b>？</td></tr>
+      <tr><td>再定边界</td><td>圈定在线练习到工程使用的路径，确认比较维度。</td><td>确认代码能否导出、环境能否自动识别；缺少证据时保留限制。</td></tr>
+      <tr><td>选例依据</td><td>沿路径找学习入口、示例代码和环境说明。</td><td>优先选能说明<b>代码来自哪里、如何确认调用</b>的材料。</td></tr>
+      <tr><td>需求问答</td><td>3 轮</td><td><b>2 轮</b>，未测重选用时</td></tr>
+      </tbody></table></div></div>
+    </div>
+  </div>
 </section>
-<section class="slide s-gray pilot scope-demo" data-chapter="3" data-title="对策一 · 先问清楚，新手做完练习后要做什么">
-  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>对策一 · 先问清楚，新手做完练习后要做什么</h1><p class="sub">开发者学习案例｜把“看看其他平台怎么教新手”缩小到一个设计问题：在线实验完成页应该提供哪些内容？</p></div><div class="page-no">28 / 41</div></header>
-  <div class="body-area"><ol class="dev-route" aria-label="算子开发者旅程，本次聚焦第二步上手学习"><li>找入口</li><li class="focus">上手学习</li><li>配置环境</li><li>写代码、查文档</li><li>编译运行</li><li>调试求助</li><li>进阶学习</li></ol><div class="sm2">
-    <div class="sm2-left"><h2>跑通一次，还能自己用吗？</h2><p>一名刚接触算子开发的新手，跟着教程在网页里运行了一段加法代码。现在他想<b>换一组数据，在自己的项目里再算一次</b>。</p><p>设计师和业务方先约定<b>从哪一步开始、做到什么算成功</b>，再让 AI 选可比的教程和示例。</p><div class="cx-concl"><span class="ck">取舍</span><span class="cv">只介绍课程数量、没有示例和操作步骤的页面，回答不了这个问题。</span></div><a class="study-source" href="ict-competitive-analysis-designer-simulation/index.html#log-b" target="_blank" rel="noopener">另看无线运维如何确认需求 ↗</a></div>
-    <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:27%"><col style="width:73%"></colgroup><thead><tr><th scope="col">需要确认</th><th scope="col">本次分析范围</th></tr></thead><tbody>
-<tr><td>谁在使用</td><td>会写基础代码，<b>第一次学习如何开发算子</b>的人。</td></tr>
-<tr><td>从哪里开始</td><td>打开入门教程，跟着示例完成一次<b>加法运算</b>。</td></tr>
-<tr><td>做到哪一步</td><td>在<b>自己的 PyTorch 工程</b>中调用本课的加法算子，并确认结果正确。</td></tr>
-<tr><td>比较哪两条路径</td><td>昇腾的在线实验和 NVIDIA 的入门指南。两边都看<b>如何从练习过渡到实际使用</b>。</td></tr>
-<tr><td>需要哪些证据</td><td>教程入口、示例文件、运行说明和预期结果。<b>不比较硬件性能</b>。</td></tr></tbody></table></div></div>
-  </div></div>
-</section>
-<section class="slide s-gray pilot proof-pair learn-pair" data-chapter="3" data-title="对策二 · 在截图上标出关键操作，方便核对判断">
-  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>对策二 · 在截图上标出关键操作，方便核对判断</h1><p class="sub">开发者案例｜按任务标出每一步看哪里、点哪里。复核时，可以从结论直接找到对应画面。</p></div><div class="page-no">29 / 41</div></header>
+<section class="slide s-gray pilot proof-pair learn-pair work-change" data-chapter="3" data-title="让复核者从结论直接找到原图中的证据">
+  <header class="head"><div class="head-l"><div class="eyebrow">对策实施 2 / 找资料</div><h1>让复核者从结论直接找到原图中的证据</h1><p class="sub">开发者课题 · 两版都引用同一份昇腾文档。第 34 页可对照两份原稿中的截图。</p></div><div class="page-no">29 / 41</div></header>
   <div class="body-area">
-  <div class="proof-options" role="group" aria-label="开发者案例"><button type="button" aria-pressed="true" aria-controls="marked-nav">操作标注</button><button type="button" aria-pressed="false" aria-controls="learn-start">入门页面对照</button></div>
+  <div class="proof-options" role="group" aria-label="开发者案例"><button type="button" aria-pressed="true" aria-controls="proof-location">两版核对流程</button><button type="button" aria-pressed="false" aria-controls="marked-nav">操作标注</button><button type="button" aria-pressed="false" aria-controls="learn-start">入门页面对照</button></div>
   <div class="proof-stage">
-  <div class="proof-view" id="marked-nav">
+  <div class="proof-view" id="proof-location">
+    <div class="sm2"><div class="sm2-left">
+      <h2>在原图上标出算子名称</h2>
+      <p>这份文档中，如何区分课程里的自定义加法和系统内置加法？先找到定义算子名称的 <b>op 字段</b>。</p>
+      <p>项目版在原图上标出 <b>AddCustom</b>。这能说明文档如何命名，不能证明工程已经调用了它。</p>
+      <div class="cx-concl"><span class="ck">试点核查</span><span class="cv">请另一位圈员从结论找原文，记录能否一次定位、补查用时和制作标注的用时。</span></div>
+      <a class="study-source" href="ict-competitive-analysis-developer-trial/project.html#finding-F2" target="_blank" rel="noopener">查看项目版结论和原图 ↗</a>
+    </div>
+    <div class="pilot-visual"><a class="proof-reference" href="ict-competitive-analysis-developer-trial/project.html#finding-F2" target="_blank" rel="noopener"><img src="ict-competitive-analysis-developer-trial/project-add.png" alt="项目版在自定义加法代码中标出 op 字段，点击查看报告原文"></a><div class="interview-table-wrap glass"><table class="interview-table pilot-grid">
+      <colgroup><col style="width:20%"><col style="width:40%"><col style="width:40%"></colgroup>
+      <thead><tr><th>核对环节</th><th>原版 Skill</th><th>项目版 Skill</th></tr></thead>
+      <tbody><tr><td>读结论</td><td>在图下说明中读到算子名称。</td><td>在结论旁看到标注过的文档片段。</td></tr>
+      <tr><td>找依据</td><td>对照说明，在代码片段里找名称。</td><td>沿箭头找到 <b>op 字段</b>，再回看原图上下文。</td></tr>
+      </tbody></table></div></div>
+    </div>
+  </div>
+  <div class="proof-view" id="marked-nav" hidden>
     <div class="evidence-pair">
 <article class="cmp glass">
   <div class="cmp-body"><span>算子开发者 · 查开发说明</span><h2>我要查算子的写法，先看「文档」</h2></div>
@@ -781,28 +888,47 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
   </div>
   </div>
 </section>
-<section class="slide s-gray pilot journey-demo" data-chapter="3" data-title="对策三 · 逐步比较，差距最大的是独立使用示例">
-  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>对策三 · 逐步比较，差距最大的是独立使用示例</h1><p class="sub">开发者上手学习的五个任务｜沿用原研究的体验评分，满分 100 分。点击分数查看原图。</p></div><div class="page-no">30 / 41</div></header>
+<section class="slide s-gray pilot journey-demo work-change learn-pair" data-chapter="3" data-title="做对照｜按同一步骤写清差异、建议与验证方法">
+  <header class="head"><div class="head-l"><div class="eyebrow">对策实施 3 / 做对照</div><h1>把差异、建议和验证方法放在同一步里</h1><p class="sub">开发者课题 · 两版都沿任务比较。以新手辨认本课代码为例，看设计师如何把分散的材料整理成一条建议。</p></div><div class="page-no"></div></header>
   <div class="body-area">
+    <div class="proof-options" role="group" aria-label="对照方式与背景研究"><button type="button" aria-pressed="true" aria-controls="step-compare">两版分析对照</button><button type="button" aria-pressed="false" aria-controls="step-history">原研究评分</button></div>
+    <div class="proof-stage"><div class="proof-view" id="step-compare">
+      <div class="sm2"><div class="sm2-left"><h2>把两份材料放到同一个问题下</h2>
+        <p>昇腾文档给出算子名 <b>AddCustom</b>，CUDA 旧版指南标明完整示例 <b>vectorAdd</b>。两者只比较如何辨认示例，不比较代码能力。</p>
+        <p>设计师据此建议：完成页提供<b>源码位置、版本和算子名</b>，让新手能认出本课代码。</p>
+        <div class="cx-concl"><span class="ck">试点核查</span><span class="cv">用约定的角色和步骤核对首稿，记录遗漏项、补做次数和修改用时。</span></div>
+        <a class="study-source" href="ict-competitive-analysis-developer-trial/upstream.html#route" target="_blank" rel="noopener">查看原版任务路径 ↗</a>
+        <a class="study-source" href="ict-competitive-analysis-developer-trial/project.html#finding-F2" target="_blank" rel="noopener">查看项目版逐步对照 ↗</a>
+      </div>
+      <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid">
+        <colgroup><col style="width:20%"><col style="width:39%"><col style="width:41%"></colgroup>
+        <thead><tr><th>分析环节</th><th>原版 Skill</th><th>项目版 Skill</th></tr></thead>
+        <tbody><tr><td>拆分任务</td><td>分四步：在线起点、代码来源、版本条件、工程调用。</td><td>分三步：带走什么、认准哪份代码、如何验证调用。</td></tr>
+        <tr><td>解释差异</td><td>在代码来源一节说明如何区分自定义与内置加法。</td><td>围绕同名示例可能混淆的问题，列出两边能用来<b>辨认代码</b>的线索。</td></tr>
+        <tr><td>复核建议</td><td>在报告末尾集中列出验收要求。</td><td>在这一步列出验证方法：给出同名示例，新手能否选中本课代码？</td></tr>
+        </tbody></table></div></div>
+      </div>
+    </div><div class="proof-view" id="step-history" hidden>
     <div class="glass dev-tasks"><table aria-label="开发者上手学习的五步体验对比，原研究评分"><thead><tr class="dev-head"><th scope="col">学习任务</th><th scope="col"><span>01</span>跑通示例</th><th scope="col"><span>02</span>换一组输入</th><th scope="col"><span>03</span>用到自己的项目</th><th scope="col"><span>04</span>排查错误</th><th scope="col"><span>05</span>验证结果</th></tr></thead>
     <tbody><tr class="dev-check"><th scope="row">检查问题</th><td>照着教程做加法，结果对吗？</td><td>数据量变了，还能算对吗？</td><td>离开在线实验，能在自己的项目里运行吗？</td><td>遇到报错，能找到原因并修复吗？</td><td>能判断结果是否正确、运行速度是否达标吗？</td></tr>
     <tr class="dev-points"><th scope="row">昇腾</th><td><a href="../materials/ascend-vs-nvidia/screenshots/07-ascend-learn-path.png" target="_blank" rel="noopener" aria-label="昇腾：跑通示例 82 分，查看相关原图">82</a></td><td><a href="../materials/ascend-vs-nvidia/screenshots/comm-M-asc-01-tiling-doc.ann.png" target="_blank" rel="noopener" aria-label="昇腾：换一组输入 64 分，查看相关原图">64</a></td><td><a href="../materials/ascend-vs-nvidia/screenshots/comm-O-asc-01-torchnpu-doc.png" target="_blank" rel="noopener" aria-label="昇腾：用到自己的项目 64 分，查看相关原图">64</a></td><td><a href="../materials/ascend-vs-nvidia/screenshots/comm-X-asc-01-mssanitizer-doc.ann.png" target="_blank" rel="noopener" aria-label="昇腾：排查错误 68 分，查看相关原图">68</a></td><td><a href="../materials/ascend-vs-nvidia/screenshots/08-ascend-developer-5.3.png" target="_blank" rel="noopener" aria-label="昇腾：验证结果 69 分，查看相关原图">69</a></td></tr>
     <tr class="dev-points"><th scope="row">NVIDIA</th><td><a href="../materials/ascend-vs-nvidia/screenshots/07-nvidia-quickstart-3.2-op.png" target="_blank" rel="noopener" aria-label="NVIDIA：跑通示例 76 分，查看相关原图">76</a></td><td><a href="../materials/ascend-vs-nvidia/screenshots/comm-M-nv-01-sharedmem.ann.png" target="_blank" rel="noopener" aria-label="NVIDIA：换一组输入 81 分，查看相关原图">81</a></td><td><a href="../materials/ascend-vs-nvidia/screenshots/comm-O-nv-01-cppextension.png" target="_blank" rel="noopener" aria-label="NVIDIA：用到自己的项目 82 分，查看 PyTorch 教程原图">82</a></td><td><a href="../materials/ascend-vs-nvidia/screenshots/comm-X-nv-01-sanitizer.ann.png" target="_blank" rel="noopener" aria-label="NVIDIA：排查错误 85 分，查看相关原图">85</a></td><td><a href="../materials/ascend-vs-nvidia/screenshots/08-nvidia-nsight-5.3.png" target="_blank" rel="noopener" aria-label="NVIDIA：验证结果 82 分，查看相关原图">82</a></td></tr>
     <tr class="dev-gap"><th scope="row">昇腾分差</th><td>＋6 分</td><td>−17 分</td><td>−18 分</td><td>−17 分</td><td>−13 分</td></tr></tbody></table></div>
-    <div class="cx-concl"><span class="ck">设计重点</span><span class="cv">昇腾在跟做示例时领先 6 分，到了独立使用时落后 18 分。优先看新手离开在线实验后，能否继续用同一份代码。</span><a href="ascend-vs-nvidia-operator-learning-journey.html#op" target="_blank" rel="noopener">拓展研究（10 项）↗</a></div>
+    <div class="cx-concl"><span class="ck">原研究</span><span class="cv">分差最大的是把示例用到工程中。分数衡量开发者体验，只用来选取重点步骤，不能换算成设计师节省的时间。</span><a href="ascend-vs-nvidia-operator-learning-journey.html#op" target="_blank" rel="noopener">拓展研究（10 项）↗</a></div>
+    </div></div>
   </div>
 </section>
-<section class="slide s-gray pilot proof-pair project-pair" data-chapter="3" data-title="完成页先说明示例代码从哪里获取、哪些工程可以使用">
-  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>完成页先说明示例代码从哪里获取、哪些工程可以使用</h1><p class="sub">回看第 3 步｜昇腾已有接入文档，但新手还得自己把文档和刚做完的练习对应起来。</p></div><div class="page-no">31 / 41</div></header>
+<section class="slide s-gray pilot proof-pair project-pair" data-chapter="3" data-title="交付建议要写清依据、适用条件和验收方法">
+  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>交付建议要写清依据、适用条件和验收方法</h1><p class="sub">开发者课题 · 建议在完成页标明示例代码的获取位置和适用环境。以下是参考资料，不能证明本课支持导出。</p></div><div class="page-no">31 / 41</div></header>
   <div class="body-area"><div class="evidence-pair"><article class="cmp glass"><div class="cmp-body"><span>昇腾 · 自定义算子文档</span><h2>文档列出了需要准备的文件</h2><p>文档有<b>文件清单</b>，新手还得自己找出示例代码对应哪个文件。</p></div><a class="cmp-img asc-doc" href="../materials/ascend-vs-nvidia/screenshots/comm-O-asc-01-torchnpu-doc.png" target="_blank" rel="noopener"><img src="../materials/ascend-vs-nvidia/screenshots/comm-O-asc-01-torchnpu-doc.png" alt="昇腾自定义算子接入文档中的前提条件和文件结构，点击查看原图。"></a></article>
 <article class="cmp glass"><div class="cmp-body"><span>NVIDIA 开发路径 · PyTorch 官方教程</span><h2>按代码类型给出下一步的教程</h2><p>页面说明<b>两种方式分别适合什么情况</b>，并给出对应教程。</p></div><a class="cmp-img torch-doc" href="../materials/ascend-vs-nvidia/screenshots/comm-O-nv-01-cppextension.png" target="_blank" rel="noopener"><img src="../materials/ascend-vs-nvidia/screenshots/comm-O-nv-01-cppextension.png" alt="PyTorch 自定义扩展教程中的两种接入方式，点击查看原图。"></a></article></div>
-<div class="step-checks"><b>AI 核对同一示例的说明</b><span>代码放在哪个文件</span><span>需要安装哪些版本</span><span>如何编译</span><span>如何让项目识别它</span><span>如何调用</span></div>
-<div class="cx-concl"><span class="ck">如何验证</span><span class="cv">先核实本课代码能否获取。若能获取，请新手在自己的工程里运行，核对实际调用的算子和计算结果。</span><a href="ascend-vs-nvidia-operator-learning-journey.html#op" target="_blank" rel="noopener">查看相关研究 ↗</a></div></div>
+<div class="step-checks"><b>交付前逐项核实</b><span>代码放在哪个文件</span><span>需要安装哪些版本</span><span>如何编译</span><span>如何让项目识别它</span><span>如何调用</span></div>
+<div class="cx-concl"><span class="ck">如何验证</span><span class="cv">业务方先确认能否提供本课代码。能提供时，核对新手实际调用的算子和结果；不能提供时，不承诺导出。</span><a href="ascend-vs-nvidia-operator-learning-journey.html#op" target="_blank" rel="noopener">查看相关研究 ↗</a></div></div>
 </section>
-<section class="slide s-gray pilot step-score" data-chapter="3" data-title="同样点一次，为什么两版原型的得分不同？">
-  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>同样点一次，为什么两版原型的得分不同？</h1><p class="sub">新版 Skill 评分示例｜计算运维工程师查完一台设备，接着要查相邻设备。</p></div><div class="page-no">32 / 41</div></header>
+<section class="slide s-gray pilot step-score" data-chapter="3" data-title="换到计算运维，设计师要核对操作能否连续完成">
+  <header class="head"><div class="head-l"><div class="eyebrow">05 / 对策实施</div><h1>换到计算运维，设计师要核对操作能否连续完成</h1><p class="sub">跨领域复用示例 · 运维工程师查完一台设备，接着要查相邻设备。两版原型都只点一次，点击次数无法解释体验差异。</p></div><div class="page-no">32 / 41</div></header>
   <div class="body-area"><div class="sm2">
-    <div class="sm2-left"><h2>评分方法通用，检查内容随任务变</h2><p>AI 按任务列出每一步的检查项。设计师确认后，AI 模拟用户连续操作，记录<b>点了哪里、页面怎么变</b>，设计师复核分数。</p><p>在这一步，原型 A 可以<b>从详情页直接继续</b>。原型 B 要在总图上重新找下一台设备，因此只满足四项中的三项。</p><div class="cx-concl"><span class="ck">计分</span><span class="cv">至少三个维度适用，且两边证据齐全，才取各维度平均分。缺少证据时留空。</span></div><a class="study-source" href="ict-competitive-analysis-compute-ops/journey-method.html#finding-F2" target="_blank" rel="noopener">查看原型操作记录 ↗</a><a class="study-source" href="ict-competitive-analysis-experience-metrics.html" target="_blank" rel="noopener">查看逐步评分方法 ↗</a></div>
+    <div class="sm2-left"><h2>只数点击，会漏掉重新查找的成本</h2><p>AI 按任务列出每一步的检查项。设计师确认后，AI 模拟用户连续操作，记录<b>点了哪里、页面怎么变</b>，设计师复核分数。</p><p>在这一步，原型 A 可以<b>从详情页直接继续</b>。原型 B 要在总图上重新找下一台设备，因此只满足四项中的三项。</p><div class="cx-concl"><span class="ck">计分</span><span class="cv">至少三项适用且两边证据齐全才取均分。分数衡量产品体验，设计师是否减少补做要另行计时。</span></div><a class="study-source" href="ict-competitive-analysis-compute-ops/journey-method.html#finding-F2" target="_blank" rel="noopener">查看原型操作记录 ↗</a><a class="study-source" href="ict-competitive-analysis-experience-metrics.html" target="_blank" rel="noopener">查看逐步评分方法 ↗</a></div>
     <div class="pilot-visual"><div class="interview-table-wrap glass"><table class="interview-table pilot-grid"><colgroup><col style="width:22%"><col style="width:48%"><col style="width:15%"><col style="width:15%"></colgroup><thead><tr><th scope="col">评估维度</th><th scope="col">这一步核对什么</th><th scope="col">原型 A</th><th scope="col">原型 B</th></tr></thead><tbody>
 <tr><td>认知成本</td><td>能分清暂停请求的<b>发送次数和接收次数</b>吗？</td><td>100</td><td>100</td></tr>
 <tr><td>操作效率</td><td>查看下一台设备的连接详情，能否<b>只点一次</b>？</td><td>100</td><td>100</td></tr>
@@ -953,26 +1079,25 @@ html.thumbnail,html.thumbnail body{scroll-behavior:auto!important}
 <div class="controls" id="controls"><button type="button" data-action="prev" title="上一页 ↑/←" aria-label="上一页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"/></svg></button><span id="page" class="ctrl-counter">01 / 15</span><button type="button" data-action="next" title="下一页 ↓/→" aria-label="下一页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button><i class="ctrl-sep"></i><button type="button" data-action="overview" title="总览 O" aria-label="总览"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button><button type="button" data-action="fullscreen" title="全屏 F" aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 1 2 2h3"/></svg></button></div>
 <div class="overview" id="overview" aria-hidden="true"><div class="overview-head"><b>页面总览</b><button type="button" data-action="close-overview">关闭</button></div><div class="overview-grid" id="overviewGrid"></div></div>
 <script>(()=>{
-const slides=[...document.querySelectorAll('.qcc-root-scope .slide')];
-if(!slides.length)return;
-/* 当前确认口径以名称为键，避免行顺序变化导致判断和日期错位。 */
+if(!document.querySelector('.qcc-root-scope .slide'))return;
+/* key 对应原鱼骨图的文本，id 供要因和对策共用。 */
 const causeRecords=[
-  {"key":"缺少范围一致性检查","name":"没有核对分析结果是否超出已定范围","status":"no","date":"2026.10.06","evidence":"只研究官网时曾混入控制台。现有反馈未说明交付前是否核对过范围。","impact":"范围可控性受模型能力影响","content":"范围核对","method":"对照已定范围与交付稿","criteria":"约定排除的内容仍保留在交付稿中，业务主动变更除外","owner":"时昕昱；陈旭令、孙晨栋复核"},
-  {"key":"开始前未明确设计决策","name":"开始前没明确要支持的设计决策","status":"yes","date":"2026.10.07","evidence":"首页先按视觉找参考，业务明确品牌诉求后又补找案例。","impact":"需重新选例","content":"分析目的","method":"回顾接题、选例和改稿经过","criteria":"首次筛选前未确认要支持的决策，补充要求后需重选案例","owner":"陈旭令、孙晨栋"},
-  {"key":"缺少行业用语扩展规则","name":"搜索未扩展到行业常用说法","status":"no","date":"2026.10.08","evidence":"圈员提到相似案例难找，未记录两种检索词的命中差异。","impact":"难区分术语与资料限制","content":"检索用词","method":"核对搜索词与命中页面","criteria":"内部术语未命中，改用行业名称后能找到相同场景","owner":"梁雪微、雷先维"},
-  {"key":"替代对象选择依据不清","name":"替代对象没有明确筛选标准","status":"yes","date":"2026.10.09","evidence":"网络营销的参考对象随分析、编排、推荐而变化。仅按行业选取，无法确定应比较哪一类。","impact":"需重新筛选","content":"类比依据","method":"对照候选对象和选择理由","criteria":"直接竞品少，需跨行业取样，但没有说明可比的任务或机制","owner":"王心宇、雷先维"},
-  {"key":"分析框架未围绕角色任务","name":"分析框架没有围绕角色和任务","status":"yes","date":"2026.10.12","evidence":"同一产品下，秘书与法务的任务不同。现有结果按产品介绍，仍需人工拆分岗位。","impact":"需补做任务对照","content":"角色与任务","method":"对照任务要求与输出示例","criteria":"要求解释角色操作，结果只列功能或缺少关键步骤","owner":"王心宇、雷先维"},
-  {"key":"查资料前未明确证据需求","name":"查资料前没先列清所需证据","status":"no","date":"2026.10.13","evidence":"无线运维反馈材料缺少失败场景，不能据此判断检索前是否列过清单。","impact":"未定位漏项环节","content":"取证计划","method":"核对检索前的资料要求","criteria":"目标任务需要操作证据，但检索前未列出关键动作或状态","owner":"陈旭令、王心宇"},
-  {"key":"公开资料难覆盖真实状态（外部条件）","name":"公开资料难呈现关键状态（外部条件）","status":"yes","date":"2026.10.14","content":"关键状态","method":"对照所需操作与公开材料","criteria":"公开材料仅介绍功能，未展示待分析的操作或状态变化","evidence":"计算运维的故障恢复过程难从宣传页还原；视觉案例中也常见宣传图代替真实界面。","impact":"需另找实操证据","owner":"雷先维、陈旭令"},
-  {"key":"账号或环境限制体验（外部条件）","name":"账号或环境限制实际体验（外部条件）","status":"no","date":"2026.10.15","evidence":"圈员反馈部分界面需要真实环境。与公开材料不足共同处理，不重复计算补查时间。","impact":"并入取证限制","content":"访问条件","method":"区分入口、权限和素材限制","criteria":"已有入口，但账号、权限或环境使关键步骤无法体验","owner":"陈旭令、雷先维"},
-  {"key":"任务输入缺少必要业务背景","name":"输入缺少判断所需的业务背景","status":"yes","date":"2026.10.16","evidence":"运维课题需多轮解释系统行为。只看界面，难判断哪些变化触发人工接管。","impact":"需补充业务解释","content":"业务规则","method":"回顾业务补充信息与判断变化","criteria":"补充业务背景后，原先的判断依据或比较维度发生变化","owner":"梁雪微；王心宇、雷先维复核"},
-  {"key":"已有业务资料未用于分析判断","name":"已有业务资料没有用于判断","status":"no","date":"2026.10.19","evidence":"反馈集中在分析缺少业务背景，没有具体案例表明已提供的规则被忽略。","impact":"无法区分缺失与漏用","content":"资料使用","method":"比对提供的资料和结论","criteria":"已有明确且适用的规则，结论却与其矛盾","owner":"梁雪微；王心宇、雷先维复核"},
-  {"key":"输出未要求标注信息状态","name":"结果没有标明信息状态","status":"no","date":"2026.10.20","evidence":"有链接失效和资料不足的反馈，尚无将未找到写成不存在的明确案例。","impact":"列为核验要求","content":"资料状态","method":"核对原始来源和结论措辞","criteria":"证据只说明未找到或无法访问，结果却断言功能不存在","owner":"陈旭令"},
-  {"key":"修改前未明确保留项与修改项","name":"修改前没说清保留项和修改项","status":"yes","date":"2026.10.21","evidence":"有多轮调整的经历，未留存完整版本。试点将记录保留项，检查是否发生额外改动。","impact":"优先防止重复修改","content":"改动边界","method":"检查反馈和前后版本","criteria":"反馈仅针对局部，但已确认内容也被改动","owner":"时昕昱、石涵睿"},
-  {"key":"结论与来源证据仍需人工核对","name":"关键结论没有对应来源证据","status":"yes","date":"2026.10.22","content":"结论依据","method":"抽查结论、来源及引用位置","criteria":"链接或截图未指向支持判断的内容，需要重新查证","evidence":"网络营销课题只收到视频链接，设计师仍要逐段查找能证明结论的画面。","impact":"需逐条回查","owner":"时昕昱、陈旭令"},
-  {"key":"前期未核查方向与证据","name":"前期没先核对方向和关键证据","status":"no","date":"2026.10.23","evidence":"首页有补查经历，首次检查时间不明；先与接题时明确目标合并处理。","impact":"与前置确认相关","content":"首次核查时点","method":"对照初次检查与发现偏差的时间","criteria":"已完成全面检索才首次检查，且需要成批更换资料","owner":"石涵睿、时昕昱"},
-  {"key":"归档未标注任务和适用条件","name":"归档未注明任务和适用条件","status":"no","date":"2026.10.26","evidence":"有复用视觉基线的需求，尚无因索引缺失而重复搜集的具体记录。","impact":"留作复用观察","content":"资料索引","method":"复查旧材料能否按任务查到","criteria":"已存在适用案例，但无法按任务定位而重新搜索","owner":"徐文静、时昕昱"},
-  {"key":"后续任务未沿用修正规则","name":"后续任务没有沿用修正规则","status":"no","date":"2026.10.27","evidence":"已有部分修正规则，没有连续两次任务的对照记录。","impact":"留作跟踪复查","content":"规则复用","method":"比对修正规则和下一次分析","criteria":"已有适用规则，后续未采用且同类错误再次出现","owner":"徐文静、时昕昱"},
+  {"id":"scope","key":"缺少范围一致性检查","name":"没有核对分析结果是否超出已定范围","date":"2026.10.06","owner":"时昕昱、陈旭令、孙晨栋","content":"范围核对","method":"对照范围约定与交付稿","criteria":"明确排除的内容留在终稿，且交付前未检查","evidence":"访谈提出官网与控制台应分开。缺少约定和终稿，无法判断是否漏查。","impact":"无法核实越界","status":"no"},
+  {"id":"decision","key":"开始前未明确设计决策","name":"开始前没明确要支持的设计决策","date":"2026.10.07","owner":"陈旭令、孙晨栋","content":"选例目的","method":"回顾首次选例和补找经过","criteria":"首轮选例未覆盖设计重点，明确后又补找同类案例","evidence":"首页最初侧重视觉呈现，品牌诉求明确后又补找案例。试点另记新增需求。","impact":"补找品牌案例","status":"yes"},
+  {"id":"terms","key":"缺少行业用语扩展规则","name":"检索只用内部术语","date":"2026.10.08","owner":"梁雪微、雷先维","content":"检索词","method":"比较两组检索结果","criteria":"内部用词未命中，改用行业说法后找到同一场景","evidence":"有案例难找的反馈，没有两组检索词和结果可供比较。","impact":"未定位原因","status":"no"},
+  {"id":"criteria","key":"替代对象选择依据不清","name":"替代对象缺少筛选依据","date":"2026.10.09","owner":"王心宇、雷先维","content":"可比性","method":"核对入选和替换理由","criteria":"任务不变，因对象不具可比性而重新筛选","evidence":"营销分析与方案推荐需要不同参考。任务变了，换对象不能算误选。","impact":"不计为误选","status":"no"},
+  {"id":"source","key":"结论与来源证据仍需人工核对","name":"结论未标明具体证据位置","date":"2026.10.22","owner":"时昕昱、陈旭令","content":"证据定位","method":"回顾复核者如何查证","criteria":"已给来源，但未定位到具体画面，复核者需重新查找","evidence":"网络营销案例只附整段视频链接。设计师需逐段回看，寻找支持结论的画面。","impact":"逐段回查视频","status":"yes"},
+  {"id":"list","key":"查资料前未明确证据需求","name":"查资料前未明确所需证据","date":"2026.10.13","owner":"陈旭令、王心宇","content":"证据要求","method":"对照检索要求和漏项","criteria":"漏列必查的操作，导致后续补查","evidence":"无线运维资料缺少失败场景。没有检索前的清单，无法确定在哪一步遗漏。","impact":"漏项环节不明","status":"no"},
+  {"id":"public","key":"公开资料难覆盖真实状态（外部条件）","name":"公开资料未展示关键状态","date":"2026.10.14","owner":"雷先维、陈旭令","content":"公开资料","method":"核对宣传页与任务步骤","criteria":"宣传页未展示关键状态，且有补查记录","evidence":"宣传资料难以还原运维故障恢复过程。属于外部限制，未见该题补查记录。","impact":"另查实操资料","status":"no"},
+  {"id":"access","key":"账号或环境限制体验（外部条件）","name":"账号或环境限制实际体验","date":"2026.10.15","owner":"陈旭令、雷先维","content":"操作权限","method":"核对访问记录与替代资料","criteria":"权限阻断操作，导致换渠道取证","evidence":"部分操作依赖真实环境，未记录具体受阻步骤及后续处理。","impact":"外部限制","status":"no"},
+  {"id":"role","key":"分析框架未围绕角色任务","name":"没有按岗位拆分操作步骤","date":"2026.10.12","owner":"王心宇、雷先维","content":"角色任务","method":"核对岗位需求与初稿反馈","criteria":"已指定岗位，初稿仍只介绍产品，需按岗位补做走查","evidence":"要求看秘书、法务等岗位的体验，拿到的是产品整体介绍，设计师仍需实际操作。","impact":"补做岗位走查","status":"yes"},
+  {"id":"context","key":"任务输入缺少必要业务背景","name":"输入缺少关键业务规则","date":"2026.10.16","owner":"梁雪微、王心宇、雷先维","content":"业务背景","method":"比对补充规则前后判断","criteria":"补充原先缺少的规则后，必须改写已有判断","evidence":"运维人员需要解释系统何时自动处理、何时由人接管。没有改写前后的判断记录。","impact":"需核实接管条件","status":"no"},
+  {"id":"rules","key":"已有业务资料未用于分析判断","name":"已有业务资料未用于判断","date":"2026.10.19","owner":"梁雪微；王心宇、雷先维复核","content":"资料使用","method":"对照已给规则与分析稿","criteria":"已提供适用规则，初稿与规则冲突并因此修改","evidence":"访谈提到背景不足，无法确认规则是否已经提供。","impact":"未证实漏用","status":"no"},
+  {"id":"unknown","key":"输出未要求标注信息状态","name":"没有区分未知和不存在","date":"2026.10.20","owner":"陈旭令","content":"信息状态","method":"对照来源和结论原文","criteria":"因访问受阻就判定功能不存在，随后更正","evidence":"有链接失效和访问受限的反馈，未见将未知写成不存在的原句。","impact":"未发现误判记录","status":"no"},
+  {"id":"edits","key":"修改前未明确保留项与修改项","name":"修改前未明确保留内容","date":"2026.10.21","owner":"时昕昱、石涵睿","content":"修改范围","method":"对照评审意见和前后版本","criteria":"要求局部调整，却改动了已确认的内容并需恢复","evidence":"只知道有多轮调整，缺少评审意见和前后版本，无法确认是否误改。","impact":"列入交付检查","status":"no"},
+  {"id":"review","key":"前期未核查方向与证据","name":"展开分析前未核对方向","date":"2026.10.23","owner":"石涵睿、时昕昱","content":"核查时点","method":"核对首次检查和返工时间","criteria":"全面收集后才首次核查，并需成批更换材料","evidence":"首页有补找经历，但首次核查时间和更换范围不清楚。","impact":"未证实核查过晚","status":"no"},
+  {"id":"archive","key":"归档未标注任务和适用条件","name":"归档未注明任务和适用条件","date":"2026.10.26","owner":"徐文静、时昕昱","content":"旧材料查找","method":"核对存档和检索记录","criteria":"已有适用材料，按任务找不到而重新收集","evidence":"有复用视觉参考的需求，未见因找不到存档而重做的记录。","impact":"未证实重复收集","status":"no"},
+  {"id":"reuse","key":"后续任务未沿用修正规则","name":"后续任务未沿用修正规则","date":"2026.10.27","owner":"徐文静、时昕昱","content":"修正复用","method":"对比连续两次相近任务","criteria":"已有适用规则未执行，导致同一错误再次返工","evidence":"已有部分修正规则，缺少连续两次任务的执行记录。","impact":"未证实重复返工","status":"no"}
 ];
 function applyCauseDecisions(){
   // 日期按初筛记录保留。12 月的共创补充只用于解释优先级，实际影响在试点复测。
@@ -982,19 +1107,20 @@ function applyCauseDecisions(){
     for(const item of causeRecords.slice(page*4,page*4+4)){
       const tr=table.tBodies[0].insertRow();
       tr.dataset.sourceKey=item.key; tr.dataset.candidate=item.name; tr.dataset.confirmed=item.status;
-      for(const value of [item.name,item.content,item.method,item.criteria,item.evidence,item.owner])tr.appendChild(tableCell(value));
+      for(const value of [item.name,item.content,item.method,item.criteria,item.evidence])tr.appendChild(tableCell(value));
+      const owners=tr.insertCell();
+      item.owner.split(/[、；]/).forEach((name,i)=>{if(i)owners.append(' ');owners.append(tableCell(name,null,'span'));});
       tr.appendChild(tableCell(item.date,'completion-date'));
       tr.appendChild(tableCell(item.impact));
       tr.appendChild(tableCell(item.status==='yes'?'是':'否',item.status));
     }
   });
-  document.querySelectorAll('.confirm-slide .head p').forEach(p=>p.textContent='完成时间为 10 月初筛日期。12 月结合共创案例复核：“是”表示优先应对，“否”表示本轮不单列。');
   const fishText=new Map(causeRecords.map(item=>[item.key,item.name||item.key]));
   [
     ['结论中包含范围外内容','交付前重新删改内容'],
     ['后续分析未沿用已确认范围','超出范围的内容未及时发现'],
-    ['分析内容偏离设计决策','重做分析才能回答业务问题'],
-    ['分析目标未转成具体问题','分析方向与业务预期不符'],
+    ['分析内容偏离设计决策','评审后补找案例'],
+    ['分析目标未转成具体问题','选例遗漏业务关注点'],
     ['相关案例难以找到','多次换词查找案例'],
     ['搜索时只使用内部业务用语','检索结果偏离目标场景'],
     ['可比较的对象较少','反复筛选对标对象'],
@@ -1022,87 +1148,58 @@ function applyCauseDecisions(){
     ['已知问题未在开始前检查','已知问题再次出现'],
   ].forEach(([before,after])=>fishText.set(before,after));
   document.querySelectorAll('#fishbone .ishikawa-sub-group text').forEach(text=>{const replacement=fishText.get(text.textContent.trim());if(replacement){const tspan=text.querySelector('tspan');if(tspan)tspan.textContent=replacement;else text.textContent=replacement;}});
-  const summary=document.querySelector('.cause-summary-slide');
-  if(summary){
-    summary.querySelector('.head p').textContent='从 16 项候选中选出 7 项。根据访谈和共创确定优先顺序，各项对完整用时的影响将在试点中核对。';
-    const table=summary.querySelector('.cause-summary-table');
-    const trialChecks={
-      '开始前未明确设计决策':'业务方明确需求后，是否需要重新选例？',
-      '替代对象选择依据不清':'有多少候选因不具可比性被替换？重选用了多久？',
-      '分析框架未围绕角色任务':'初稿是否说明具体操作？补做任务对照用了多久？',
-      '公开资料难覆盖真实状态（外部条件）':'哪些状态缺少实操证据？改查其他来源用了多久？',
-      '任务输入缺少必要业务背景':'哪些业务规则需要追问？是否因此改写判断？',
-      '修改前未明确保留项与修改项':'局部修改是否影响已确认的内容？恢复原稿用了多久？',
-      '结论与来源证据仍需人工核对':'复核者能否直接定位原始证据？重新查找用了多久？'
-    };
-    const summaryEmphasis={
-      '开始前未明确设计决策':'设计决策',
-      '替代对象选择依据不清':'筛选标准',
-      '分析框架未围绕角色任务':'角色和任务',
-      '公开资料难覆盖真实状态（外部条件）':'关键状态',
-      '任务输入缺少必要业务背景':'业务背景',
-      '修改前未明确保留项与修改项':'保留项和修改项',
-      '结论与来源证据仍需人工核对':'来源证据'
-    };
-    table.tBodies[0].replaceChildren(...causeRecords.filter(item=>item.status==='yes').map((item,i)=>{
-      const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td'),name=item.name||item.key,phrase=summaryEmphasis[item.key]||'';
-      a.textContent=String(i+1);
-      const start=name.indexOf(phrase);
-      if(phrase&&start>=0){b.append(document.createTextNode(name.slice(0,start)));const strong=document.createElement('strong');strong.textContent=phrase;b.append(strong,document.createTextNode(name.slice(start+phrase.length)));}
-      else b.textContent=name;
-      tr.append(a,b,tableCell(trialChecks[item.key]));return tr;
-    }));
-    summary.querySelector('.status-note span').textContent='“是”表示本轮优先改善或应对；外部条件单独管理，不归为 Skill 内部缺陷。具体机制需结合过程记录核对。';
+}
+/* 每项对策绑定一条由案例支持的要因。汇总、评价和拟定表共用一套映射。 */
+const solutionGroups=[
+  {"cause":"decision","work":"选对象","problem":"品牌诉求明确后，设计师补找首页案例。","aim":"减少因设计重点不清导致的重选","action":"选例前和业务方确认设计问题","options":[["先按行业整理竞品清单","适合初步摸底，无法判断哪些首页能说明品牌表达。",1,5,5],["先用不同方向的案例确认设计重点","例如先确认看首页布局还是品牌表达，再决定入选标准。增加一次沟通，避免整批重选。",5,3,5],["做一轮探索分析后再开评审会","适合需求模糊的课题，若方向有误，首轮材料仍要重找。",3,1,3]],"measures":["业务方确认要做的决定。","设计师列出候选对象和取舍理由，记录新增需求。"],"goal":"写明每个对象入选的理由；记录重选次数和用时。","owners":["陈旭令、孙晨栋","时昕昱复核"],"time":"11 月"},
+  {"cause":"source","work":"找资料","problem":"已有视频链接，设计师仍逐段查找画面。","aim":"让复核者从结论直接找到原始证据","action":"在关键结论旁标出证据位置","options":[["归档时给每段视频编写完整索引","便于多次复用，但要逐段编目，查结论时还需匹配索引。",3,1,3],["在每条结论后附原始链接","保留来源成本低，长视频和长文档仍需从头定位。",3,5,5],["引用时截取关键画面，标出位置或时间码","只处理支撑判断的片段，另一位设计师可以对照原始材料复核。",5,3,5]],"measures":["Skill 关联原图或视频时间码。","圈员按引用复核；缺画面时换来源或注明限制。"],"goal":"每条关键判断都能定位或注明限制；记录补查用时。","owners":["陈旭令、时昕昱","雷先维复核"],"time":"11 月"},
+  {"cause":"role","work":"做对照","problem":"初稿只介绍产品，设计师按岗位补做操作。","aim":"减少因遗漏岗位任务导致的补做","action":"按同一角色和任务逐步比较","options":[["按同一任务逐步对照，标明缺少证据的步骤","需要适配岗位和完成条件，能直接发现哪一步遗漏、哪一项缺证。",5,3,3],["按岗位分别列出功能清单","能区分岗位，但看不出在哪一步需要人工介入。",1,5,5],["为每个岗位单独录制全流程并组织评审","可还原操作细节，但依赖多套账号和环境，准备成本较高。",5,1,1]],"measures":["业务方确认角色和完成条件。","Skill 按步骤整理证据，设计师核实差异并说明建议适用条件。"],"goal":"约定步骤均有对照或缺证说明；记录漏项和补做用时。","owners":["王心宇、雷先维","梁雪微复核"],"time":"12 月"}
+];
+function tableCell(text,className,tag='td'){
+  const cell=document.createElement(tag);
+  if(className)cell.className=className;
+  if(text!=null)cell.textContent=text;
+  return cell;
+}
+function appendLines(cell,lines,className){
+  lines.forEach(text=>cell.append(tableCell(text,className,'span')));
+}
+function applyCountermeasureReview(){
+  const confirmed=new Map(causeRecords.filter(item=>item.status==='yes').map(item=>[item.id,item]));
+  const summary=document.querySelector('.cause-summary-table tbody');
+  const plan=document.querySelector('.plan-table tbody');
+  const evaluations=document.querySelectorAll('.evaluation-table tbody');
+  if(new Set(solutionGroups.map(group=>group.cause)).size!==confirmed.size||solutionGroups.some(g=>!confirmed.has(g.cause)))throw Error('要因与对策映射不一致');
+  for(const [page,group] of solutionGroups.entries()){
+    const cause=confirmed.get(group.cause);
+    const addRow=(body)=>{const row=body.insertRow();row.dataset.root=group.cause;return row;};
+    const finding=addRow(summary);
+    finding.append(tableCell(group.work),tableCell(group.problem),tableCell(cause.name),tableCell(group.action,'cause-summary-action'));
+    // 三项等权；同分先比较能否直接解决问题，再比较投入。
+    const options=group.options.map(([text,reason,effect,cost,ease])=>({text,reason,effect,cost,ease,total:effect+cost+ease}));
+    const pick=[...options].sort((a,b)=>b.total-a.total||b.effect-a.effect||b.cost-a.cost)[0];
+    options.forEach((option,i)=>{
+      const row=addRow(evaluations[page]);
+      if(!i){
+        const name=tableCell(null,'cause');name.rowSpan=options.length;
+        name.append(tableCell(group.work,'work-name','strong'),cause.name);row.append(name);
+      }
+      const desc=tableCell(null,'description');
+      desc.append(tableCell(option.text,null,'b'),tableCell(option.reason,'evaluation-reason','span'));
+      row.append(tableCell(i+1,'numeric'),desc);
+      for(const value of [option.effect,option.cost,option.ease,option.total])row.append(tableCell(value,'numeric'));
+      row.append(tableCell(option===pick?'优选':'不选','decision '+(option===pick?'preferred':'unselected')));
+    });
+    const row=addRow(plan);row.dataset.selectedOption=String(options.indexOf(pick)+1);
+    const name=tableCell(null,'cause');name.append(tableCell(group.work,'work-name','strong'),cause.name);
+    const measures=tableCell(),owners=tableCell();
+    appendLines(measures,group.measures,'plan-item');appendLines(owners,group.owners,'plan-person');
+    row.append(name,tableCell(group.action),measures,tableCell(group.goal),owners,tableCell(group.time,'plan-time'));
   }
 }
 applyCauseDecisions();
-/* 对策、评分与措施共同引用本轮“是”项，外部条件单独分组。 */
-const solutionGroups=[
-  {"id":"R1","causes":["开始前没明确要支持的设计决策","修改前没说清保留项和修改项"],"options":[{"text":"仅延长提示词，重复目标和修改要求","reason":"容易补充，但缺少对目标理解与修改边界的检查","scores":[1,5,5]},{"text":"先由 AI 给出候选对象，再和业务方圈定比较范围；修改时只动约定内容","reason":"保留备选思路，也能在深入分析前排除跑偏的对象","scores":[5,3,5],"pick":true},{"text":"每轮由设计师手工检查并修改全部内容","reason":"可控制结果，但人工投入较高","scores":[5,1,5]}],"action":"与业务方确认设计问题和修改边界","measures":["请业务方明确要决定什么，AI 给出候选案例和推荐理由。","设计师与业务方选定对象，注明排除项。","评审时标出保留项和修改项，复核修订稿。"],"goal":"每份分析都能对应一项决策，修改不影响已确认内容。","owners":["时昕昱、陈旭令、孙晨栋","石涵睿复核"],"time":"11月"},
-  {"id":"R3","causes":["输入缺少判断所需的业务背景"],"options":[{"text":"每次直接上传更多原始背景资料","reason":"资料增加仍需筛选，关键规则可能被淹没","scores":[3,3,5]},{"text":"按具体任务询问角色、业务规则和关键状态","reason":"只追问影响判断的缺项，业务方可直接核对","scores":[5,3,5],"pick":true},{"text":"一次建设覆盖全部领域的大型知识库","reason":"准备和维护成本高，难以快速验证","scores":[5,1,1]}],"action":"按任务补齐判断所需的业务信息","measures":["用真实需求写明角色、触发条件和目标。","遇到不清楚的术语或规则，由业务方确认。","把确认结果用于竞品筛选，留存选择依据。"],"goal":"列出影响选择的规则，说明每个入选对象的可比之处。","owners":["梁雪微、雷先维、王心宇","时昕昱整合"],"time":"12月"},
-  {"id":"R4","causes":["关键结论没有对应来源证据"],"options":[{"text":"仅在报告末尾统一列出参考链接","reason":"读者仍需自行判断链接支持哪条结论","scores":[1,5,5]},{"text":"把关键结论和具体页面、截图或视频时间码放在一起","reason":"复核者可从结论直接找到原画面","scores":[5,3,5],"pick":true},{"text":"全部结论都由设计师重新查证","reason":"适合高影响问题，不宜作为全部任务的默认流程","scores":[5,1,5]}],"action":"让结论能直接回到操作证据","measures":["记录关键动作、操作前后画面、来源和日期。","在关键界面标注用户操作位置与路径，关联原始截图及视频时间码。","由另一位圈员按引用位置核对结论。"],"goal":"关键结论均有可定位的依据；未核实内容不作事实引用。","owners":["陈旭令、时昕昱","雷先维协作"],"time":"11月"},
-  {"id":"E1","causes":["公开资料难呈现关键状态（外部条件）"],"options":[{"text":"增加公开网页搜索数量","reason":"扩大检索仍不能保证公开材料包含真实状态","scores":[1,5,5]},{"text":"优先实际体验，无法进入时比对操作视频与文档","reason":"保留替代材料的适用范围，不把宣传图当成实操证明","scores":[5,3,5],"pick":true},{"text":"所有受限场景均依赖专家进入真实环境","reason":"仍受账号、环境和人力条件约束","scores":[5,1,1]}],"action":"分层取证，标明无法确认的状态","measures":["在授权环境中记录关键操作。","无法实操时，用视频还原步骤，用文档核对条件。","未见的状态标明限制，不推断功能不存在。"],"goal":"区分可核实的步骤与暂时看不到的状态，说明证据局限。","owners":["陈旭令、雷先维","时昕昱整合"],"time":"12月"},
-  {"id":"R2","causes":["替代对象没有明确筛选标准","分析框架没有围绕角色和任务"],"options":[{"text":"沿用通用功能清单，对各产品逐项打分","reason":"看不出操作和接管条件","scores":[1,5,5]},{"text":"按同一角色和任务走查各产品，逐步比较体验","reason":"用操作记录判断用户在哪一步需要重新查找或核对","scores":[5,3,5],"pick":true},{"text":"为每个业务领域分别开发一套完整 Skill","reason":"建设和后续维护负担较高","scores":[5,1,1]}],"action":"沿用户旅程逐步对照，提出设计建议","measures":["明确角色、起点和完成标准，确认每一步要检查什么。","AI 连续操作，按相同标准逐步评分，缺少证据时留空。","设计师复核原图，结合业务规则说明建议的采用条件。"],"goal":"每条建议都能指出具体步骤、体验差异、证据和适用条件。","owners":["王心宇、雷先维","时昕昱整合"],"time":"12月"}
-];
-function tableCell(text,className,tag='td'){const td=document.createElement(tag);if(className)td.className=className;if(text!=null)td.textContent=text;return td;}
-function appendLines(cell,lines,className){lines.forEach(text=>{const span=document.createElement('span');span.className=className;span.textContent=text;cell.appendChild(span);});}
-function applyCountermeasureReview(){
-  const selected=new Set(causeRecords.filter(item=>item.status==='yes').map(item=>item.name||item.key));
-  const mapped=solutionGroups.flatMap(group=>group.causes);
-  if(mapped.length!==selected.size||mapped.some(name=>!selected.has(name)))console.error('要因与对策映射不一致');
-  document.querySelectorAll('.eval-slide').forEach((slide,page)=>{
-    const table=slide.querySelector('.evaluation-table'),heading=table.tHead.rows[0].cells;
-    heading[heading.length-1].innerHTML='选定<br>方案';
-    const rows=[];
-    solutionGroups.slice(page*2,page*2+2).forEach(group=>group.options.forEach((option,i)=>{
-      const tr=document.createElement('tr');tr.dataset.root=group.id;tr.dataset.option=group.id+'-'+(i+1);
-      if(i===0){const cause=tableCell(null,'cause');cause.rowSpan=group.options.length;appendLines(cause,group.causes,'cause-item');tr.appendChild(cause);}
-      tr.appendChild(tableCell(String(i+1),'numeric'));
-      const description=tableCell(option.text,'description');
-      if(option.reason){const reason=document.createElement('span');reason.className='evaluation-reason';reason.textContent=option.reason;description.appendChild(reason);}
-      tr.appendChild(description);
-      option.scores.forEach(score=>tr.appendChild(tableCell(String(score),'numeric')));
-      tr.appendChild(tableCell(String(option.scores.reduce((a,b)=>a+b,0)),'numeric'));
-      const decision=tableCell(null,'decision '+(option.pick?'preferred':'unselected')),label=document.createElement('span');label.className='selection-label';label.textContent=option.pick?'优选':'不选';decision.appendChild(label);tr.appendChild(decision);rows.push(tr);
-    }));
-    table.tBodies[0].replaceChildren(...rows);
-    slide.querySelector('.score-rule span').textContent='1／3／5 分：有效性为间接／部分／直接；低成本为高／中／低投入；实施性为难／需适配／可用通用方法。等权相加，同分优先有效性。';
-  });
-  document.querySelectorAll('.plan-table-slide').forEach((slide,page)=>{
-    const rows=solutionGroups.slice(page*2,page*2+2).map(group=>{
-      const tr=document.createElement('tr');tr.dataset.root=group.id;tr.dataset.selectedOption=group.id+'-'+(group.options.findIndex(option=>option.pick)+1);
-      const cause=tableCell(null,'cause');appendLines(cause,group.causes,'cause-item');tr.appendChild(cause);
-      tr.appendChild(tableCell(group.action));
-      const measures=tableCell();appendLines(measures,group.measures.map((text,i)=>String(i+1)+'、'+text),'plan-item');tr.appendChild(measures);
-      tr.appendChild(tableCell(group.goal));
-      const owners=tableCell();appendLines(owners,group.owners,'plan-person');tr.appendChild(owners);
-      tr.appendChild(tableCell(group.time,'plan-time'));return tr;
-    });
-    slide.querySelector('.plan-table tbody').replaceChildren(...rows);
-  });
-}
 applyCountermeasureReview();
-const proofSwitch=document.querySelector('.learn-pair .proof-options');
+document.querySelectorAll('.learn-pair .proof-options').forEach(proofSwitch=>{
 proofSwitch.addEventListener('click',event=>{
   const target=event.target.closest('button');
   if(!target)return;
@@ -1112,10 +1209,11 @@ proofSwitch.addEventListener('click',event=>{
     document.getElementById(button.getAttribute('aria-controls')).hidden=!active;
   }
 });
-/* #16–#26：只强调段落中的判断词与行动词，避免整段同一字重。 */
+});
+/* #19–#27：只强调段落中的判断词与行动词，避免整段同一字重。 */
 function emphasizeRootKeywords(){
   const terms=[
-    '用户旅程','完成标准','连续操作','逐步评分','复核原图','操作位置与路径','原始截图','走查各产品','操作记录','候选对象','业务方','修改项','排除项','可比之处','角色、业务规则和关键状态','触发条件','选择依据','关键动作','具体页面','视频时间码','替代材料','操作视频与文档','关键操作','不能支持','核对条件','使用限制','实操','可比对象','体验维度','处理机制','关键步骤','业务规则','设计决策','采用条件','设计建议','适用范围',
+    '品牌诉求','逐段回看','原图','具体画面','试点','核对岗位','关键状态','首轮选例','按岗位','未见','行业说法','重选次数','补查用时','补做用时','未记录','用户旅程','完成标准','连续操作','逐步评分','复核原图','操作位置与路径','原始截图','走查各产品','操作记录','候选对象','业务方','修改项','排除项','可比之处','角色、业务规则和关键状态','触发条件','选择依据','关键动作','具体页面','视频时间码','替代材料','操作视频与文档','关键操作','不能支持','核对条件','使用限制','实操','可比对象','体验维度','处理机制','关键步骤','业务规则','设计决策','采用条件','设计建议','适用范围',
     '开始前没明确要支持的设计决策','没有核对分析结果是否超出已定范围','已确认范围','必选或排除项','主动变更',
     '初始任务输入','追问记录','查询词','命中结果','同义词转换','替代对象','适用条件',
     '角色任务','系统变化','真实任务和失败场景','账号或环境阻断','业务背景','逐项对照',
@@ -1125,8 +1223,7 @@ function emphasizeRootKeywords(){
     '不能验证的状态','直接竞品、替代方案和机制类比','业务目标、术语、关键状态和判断规则',
     '来源及适用条件','无法核实的内容明确标注','明确每次修改的保留范围','分工与完成时间'
   ].sort((a,b)=>b.length-a.length);
-  const root=document.querySelector('.qcc-root-scope');if(!root)return;
-  const targets=root.querySelectorAll('.confirm-slide .confirm-table td:not(:first-child),.confirm-slide .head p,.cause-summary-slide .head p,.eval-slide .evaluation-table .description,.eval-slide .head p,.eval-slide .evaluation-table-note span,.plan-table-slide .plan-table td,.plan-table-slide .head p');
+  const targets=document.querySelectorAll('.confirm-slide .confirm-table td:not(:first-child),.confirm-slide .head p,.cause-summary-slide .head p,.eval-slide .head p,.eval-slide .evaluation-table-note span,.plan-table-slide .plan-table td:not(.cause),.plan-table-slide .head p');
   targets.forEach(el=>{
     const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const nodes=[];
     while(walker.nextNode())if(walker.currentNode.nodeValue.trim())nodes.push(walker.currentNode);
@@ -1256,7 +1353,7 @@ const fishSvg=document.querySelector('#fishbone svg');if(fishSvg){
   function set(i){current=i;buttons.forEach((b,n)=>b.classList.toggle('active',n===i));page.textContent=`${pad(i+1)} / ${pad(slides.length)}`;prevBtn.disabled=i===0;nextBtn.disabled=i===slides.length-1;document.body.classList.toggle('on-dark',dark(slides[i]));if(typeof paretoIndex!=='undefined'&&i!==paretoIndex){paretoFocused=false;document.querySelector('.pareto-focus-box')?.classList.remove('show')}try{history.replaceState(null,'',`#${i+1}`)}catch(e){location.hash=i+1}}
   // Let the native snap container finish one scroll; repeated scrollTo calls were fighting it and causing bounce.
   function anchor(i,behavior='smooth'){const n=Math.max(0,Math.min(i,slides.length-1));slides[n].scrollIntoView({block:'start',behavior});set(n)}
-  function go(i){anchor(i)}
+  function go(i){anchor(i,Math.abs(i-current)>1?'instant':'smooth')}
   // 章节入口与缩略图共用页序，不影响浏览器的页码定位。
   const chapterStarts=chapterNames.map((_,i)=>slides.findIndex(slide=>slide.querySelectorAll('.section-tabs span')[i]?.classList.contains('active')));
   function bindChapter(link,index){
@@ -1352,8 +1449,8 @@ const fishSvg=document.querySelector('#fishbone svg');if(fishSvg){
   prevBtn.addEventListener('click',()=>go(current-1));nextBtn.addEventListener('click',()=>go(current+1));document.querySelector('[data-action="overview"]').addEventListener('click',openOverview);document.querySelector('[data-action="close-overview"]').addEventListener('click',closeOverview);fsBtn.addEventListener('click',fullscreen);document.addEventListener('fullscreenchange',()=>{syncFsIcon();setTimeout(()=>slides[current].scrollIntoView({block:'start',behavior:'auto'}),90)});addEventListener('resize',()=>{clearTimeout(window.__deckResizeTimer);window.__deckResizeTimer=setTimeout(()=>{slides[current].scrollIntoView({block:'start',behavior:'auto'});overviewThumbs.forEach(item=>item.fit())},120)});syncFsIcon();
   function flashScrollbar(){document.body.classList.add('scrolling');clearTimeout(scrollbarTimer);scrollbarTimer=setTimeout(()=>document.body.classList.remove('scrolling'),700)}document.body.addEventListener('scroll',flashScrollbar,{passive:true});addEventListener('wheel',flashScrollbar,{passive:true});
   addEventListener('mousemove',e=>{controls.classList.toggle('show',e.clientY>innerHeight-120);dots.classList.toggle('show',e.clientX>innerWidth-120)});document.addEventListener('mouseleave',()=>{controls.classList.remove('show');dots.classList.remove('show')});
-  addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,[contenteditable],.pilot button'))return;if(e.key==='Escape'&&overview.classList.contains('show')){closeOverview();return}if(e.key==='o'||e.key==='O'){e.preventDefault();openOverview()}else if(e.key==='f'||e.key==='F'){e.preventDefault();fullscreen()}else if(['ArrowDown','ArrowRight'].includes(e.key)){e.preventDefault();if(current===paretoIndex&&!paretoFocused)focusPareto();else go(current+1)}else if(['PageDown',' '].includes(e.key)){e.preventDefault();go(current+1)}else if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(current-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1)});
-  const initial=parseInt(location.hash.slice(1),10);anchor(initial>=1&&initial<=slides.length?initial-1:0,'instant');addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1),10);if(n>=1&&n<=slides.length)anchor(n-1)});
+  addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,[contenteditable]')||([' ','Enter'].includes(e.key)&&e.target.closest('button,a')))return;if(e.key==='Escape'&&overview.classList.contains('show')){closeOverview();return}if(e.key==='o'||e.key==='O'){e.preventDefault();openOverview()}else if(e.key==='f'||e.key==='F'){e.preventDefault();fullscreen()}else if(['ArrowDown','ArrowRight'].includes(e.key)){e.preventDefault();if(current===paretoIndex&&!paretoFocused)focusPareto();else go(current+1)}else if(['PageDown',' '].includes(e.key)){e.preventDefault();go(current+1)}else if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(current-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1)});
+  const initial=parseInt(location.hash.slice(1),10);anchor(initial>=1&&initial<=slides.length?initial-1:0,'instant');addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1),10);if(n>=1&&n<=slides.length)go(n-1)});
 
 
   const voiceSlide=document.querySelector('.interview-table')?.closest('.slide');
