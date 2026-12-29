@@ -1,5 +1,7 @@
 """旅程的连续性、证据边界和分层复算。所有记录合成于内存，不是产品实测。"""
 from copy import deepcopy
+from contextlib import redirect_stderr
+from io import StringIO
 from pathlib import Path
 import sys
 import unittest
@@ -70,6 +72,39 @@ class JourneyTest(unittest.TestCase):
         self.assertEqual(len(stages), 7)
         self.assertEqual(stages[1]["name"], "上手引导")
         self.assertEqual(len(stages[1]["touchpoints"]), 5)
+
+    def test_short_paths_are_flagged_not_expanded_or_scored(self):
+        baseline = self.result()
+        self.stages[0]["flow"] = {"B": ["点开端口", "权限不足，停止"],
+                                  "A": ["选告警", "打开端口", "返回拓扑", "沿连线查对端"]}
+        self.assertEqual(self.result(), baseline)
+        warnings = StringIO()
+        with redirect_stderr(warnings):
+            journey.check_flow_depth(self.doc)
+        self.assertIn("逐跳核对 · B（2 条）", warnings.getvalue())
+        self.assertNotIn("逐跳核对 · A", warnings.getvalue())
+        self.assertIn("复核（1 条）", warnings.getvalue())
+        self.assertEqual(len(self.stages[0]["flow"]["B"]), 2)
+
+    def test_flow_rows_follow_product_order_without_truncation(self):
+        shared = build(self.doc, [], "", "合成")
+        self.assertEqual(shared.count('class="jrn-rl">用户行为'), 1)
+        self.stages[0]["flow"] = {"B": ["选另一个设备", "无权限"],
+                                  "A": ["看告警", "点设备", "退回", "改选端口", "看时间", "比对", "另查 <日志>"]}
+        self.result()
+        page = build(self.doc, [], "", "合成")
+        self.assertEqual(page.count('class="jrn-rl">用户行为'), 2)
+        self.assertLess(page.index("退回"), page.index("另查 &lt;日志&gt;"))
+        self.assertLess(page.index("另查 &lt;日志&gt;"), page.index("选另一个设备"))
+        self.assertEqual(page.count('class="jrn-node">看末跳'), 2)
+        self.assertEqual(page.count('class="jrn-node">'), 11)
+
+    def test_rejects_missing_unknown_or_empty_product_flows(self):
+        for flow in ([], {}, {"A": ["选择"]}, {"A": ["选择"], "B": []},
+                     {"A": ["选择"], "B": [" "]}, {"A": ["选择"], "C": ["另查"]}):
+            with self.subTest(flow=flow), self.assertRaisesRegex(ValueError, "flow"):
+                self.stages[0]["flow"] = flow
+                review.validate(self.doc)
 
     def test_ordered_cards_match_stages_and_curve_with_drill_down(self):
         self.findings["F2"]["walk"]["paths"] = {"B": ["B2"], "A": ["A2"]}

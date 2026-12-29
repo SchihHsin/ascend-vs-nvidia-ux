@@ -257,6 +257,9 @@ def main():
             print("本次需复核：" + ("、".join(affected) or "无关联变更") + "\n")
         else:
             require(not args.rescope and not args.change, "修订检查必须提供 --previous")
+        if "journey" in doc["scope"]:
+            from journey import check_flow_depth
+            check_flow_depth(doc)
         if args.html:
             require(args.html.suffix.lower() == ".html", "正式交付需要 .html 文件")
             if args.format == "deck":

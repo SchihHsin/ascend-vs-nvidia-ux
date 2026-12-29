@@ -1,7 +1,7 @@
 """Render the journey, child paths and heatmap from the same checked observations."""
 from html import escape as esc
 
-from journey import profile
+from journey import flow_paths, profile
 
 COLORS = ("#5656C4", "#157A88", "#3a5dad", "#9152a0", "#866013")
 ACCENTS = ("#5858c2", "#5169bd", "#417ca2", "#247c8e")
@@ -131,10 +131,18 @@ def stage_map(doc, result, images, assessments):
         for i, p in enumerate(products):
             add(f'<span style="color:{COLORS[i % len(COLORS)]}">{esc(p)}</span>', "screen",
                 [screen(doc, key, p, images) for key in keys])
-    add("用户行为", "fc", [
-        '<div class="jrn-flow">' + '<span class="jrn-arr">↓</span>'.join(
-            f'<div class="jrn-node">{esc(x)}</div>' for x in stage["flow"]) + '</div>'
-        for stage in stages], True)
+    paths = [flow_paths(stage) for stage in stages]
+    # Keep one shared row for existing records. If any stage branches, line up
+    # each product across all stages, including the shared portions of its path.
+    separate = any(None not in group for group in paths)
+    for i, p in enumerate(products if separate else [None]):
+        label = "用户行为"
+        if p is not None:
+            label += f'<br><span style="color:{COLORS[i % len(COLORS)]}">{esc(p)}</span>'
+        add(label, "fc", [
+            '<div class="jrn-flow">' + '<span class="jrn-arr">↓</span>'.join(
+                f'<div class="jrn-node">{esc(x)}</div>' for x in group[p if p in group else None]) + '</div>'
+            for group in paths], True)
     if modern and any(k in assessments for k in keys):
         for i, p in enumerate(products):
             add(f'KEI<br><span style="color:{COLORS[i % len(COLORS)]}">{esc(p)}</span>', "checks",

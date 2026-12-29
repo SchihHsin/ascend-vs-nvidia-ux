@@ -1,6 +1,7 @@
 """生成角色走查计划；校验逐触点证据并计算旅程剖面。"""
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from ux_metrics import DOMAINS, assess, library, require, strings, words
@@ -87,6 +88,25 @@ def walk_point(doc, key, domain, previous):
     return dict(metrics, modes=modes, comparable=comparable)
 
 
+def flow_paths(stage):
+    """A list describes the common path; a product map keeps divergent paths separate."""
+    flow = stage.get("flow")
+    return flow if isinstance(flow, dict) else {None: flow}
+
+
+def check_flow_depth(doc):
+    """非阻断复核提醒，不能按节点数推断证据完整性或操作次数。"""
+    short = []
+    for stage in doc["scope"].get("journey", {}).get("stages", []):
+        for product, actions in flow_paths(stage).items():
+            if len(actions) < 4:
+                label = stage["name"] + (f" · {product}" if product else "")
+                short.append(f"{label}（{len(actions)} 条）")
+    if short:
+        print("请对照证据复核较短的用户行为：" + "、".join(short)
+              + "。检查是否省略选择、判断、绕路、回退或受阻；确实较短时按原样保留，不补造。", file=sys.stderr)
+
+
 def profile(doc):
     """要求结论一一归属，顺序来自旅程，不按 JSON 对象的存储顺序。"""
     scope = doc["scope"]
@@ -98,8 +118,11 @@ def profile(doc):
     require(strings(cross), "贯穿触点需列出编号")
     for s in route["stages"]:
         require(isinstance(s, dict) and all(words(s.get(k)) for k in ("name", "pain", "opportunity"))
-                and strings(s.get("flow")) and s["flow"]
-                and strings(s.get("touchpoints")) and s["touchpoints"], "阶段需有名称、行为、痛点、机会点和触点")
+                and strings(s.get("touchpoints")) and s["touchpoints"], "阶段需有名称、痛点、机会点和触点")
+        paths = flow_paths(s)
+        require((paths.keys() == {None} or paths.keys() == set(scope["products"]))
+                and all(strings(actions) and actions for actions in paths.values()),
+                s["name"] + " 的 flow 需给出非空的用户行为列表，或按全部产品分别列出行为")
         keys = s["touchpoints"]
         for key in keys:
             require(key in doc["findings"] and key not in points, "未知或重复触点：" + key)
@@ -137,6 +160,7 @@ if __name__ == "__main__":
             if args.plan:
                 require(doc["scope"].get("rubric") == approved, "报告口径与原计划不一致")
             output = profile(doc)
+            check_flow_depth(doc)
         print(json.dumps(output, ensure_ascii=False, indent=2))
     except (ValueError, OSError) as exc:
         parser.error(str(exc))

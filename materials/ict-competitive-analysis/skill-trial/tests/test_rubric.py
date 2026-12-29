@@ -102,6 +102,17 @@ class RubricTest(unittest.TestCase):
         self.assertIn('id="score-F1"', proof)
         self.assertNotIn("<details", main)
 
+        # 分产品写行为只能改变路径说明，不能使 KEI、汇总和可回查依据消失。
+        self.doc["scope"]["journey"]["stages"][0]["flow"] = {
+            "A": ["打开场次", "查看余票"], "B": ["打开场次", "重选展览", "查看余票"]}
+        review.validate(self.doc)
+        split = build(self.doc, [], "", "")
+        self.assertEqual(split.count('class="jrn-rl">用户行为'), 2)
+        self.assertEqual(page.split('class="jrn-rl">用户行为', 1)[0],
+                         split.split('class="jrn-rl">用户行为', 1)[0])
+        self.assertEqual(page.split('class="jrn-rl">KEI', 1)[1],
+                         split.split('class="jrn-rl">KEI', 1)[1])
+
     def test_checkpoint_counts_share_denominator_and_keep_unknowns_in_plan(self):
         self.metrics["discover"]["B"] = dict(refs=["Bimg"], unknown="日期被遮挡")
         self.assertEqual(self.checkpoint_counts(), dict(passed={"A": 1, "B": 0}, known=1, planned=3))
