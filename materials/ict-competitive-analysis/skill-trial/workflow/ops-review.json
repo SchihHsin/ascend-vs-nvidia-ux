@@ -1,0 +1,992 @@
+{
+  "scope": {
+    "decision": "排查训练变慢，能从当前端口一路查下去吗？",
+    "role": "值班网络工程师",
+    "conditions": "两份本地交互原型 · 同一分钟的模拟读数 · 优先级 3 · 仅只读走查",
+    "acceptance": "从 B 的出口开始，核对三段暂停帧后回到原出口；区分已知读数和未采数据。",
+    "products": [
+      "原型 A",
+      "原型 B"
+    ],
+    "tasks": [
+      "B → S · 对上第一组收发数",
+      "S → A · 追到相邻一跳",
+      "A → H1 · 识别未采数据",
+      "B → H2 · 回看出口队列"
+    ],
+    "exclude": [
+      "真实设备或商用产品实测",
+      "真实用户耗时",
+      "Skill 版本排名",
+      "故障定因"
+    ],
+    "journey": {
+      "stages": [
+        {
+          "name": "核对第一跳",
+          "touchpoints": [
+            "F1"
+          ],
+          "flow": [
+            "从 B 的 H2 出口打开详情",
+            "核对 B 发与 S 收的帧数"
+          ],
+          "pain": "叶 B 有两个相关端口。队列峰值和暂停帧来自不同的口。",
+          "opportunity": "在出口详情里直接标明另一个口连接谁、发出了多少帧。"
+        },
+        {
+          "name": "沿暂停方向回查",
+          "touchpoints": [
+            "F2",
+            "F3"
+          ],
+          "flow": [
+            "查 S 发、A 收是否相符",
+            "再看 H1 有没有收到"
+          ],
+          "pain": "原型 B 的两个详情入口都指向来路。继续排查要在拓扑上重找两次。",
+          "opportunity": "保留回看入口，同时给出下一跳。到缺测端时明确说明缺哪一侧。"
+        },
+        {
+          "name": "返回出口复核",
+          "touchpoints": [
+            "F4"
+          ],
+          "flow": [
+            "回到 B 面向 H2 的口",
+            "查队列峰值与待核实项"
+          ],
+          "pain": "两版都只能从详情回看相邻段，无法直接返回最初的出口。",
+          "opportunity": "在末段新增“回到首查出口”入口，同时恢复原时段、优先级和队列。"
+        }
+      ],
+      "cross": []
+    },
+    "rubric": {
+      "version": "0.2",
+      "role": "值班网络工程师",
+      "goal": "训练变慢时，从出口沿暂停方向逐跳核查，再回到出口复核队列。",
+      "products": [
+        "原型 A",
+        "原型 B"
+      ],
+      "conditions": "两份本地交互原型 · 同一分钟的模拟读数 · 优先级 3 · 仅只读走查",
+      "order": [
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "steps": {
+        "F1": {
+          "task": "B → S · 对上第一组收发数",
+          "success": "区分 B 的两个端口，核对 B 发与 S 收的增量",
+          "checks": {
+            "understand": {
+              "name": "第一跳的收发方向",
+              "evidence": "画面",
+              "items": [
+                "标明面向 S 的 B 口发送量",
+                "标明面向 B 的 S 口接收量"
+              ]
+            },
+            "effort": {
+              "name": "切换到指定端口",
+              "evidence": "路径",
+              "count": "actions"
+            },
+            "continuity": {
+              "name": "详情内继续排查",
+              "evidence": "路径",
+              "items": [
+                "从 B 出口详情能直接进入 B → S"
+              ]
+            },
+            "feedback": {
+              "name": "选中结果可核对",
+              "evidence": "路径",
+              "items": [
+                "拓扑选中指定段",
+                "详情标题与目标端口一致"
+              ]
+            }
+          }
+        },
+        "F2": {
+          "task": "S → A · 追到相邻一跳",
+          "success": "查清 S 面向 A 的发送量和 A 的接收量",
+          "checks": {
+            "understand": {
+              "name": "相邻两跳分开读",
+              "evidence": "画面",
+              "items": [
+                "可辨认 S 面向 A 的发送量",
+                "可辨认 A 从 S 的接收量"
+              ]
+            },
+            "effort": {
+              "name": "切换到指定端口",
+              "evidence": "路径",
+              "count": "actions"
+            },
+            "continuity": {
+              "name": "详情内继续排查",
+              "evidence": "路径",
+              "items": [
+                "从 B → S 详情能直接进入 S → A"
+              ]
+            },
+            "feedback": {
+              "name": "选中结果可核对",
+              "evidence": "路径",
+              "items": [
+                "拓扑选中指定段",
+                "详情标题与目标端口一致"
+              ]
+            }
+          }
+        },
+        "F3": {
+          "task": "A → H1 · 识别未采数据",
+          "success": "说清哪一端已采集、哪一端无法确认",
+          "checks": {
+            "understand": {
+              "name": "区分未采与实测",
+              "evidence": "画面",
+              "items": [
+                "列出 A 发出的暂停帧数",
+                "明确注明 H1 接收量未采集"
+              ]
+            },
+            "effort": {
+              "name": "切换到指定端口",
+              "evidence": "路径",
+              "count": "actions"
+            },
+            "continuity": {
+              "name": "详情内继续排查",
+              "evidence": "路径",
+              "items": [
+                "从 S → A 详情能直接进入 A → H1"
+              ]
+            },
+            "feedback": {
+              "name": "选中结果可核对",
+              "evidence": "路径",
+              "items": [
+                "拓扑选中指定段",
+                "详情标题与目标端口一致"
+              ]
+            }
+          }
+        },
+        "F4": {
+          "task": "B → H2 · 回看出口队列",
+          "success": "核对出口队列峰值，指出仍需补查的内容",
+          "checks": {
+            "understand": {
+              "name": "首查线索的边界",
+              "evidence": "画面",
+              "items": [
+                "标明 B 面向 H2 的出口队列峰值及单位",
+                "指出需要核对的优先级映射或持续时长"
+              ]
+            },
+            "effort": {
+              "name": "切换到指定端口",
+              "evidence": "路径",
+              "count": "actions"
+            },
+            "continuity": {
+              "name": "详情内继续排查",
+              "evidence": "路径",
+              "items": [
+                "从 A → H1 详情能直接回到 B 的 H2 出口"
+              ]
+            },
+            "feedback": {
+              "name": "选中结果可核对",
+              "evidence": "路径",
+              "items": [
+                "拓扑选中指定段",
+                "详情标题与目标端口一致"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "evidence": {
+    "A1": {
+      "product": "原型 A",
+      "task": "B → S · 对上第一组收发数",
+      "source": "reports/ict-competitive-analysis-compute-ops/a-v1.html#start",
+      "date": "2026-12-27",
+      "context": "本地原型 · Chrome 1440 × 960",
+      "kind": "实操",
+      "location": "B→H2 出口 详情区",
+      "observed": "详情区唯一入口是「联看 B → S 发暂停口 ↗」。可直接查到目标。",
+      "before": "B→H2 出口",
+      "action": "点击详情「联看 B → S 发暂停口 ↗」",
+      "feedback": "拓扑选中B→S，详情显示「B → S」。",
+      "after": "B→S"
+    },
+    "A1img": {
+      "product": "原型 A",
+      "task": "B → S · 对上第一组收发数",
+      "source": "reports/ict-competitive-analysis-compute-ops/a-v1.html#start",
+      "date": "2026-12-27",
+      "context": "本地原型 · Chrome 1440 × 960",
+      "kind": "截图",
+      "location": "B→S · 操作后",
+      "caption": "B 发 32 帧，S 收 32 帧",
+      "observed": "当前选中 B→S。详情中的入口为「继续核对 S → A ↗」。"
+    },
+    "B1": {
+      "product": "原型 B",
+      "task": "B → S · 对上第一组收发数",
+      "source": "reports/ict-competitive-analysis-compute-ops/b-v2.html#example",
+      "date": "2026-12-27",
+      "context": "本地原型 · Chrome 1440 × 960",
+      "kind": "实操",
+      "location": "B→H2 出口 详情区",
+      "observed": "详情区唯一入口是「核对 B 面向 S 的口 →」。可直接查到目标。",
+      "before": "B→H2 出口",
+      "action": "点击详情「核对 B 面向 S 的口 →」",
+      "feedback": "拓扑选中B→S，详情显示「端口核查　/　叶 B · 面向 S 的口」。",
+      "after": "B→S"
+    },
+    "B1img": {
+      "product": "原型 B",
+      "task": "B → S · 对上第一组收发数",
+      "source": "reports/ict-competitive-analysis-compute-ops/b-v2.html#example",
+      "date": "2026-12-27",
+      "context": "本地原型 · Chrome 1440 × 960",
+      "kind": "截图",
+      "location": "B→S · 操作后",
+      "caption": "B 发 32 帧，S 收 32 帧",
+      "observed": "当前选中 B→S。详情中的入口为「查看 B 面向 H2 的出口 →」。"
+    },
+    "A2": {
+      "product": "原型 A",
+      "task": "S → A · 追到相邻一跳",
+      "source": "reports/ict-competitive-analysis-compute-ops/a-v1.html#start",
+      "date": "2026-12-27",
+      "context": "本地原型 · Chrome 1440 × 960",
+      "kind": "实操",
+      "location": "B→S 详情区",
+      "observed": "详情区唯一入口是「继续核对 S → A ↗」。可直接查到目标。",
+      "before": "B→S",
+      "action": "点击详情「继续核对 S → A ↗」",
+      "feedback": "拓扑选中S→A，详情显示「S → A」。",
+      "after": "S→A",
+      "origin": "A2-走查"
+    },
+    "A2img": {
+      "product": "原型 A",
+      "task": "S → A · 追到相邻一跳",
+      "source": "reports/ict-competitive-analysis-compute-ops/a-v1.html#start",
+      "date": "2026-12-27",
+      "context": "本地原型 · Chrome 1440 × 960",
+      "kind": "截图",
+      "location": "S→A · 操作后",
+      "caption": "S 发 9 帧，A 收 9 帧",
+      "observed": "当前选中 S→A。详情中的入口为「查 A → H1 缺口 ↗」。",
+      "origin": "A2-走查"
+    },
+    "B2": {
+      "product": "原型 B",
+      "task": "S → A · 追到相邻一跳",
+      "source": "reports/ict-competitive-analysis-compute-ops/b-v2.html#example",
+      "date": "2026-12-27",
+      "context": "本地原型 · Chrome 1440 × 960",
+      "kind": "实操",
+      "location": "B→S 详情区",
+      "observed": "详情区唯一入口是「查看 B 面向 H2 的出口 →」。本次改从上方拓扑选择目标。",
+      "before": "B→S",
+      "action": "点击拓扑「叶 A ← 脊 S A Rx +9 S Tx +9 双端相符」",
+      "feedback": "拓扑选中S→A，详情显示「端口核查　/　脊 S · 面向 A 的口」。",
+      "after": "S→A",
+      "origin": "B2-走查"
+    },
+    "B2img": {
+      "product": "原型 B",
+      "task": "S → A · 追到相邻一跳",
+      "source": "reports/ict-competitive-analysis-compute-ops/b-v2.html#example",
+      "date": "2026-12-27",
+      "context": "本地原型 · Chrome 1440 × 960",
+      "kind": "截图",
+      "location": "S→A · 操作后",
+      "caption": "S 发 9 帧，A 收 9 帧",
+      "observed": "当前选中 S→A。详情中的入口为「回看 B 向 S 发送的帧 →」。",
+      "origin": "B2-走查"
+    },
+    "A3": {
+      "product": "原型 A",
+      "task": "A → H1 · 识别未采数据",
+      "source": "reports/ict-competitive-analysis-compute-ops/a-v1.html#start",
+      "date": "2026-12-27",
+      "context": "本地原型 · Chrome 1440 × 960",
+      "kind": "实操",
+      "location": "S→A 详情区",
+      "observed": "详情区唯一入口是「查 A → H1 缺口 ↗」。可直接查到目标。",
+      "before": "S→A",
+      "action": "点击详情「查 A → H1 缺口 ↗」",
+      "feedback": "拓扑选中A→H1，详情显示「A → H1」。",
+      "after": "A→H1"
+    },
+    "A3img": {
+      "product": "原型 A",
+      "task": "A → H1 · 识别未采数据",
+      "source": "reports/ict-competitive-analysis-compute-ops/a-v1.html#start",
+      "date": "2026-12-27",
+      "context": "本地原型 · Chrome 1440 × 960",
+      "kind": "截图",
+      "location": "A→H1 · 操作后",
+      "caption": "A 发 5 帧，H1 未采",
+      "observed": "当前选中 A→H1。详情中的入口为「回看 S → A ↗」。"
+    },
+    "B3": {
+      "product": "原型 B",
+      "task": "A → H1 · 识别未采数据",
+      "source": "reports/ict-competitive-analysis-compute-ops/b-v2.html#example",
+      "date": "2026-12-27",
+      "context": "本地原型 · Chrome 1440 × 960",
+      "kind": "实操",
+      "location": "S→A 详情区",
+      "observed": "详情区唯一入口是「回看 B 向 S 发送的帧 →」。本次改从上方拓扑选择目标。",
+      "before": "S→A",
+      "action": "点击拓扑「H1 ← 叶 A H1 未采 A Tx +5 单端 · 待补收端」",
+      "feedback": "拓扑选中A→H1，详情显示「端口核查　/　叶 A · 面向 H1 的口」。",
+      "after": "A→H1"
+    },
+    "B3img": {
+      "product": "原型 B",
+      "task": "A → H1 · 识别未采数据",
+      "source": "reports/ict-competitive-analysis-compute-ops/b-v2.html#example",
+      "date": "2026-12-27",
+      "context": "本地原型 · Chrome 1440 × 960",
+      "kind": "截图",
+      "location": "A→H1 · 操作后",
+      "caption": "A 发 5 帧，H1 未采",
+      "observed": "当前选中 A→H1。详情中的入口为「回看 S 向 A 发送的帧 →」。"
+    },
+    "A4": {
+      "product": "原型 A",
+      "task": "B → H2 · 回看出口队列",
+      "source": "reports/ict-competitive-analysis-compute-ops/a-v1.html#start",
+      "date": "2026-12-27",
+      "context": "本地原型 · Chrome 1440 × 960",
+      "kind": "实操",
+      "location": "A→H1 详情区",
+      "observed": "详情区唯一入口是「回看 S → A ↗」。本次改从上方拓扑选择目标。",
+      "before": "A→H1",
+      "action": "点击拓扑「B → H2 出口 队列峰值 88% · PFC 未给 建议首查 · 查看端口」",
+      "feedback": "拓扑选中B→H2 出口，详情显示「B → H2 出口」。",
+      "after": "B→H2 出口"
+    },
+    "A4img": {
+      "product": "原型 A",
+      "task": "B → H2 · 回看出口队列",
+      "source": "reports/ict-competitive-analysis-compute-ops/a-v1.html#start",
+      "date": "2026-12-27",
+      "context": "本地原型 · Chrome 1440 × 960",
+      "kind": "截图",
+      "location": "B→H2 出口 · 操作后",
+      "caption": "B 面向 H2 的出口队列峰值 88%",
+      "observed": "当前选中 B→H2 出口。详情中的入口为「联看 B → S 发暂停口 ↗」。"
+    },
+    "B4": {
+      "product": "原型 B",
+      "task": "B → H2 · 回看出口队列",
+      "source": "reports/ict-competitive-analysis-compute-ops/b-v2.html#example",
+      "date": "2026-12-27",
+      "context": "本地原型 · Chrome 1440 × 960",
+      "kind": "实操",
+      "location": "A→H1 详情区",
+      "observed": "详情区唯一入口是「回看 S 向 A 发送的帧 →」。本次改从上方拓扑选择目标。",
+      "before": "A→H1",
+      "action": "点击拓扑「建议先查 · B 出口 队列峰值 88% 面向 H2 的口 PFC 未提供」",
+      "feedback": "拓扑选中B→H2 出口，详情显示「端口核查　/　叶 B · 面向 H2 的出口」。",
+      "after": "B→H2 出口"
+    },
+    "B4img": {
+      "product": "原型 B",
+      "task": "B → H2 · 回看出口队列",
+      "source": "reports/ict-competitive-analysis-compute-ops/b-v2.html#example",
+      "date": "2026-12-27",
+      "context": "本地原型 · Chrome 1440 × 960",
+      "kind": "截图",
+      "location": "B→H2 出口 · 操作后",
+      "caption": "B 面向 H2 的出口队列峰值 88%",
+      "observed": "当前选中 B→H2 出口。详情中的入口为「核对 B 面向 S 的口 →」。"
+    },
+    "A2pre": {
+      "product": "原型 A",
+      "task": "S → A · 追到相邻一跳",
+      "source": "reports/ict-competitive-analysis-compute-ops/a-v1.html#start",
+      "date": "2026-12-27",
+      "context": "本地原型 · Chrome 1440 × 960",
+      "kind": "截图",
+      "location": "B→S · 操作前",
+      "caption": "左下方有继续排查入口",
+      "observed": "当前选中 B→S。详情中的入口为「继续核对 S → A ↗」。",
+      "annotation": {
+        "mode": "模拟指引",
+        "x": 138,
+        "y": 404,
+        "label": "在详情中继续核对"
+      },
+      "origin": "A2-走查"
+    },
+    "B2pre": {
+      "product": "原型 B",
+      "task": "S → A · 追到相邻一跳",
+      "source": "reports/ict-competitive-analysis-compute-ops/b-v2.html#example",
+      "date": "2026-12-27",
+      "context": "本地原型 · Chrome 1440 × 960",
+      "kind": "截图",
+      "location": "B→S · 操作前",
+      "caption": "需在上方网络拓扑图选择下一段",
+      "observed": "当前选中 B→S。详情中的入口为「查看 B 面向 H2 的出口 →」。",
+      "annotation": {
+        "mode": "模拟指引",
+        "x": 418,
+        "y": 169,
+        "label": "回到总图选择下一段"
+      },
+      "origin": "B2-走查"
+    }
+  },
+  "findings": {
+    "F1": {
+      "task": "B → S · 对上第一组收发数",
+      "claim": "两版都能从出口详情直达 B → S。B 发出 32 帧，S 收到 32 帧。",
+      "impact": "不用离开详情区就能分清两个口，避免把面向 H2 的出口当作暂停帧发送口。",
+      "condition": "同一设备上的两个口都有异常线索时",
+      "advice": "在入口上写明端口朝向和收发方向。",
+      "fallback": "如果另一端没有纳管，只显示已采到的发送值。",
+      "verify": "从出口出发，请工程师指出具体发送口，并说出接收端的数值。",
+      "status": "操作实测",
+      "refs": [
+        "A1",
+        "A1img",
+        "B1",
+        "B1img"
+      ],
+      "walk": {
+        "question": "B 的哪个口发了暂停帧？S 收到了吗？",
+        "paths": {
+          "原型 A": [
+            "A1"
+          ],
+          "原型 B": [
+            "B1"
+          ]
+        }
+      },
+      "assessment": {
+        "version": "0.2",
+        "step": "F1",
+        "condition": "从当前端口详情出发，优先使用详情内的入口。操作数与是否需要回总图找入口分开评价。",
+        "metrics": {
+          "understand": {
+            "原型 A": {
+              "refs": [
+                "A1img"
+              ],
+              "values": [
+                true,
+                true
+              ],
+              "note": "B 发 32 帧，S 收 32 帧。"
+            },
+            "原型 B": {
+              "refs": [
+                "B1img"
+              ],
+              "values": [
+                true,
+                true
+              ],
+              "note": "B 发 32 帧，S 收 32 帧。"
+            }
+          },
+          "effort": {
+            "原型 A": {
+              "refs": [
+                "A1"
+              ],
+              "events": [
+                "点击详情「联看 B → S 发暂停口 ↗」"
+              ],
+              "note": "本步到达指定详情，无额外点击。"
+            },
+            "原型 B": {
+              "refs": [
+                "B1"
+              ],
+              "events": [
+                "点击详情「核对 B 面向 S 的口 →」"
+              ],
+              "note": "本步到达指定详情，无额外点击。"
+            }
+          },
+          "continuity": {
+            "原型 A": {
+              "refs": [
+                "A1"
+              ],
+              "values": [
+                true
+              ],
+              "note": "详情区唯一入口是「联看 B → S 发暂停口 ↗」。可直接查到目标。"
+            },
+            "原型 B": {
+              "refs": [
+                "B1"
+              ],
+              "values": [
+                true
+              ],
+              "note": "详情区唯一入口是「核对 B 面向 S 的口 →」。可直接查到目标。"
+            }
+          },
+          "feedback": {
+            "原型 A": {
+              "refs": [
+                "A1"
+              ],
+              "values": [
+                true,
+                true
+              ],
+              "note": "拓扑选中B→S，详情显示「B → S」。"
+            },
+            "原型 B": {
+              "refs": [
+                "B1"
+              ],
+              "values": [
+                true,
+                true
+              ],
+              "note": "拓扑选中B→S，详情显示「端口核查　/　叶 B · 面向 S 的口」。"
+            }
+          }
+        }
+      }
+    },
+    "F2": {
+      "task": "S → A · 追到相邻一跳",
+      "claim": "原型 A 可在详情中继续排查；原型 B 要回到上方的网络拓扑图重新选择下一段。",
+      "impact": "两版都是一次点击。差别在于能否沿当前详情继续，不能据此断言操作更慢。",
+      "condition": "排查要沿暂停方向继续时",
+      "advice": "端口详情同时提供“继续排查下一段”和“返回最初的出口”。",
+      "fallback": "空间不足时，在拓扑上突出下一段，保留已查标记。",
+      "verify": "给出相同起点，记录首次选择是否命中 S → A、是否需要重新查找。",
+      "status": "操作实测",
+      "refs": [
+        "A2pre",
+        "B2pre",
+        "A2",
+        "A2img",
+        "B2",
+        "B2img"
+      ],
+      "walk": {
+        "question": "S 收到暂停帧后，面向 A 的口也在发吗？",
+        "paths": {
+          "原型 A": [
+            "A2"
+          ],
+          "原型 B": [
+            "B2"
+          ]
+        }
+      },
+      "assessment": {
+        "version": "0.2",
+        "step": "F2",
+        "condition": "从当前端口详情出发，优先使用详情内的入口。操作数与是否需要回总图找入口分开评价。",
+        "metrics": {
+          "understand": {
+            "原型 A": {
+              "refs": [
+                "A2img"
+              ],
+              "values": [
+                true,
+                true
+              ],
+              "note": "S 发 9 帧，A 收 9 帧。"
+            },
+            "原型 B": {
+              "refs": [
+                "B2img"
+              ],
+              "values": [
+                true,
+                true
+              ],
+              "note": "S 发 9 帧，A 收 9 帧。"
+            }
+          },
+          "effort": {
+            "原型 A": {
+              "refs": [
+                "A2"
+              ],
+              "events": [
+                "点击详情「继续核对 S → A ↗」"
+              ],
+              "note": "本步到达指定详情，无额外点击。"
+            },
+            "原型 B": {
+              "refs": [
+                "B2"
+              ],
+              "events": [
+                "点击拓扑「叶 A ← 脊 S A Rx +9 S Tx +9 双端相符」"
+              ],
+              "note": "本步到达指定详情，无额外点击。"
+            }
+          },
+          "continuity": {
+            "原型 A": {
+              "refs": [
+                "A2"
+              ],
+              "values": [
+                true
+              ],
+              "note": "详情区唯一入口是「继续核对 S → A ↗」。可直接查到目标。"
+            },
+            "原型 B": {
+              "refs": [
+                "B2"
+              ],
+              "values": [
+                false
+              ],
+              "note": "详情区唯一入口是「查看 B 面向 H2 的出口 →」。本次改从上方拓扑选择目标。"
+            }
+          },
+          "feedback": {
+            "原型 A": {
+              "refs": [
+                "A2"
+              ],
+              "values": [
+                true,
+                true
+              ],
+              "note": "拓扑选中S→A，详情显示「S → A」。"
+            },
+            "原型 B": {
+              "refs": [
+                "B2"
+              ],
+              "values": [
+                true,
+                true
+              ],
+              "note": "拓扑选中S→A，详情显示「端口核查　/　脊 S · 面向 A 的口」。"
+            }
+          }
+        }
+      },
+      "crosscheck": {
+        "state": "互补",
+        "note": "操作记录说明从哪里进入，截图核对选中的对象和读数。两者来自同一次走查。"
+      },
+      "layers": {
+        "结构层": {
+          "refs": [
+            "A2",
+            "B2"
+          ],
+          "metrics": [
+            "effort",
+            "continuity"
+          ],
+          "why": "两版都只点一次，但原型 B 要重新定位端口。分差来自路径是否连贯，不代表节省了时间。"
+        },
+        "框架层": {
+          "refs": [
+            "A2pre",
+            "B2pre"
+          ],
+          "why": "原型 A 把下一步跟读数放在一起。原型 B 的详情只提供返回出口的入口，继续排查要转到页面上方。"
+        }
+      },
+      "design": {
+        "where": "当前端口详情的操作区",
+        "borrow": "保留通向相邻端口的直接入口",
+        "limit": "无法判断下一段时，由工程师选择路径",
+        "baseline": "原型 B：从网络拓扑图重新选段",
+        "signal": "首次选对的比例、返回总图的次数",
+        "plan": {
+          "strategy": "在端口详情里分开“继续排查”和“返回起点”。",
+          "priority": "优先验证继续排查入口",
+          "reason": "原型 B 的详情只能返回，工程师要在总图中重新找端口。",
+          "guardrail": "有多条路径时由工程师选，不默认跳转；没有采集读数时标明“未采集”。",
+          "steps": [
+            {
+              "state": "核对完当前端口",
+              "action": "选择「继续排查」",
+              "feedback": "显示下一段的起点和终点。"
+            },
+            {
+              "state": "下一段已明确",
+              "action": "核对两端读数",
+              "feedback": "详情标题与总图选中同一段，同时显示收发数。"
+            },
+            {
+              "state": "需要回看出口",
+              "action": "选择「返回起点」",
+              "feedback": "恢复最初的出口、时段和优先级。"
+            }
+          ]
+        }
+      }
+    },
+    "F3": {
+      "task": "A → H1 · 识别未采数据",
+      "claim": "原型 A 可直接进入 A → H1，原型 B 需重新选段。两版都标明 H1 未采，不能把未采当作 0。",
+      "impact": "只能确认 A 发了 5 帧，不能断定 H1 收到或停发。沿途两个数值相等的区段也不能证明因果。",
+      "condition": "接收端没有记录时",
+      "advice": "标明缺失的一端，提供同一时段和优先级的补查入口。",
+      "fallback": "没有权限时，保留单端标记并说明需向谁申请数据。",
+      "verify": "请工程师说明已知和未知，核对是否有人把 H1 未采误判为未收到。",
+      "status": "操作实测",
+      "refs": [
+        "A3",
+        "A3img",
+        "B3",
+        "B3img"
+      ],
+      "walk": {
+        "question": "A 发出了 5 帧，我能确认 H1 收到了吗？",
+        "paths": {
+          "原型 A": [
+            "A3"
+          ],
+          "原型 B": [
+            "B3"
+          ]
+        }
+      },
+      "assessment": {
+        "version": "0.2",
+        "step": "F3",
+        "condition": "从当前端口详情出发，优先使用详情内的入口。操作数与是否需要回总图找入口分开评价。",
+        "metrics": {
+          "understand": {
+            "原型 A": {
+              "refs": [
+                "A3img"
+              ],
+              "values": [
+                true,
+                true
+              ],
+              "note": "A 发 5 帧，H1 未采。"
+            },
+            "原型 B": {
+              "refs": [
+                "B3img"
+              ],
+              "values": [
+                true,
+                true
+              ],
+              "note": "A 发 5 帧，H1 未采。"
+            }
+          },
+          "effort": {
+            "原型 A": {
+              "refs": [
+                "A3"
+              ],
+              "events": [
+                "点击详情「查 A → H1 缺口 ↗」"
+              ],
+              "note": "本步到达指定详情，无额外点击。"
+            },
+            "原型 B": {
+              "refs": [
+                "B3"
+              ],
+              "events": [
+                "点击拓扑「H1 ← 叶 A H1 未采 A Tx +5 单端 · 待补收端」"
+              ],
+              "note": "本步到达指定详情，无额外点击。"
+            }
+          },
+          "continuity": {
+            "原型 A": {
+              "refs": [
+                "A3"
+              ],
+              "values": [
+                true
+              ],
+              "note": "详情区唯一入口是「查 A → H1 缺口 ↗」。可直接查到目标。"
+            },
+            "原型 B": {
+              "refs": [
+                "B3"
+              ],
+              "values": [
+                false
+              ],
+              "note": "详情区唯一入口是「回看 B 向 S 发送的帧 →」。本次改从上方拓扑选择目标。"
+            }
+          },
+          "feedback": {
+            "原型 A": {
+              "refs": [
+                "A3"
+              ],
+              "values": [
+                true,
+                true
+              ],
+              "note": "拓扑选中A→H1，详情显示「A → H1」。"
+            },
+            "原型 B": {
+              "refs": [
+                "B3"
+              ],
+              "values": [
+                true,
+                true
+              ],
+              "note": "拓扑选中A→H1，详情显示「端口核查　/　叶 A · 面向 H1 的口」。"
+            }
+          }
+        }
+      }
+    },
+    "F4": {
+      "task": "B → H2 · 回看出口队列",
+      "claim": "两版都要在拓扑上重新定位 B → H2。88% 是队列峰值，只能用来确定排查起点。",
+      "impact": "详情里的回看按钮只到 S → A。若要验证出口是否持续拥塞，还缺队列映射和时序。",
+      "condition": "走到路径末端时",
+      "advice": "提供“回到首查出口”，并列出待核对的映射和持续时间。",
+      "fallback": "首查对象不确定时，提供带端口名的最近查看记录。",
+      "verify": "从 H1 缺测处开始，记录是否返回正确端口，能否指出还缺哪两项证据。",
+      "status": "操作实测",
+      "refs": [
+        "A4",
+        "A4img",
+        "B4",
+        "B4img"
+      ],
+      "walk": {
+        "question": "回到最初的出口，峰值 88% 足以判断拥塞吗？",
+        "paths": {
+          "原型 A": [
+            "A4"
+          ],
+          "原型 B": [
+            "B4"
+          ]
+        }
+      },
+      "assessment": {
+        "version": "0.2",
+        "step": "F4",
+        "condition": "从当前端口详情出发，优先使用详情内的入口。操作数与是否需要回总图找入口分开评价。",
+        "metrics": {
+          "understand": {
+            "原型 A": {
+              "refs": [
+                "A4img"
+              ],
+              "values": [
+                true,
+                true
+              ],
+              "note": "B 面向 H2 的出口队列峰值 88%。详情要求核对优先级 3 的队列映射和峰值持续时间。"
+            },
+            "原型 B": {
+              "refs": [
+                "B4img"
+              ],
+              "values": [
+                true,
+                true
+              ],
+              "note": "B 面向 H2 的出口队列峰值 88%。详情要求核对优先级 3 的队列映射和峰值持续时间。"
+            }
+          },
+          "effort": {
+            "原型 A": {
+              "refs": [
+                "A4"
+              ],
+              "events": [
+                "点击拓扑「B → H2 出口 队列峰值 88% · PFC 未给 建议首查 · 查看端口」"
+              ],
+              "note": "本步到达指定详情，无额外点击。"
+            },
+            "原型 B": {
+              "refs": [
+                "B4"
+              ],
+              "events": [
+                "点击拓扑「建议先查 · B 出口 队列峰值 88% 面向 H2 的口 PFC 未提供」"
+              ],
+              "note": "本步到达指定详情，无额外点击。"
+            }
+          },
+          "continuity": {
+            "原型 A": {
+              "refs": [
+                "A4"
+              ],
+              "values": [
+                false
+              ],
+              "note": "详情区唯一入口是「回看 S → A ↗」。本次改从上方拓扑选择目标。"
+            },
+            "原型 B": {
+              "refs": [
+                "B4"
+              ],
+              "values": [
+                false
+              ],
+              "note": "详情区唯一入口是「回看 S 向 A 发送的帧 →」。本次改从上方拓扑选择目标。"
+            }
+          },
+          "feedback": {
+            "原型 A": {
+              "refs": [
+                "A4"
+              ],
+              "values": [
+                true,
+                true
+              ],
+              "note": "拓扑选中B→H2 出口，详情显示「B → H2 出口」。"
+            },
+            "原型 B": {
+              "refs": [
+                "B4"
+              ],
+              "values": [
+                true,
+                true
+              ],
+              "note": "拓扑选中B→H2 出口，详情显示「端口核查　/　叶 B · 面向 H2 的出口」。"
+            }
+          }
+        }
+      }
+    }
+  }
+}

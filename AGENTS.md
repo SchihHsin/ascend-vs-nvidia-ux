@@ -294,10 +294,10 @@ git init && git add -A && git commit -m "init: 昇腾 vs 英伟达 官网体验�
 
 ## 竞速圈 QCC 汇报（2026-12-29）
 
-- 竞品分析 Skill 的五项修改见 `materials/ict-competitive-analysis/skill-change-plan.md`。项目版 `.agents/skills/competitive-analysis` 已接入业务预研究、多源取证、分层解释与 KEI 试评、设计建议和分场景交付。查阅版使用同级 `competitive-report-skill`，汇报版只用指定的公开 report-ppt-skill。脚本和样稿验收不能替代圈员实测。
+- 竞品分析 Skill 的五项修改见 `materials/ict-competitive-analysis/skill-change-plan.md`。项目版先读业务资料、供设计师初筛和业务方圈选，按任务优先核查获权的演示和文档，有条件才补实操。推荐维度、分层解释与 KEI 试评不能替代用户实测。关键建议可附 `design.plan` 展示拟议交互，勿混入观察或评分。
 - 正式材料为 `reports/ict-competitive-analysis-qcc-v2.html`，推演稿为 `reports/ict-competitive-analysis-qcc-simulation.html`。更新试验时同步核对两份汇报与 `reports/ict-competitive-analysis-qcc-verification.md`，不只发布独立报告。
-- 两版 #9–35 同步维护。前期访谈 20 次提及、12 月 1 日共创圈出的三个环节、16 个候选原因及 3 项有补做案例的要因分别核对。#28–32 展示五项实施，不反推五个要因。建议重写和排版返工尚无实测；五项用时明细均已包含在六段总时间内。
-- #28–32 的“Skill 改动对比”摘录项目版本 `572b256` 与 `f07b98b` 的真实规则。#31 早期原稿来自原版 `#branch dl` 首项和项目版 `#finding-F2 .decision`。#32 的 `reports/ict-competitive-analysis-delivery/ops-{read,deck}.html` 为同一段原型走查的两种样稿，仅示范转版，不是两次独立试验。试用包双目录和公开模板依赖见 `materials/ict-competitive-analysis/skill-trial/README.md`。
+- 两版 #9–35 同步维护。前期访谈 20 次提及、12 月 1 日共创圈出的三个环节、16 个候选原因及 3 项有补做案例的要因分别核对。#28–32 展示五项实施，不反推五个要因。六段用时已含约定的策略、设计示意和交付；建议重写、筛选案例与重组叙事、排版转版分别记为明细，独立制作可交互原型另计。
+- #28–32 的“Skill 改动对比”摘录项目版本 `f07b98b` 与 `2c924f5`。#31 的早期原稿来自原版 `#branch dl` 首项和项目版 `#finding-F2 .decision`。#31–32 的运维样稿用 `materials/ict-competitive-analysis/skill-trial/workflow/ops-review.json`：查阅用同级 competitive-report-skill 生成完整四步；汇报用指定公开版 report-ppt-skill 配合 `--story ops-story.json` 只讲 F2。截图取查阅版旅程和汇报版 #1、#3、#4，评分在 #8。内容重组功能不等同人效实测，试用包见 `materials/ict-competitive-analysis/skill-trial/README.md`。
 - 两版第 33–34 页与第 35 页右侧共用 `reports/ict-competitive-analysis-developer-trial/` 的早期单题对照。数字追溯到 `results.json`；第 34 页两张局部截图分别来自原版 `#identity .frame` 和项目版 `#finding-F2 .view.marked` 的第一处，原稿更新后重新核对。第 35 页左侧单列本轮新版对两组既有样本的转版复核。Agent 问答、退改及 Token 不能折算成圈员工时。
 - 正式版第 38–39 页只汇总六对真实任务。第 38 页两版空表字段保持一致，必要等待中的业务确认、人工查图与核验均为六段用时的明细，不重复加总。推演稿第 36–48 页的虚构数据与真实试点分开。
 
