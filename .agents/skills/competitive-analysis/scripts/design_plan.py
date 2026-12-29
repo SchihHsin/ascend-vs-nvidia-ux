@@ -10,12 +10,26 @@ def validate_plan(plan, label):
         for field in fields:
             require(words(item.get(field)), f"{path}.{field} 需要非空文本")
 
+    def check_fields(item, path):
+        fields = item.get("fields", {})
+        require(isinstance(fields, dict) and all(words(k) and words(v) for k, v in fields.items()),
+                f"{path}.fields 需用非空的字段名和文字值描述示例")
+
     check(plan, ("strategy", "priority", "reason", "guardrail"), label)
     steps = plan.get("steps")
     require(isinstance(steps, list) and len(steps) >= 2,
             f"{label}.steps 至少需要两个步骤，每步写明状态、操作和反馈")
     for index, step in enumerate(steps):
-        check(step, ("state", "action", "feedback"), f"{label}.steps[{index}]")
+        path = f"{label}.steps[{index}]"
+        check(step, ("state", "action", "feedback"), path)
+        check(step, step.keys() & {"button", "result"}, path)
+        check_fields(step, path)
+    if "demo" in plan:
+        demo = plan["demo"]
+        check(demo, ("title",), f"{label}.demo")
+        if "image" in demo:
+            check(demo, ("image",), f"{label}.demo")
+        check_fields(demo, f"{label}.demo")
 
 
 def plan_lines(row):
@@ -30,7 +44,7 @@ def plan_lines(row):
 
 
 def render_flow(steps):
-    """HTML shared by the two independent report layouts."""
+    """Static flow used by the paginated presentation."""
     items = "".join(
         f'<li><span class="plan-state">{escape(step["state"])}</span>'
         f'<strong>{escape(step["action"])}</strong>'
@@ -38,3 +52,45 @@ def render_flow(steps):
         for step in steps
     )
     return f'<ol class="plan-flow" aria-label="设计示意：每步依次为状态、用户操作和界面反馈">{items}</ol>'
+
+
+def render_demo(plan, image_html=""):
+    """Only the report renderer supplies authorized markup, never the plan itself."""
+    def fields(item):
+        values = "".join(f"<div><dt>{escape(k)}</dt><dd>{escape(v)}</dd></div>"
+                         for k, v in item.get("fields", {}).items())
+        return f"<dl>{values}</dl>" if values else ""
+
+    demo = plan.get("demo", {})
+    first = plan["steps"][0]
+    title = escape(demo.get("title", first["state"]))
+    mode = "交互模拟" if demo else "步骤预演"
+    media = f'<div class="demo-media">{image_html}</div>' if image_html else ""
+    start = escape(first.get("button", first["action"]))
+    cases = []
+    for step in plan["steps"]:
+        action = escape(step["action"])
+        button = escape(step.get("button", step["action"]))
+        result = f'<b class="demo-result">{escape(step["result"])}</b>' if "result" in step else ""
+        cases.append(f"""<li>
+          <div>
+            <b class="demo-state">{escape(step["state"])}</b>
+            {f'<span class="demo-instruction">{action}</span>' if button != action else ""}
+            <button type="button" class="demo-action">{button}</button>
+          </div>
+          {fields(step)}
+          <div class="demo-expected">{result}<span>{escape(step["feedback"])}</span></div>
+        </li>""")
+    return f"""<div class="proposal-demo" role="group" aria-label="{title} · {mode}">
+        <div class="demo-preview">
+          <div class="demo-toolbar"><span>{mode}</span><button type="button" class="demo-reset">重置</button></div>
+          <h4{"" if demo else " data-step-state"}>{title}</h4>
+          {media}
+          <div class="demo-current">{fields(demo)}</div>
+          <div class="demo-status">
+            <span class="demo-progress">可试 {len(cases)} 项操作</span>
+            <output class="demo-response" aria-live="polite" aria-atomic="true">先试试「{start}」</output>
+          </div>
+        </div>
+        <ol class="demo-cases">{"".join(cases)}</ol>
+      </div>"""

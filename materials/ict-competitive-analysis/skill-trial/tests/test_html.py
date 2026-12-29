@@ -217,14 +217,16 @@ class HtmlExportTest(unittest.TestCase):
         # 两处局部只共用 A1 原图。A2 和 A1 来源相同，但未显式授权 A2。
         first = ("finding-F1", "A1")
         self.assertEqual(self.page.cards[first]["regions"], evidence["A1"]["regions"])
-        self.assertEqual([card for card, _, _ in self.page.images], [first, first])
-        original, copy = [attrs for _, _, attrs in self.page.images]
-        self.assertEqual(copy["data-copy"], original["id"])
+        self.assertEqual([card for card, _, _ in self.page.images], [first] * 3)
+        original, *copies = [attrs for _, _, attrs in self.page.images]
+        self.assertTrue(original["src"].startswith("data:image/png;base64,"))
+        for copy in copies:
+            self.assertEqual(copy["data-copy"], original["id"])
         for finding, ref in [("finding-F1", "N1"), ("finding-F2", "A2")]:
             text = "".join(self.page.cards[finding, ref]["text"])
             self.assertIn(evidence[ref]["image_gap"], text)
         doc = self.page.cards["finding-F2", "N2"]
-        self.assertTrue(doc["in_details"])
+        self.assertFalse(doc["in_details"])
         self.assertIn(evidence["N2"]["location"], "".join(doc["text"]))
         self.assertIn(evidence["N2"]["observed"], "".join(doc["text"]))
 

@@ -53,4 +53,4 @@ python3 -B "$SKILL/scripts/journey.py" --record review.json --plan plan.json
 python3 -B "$SKILL/scripts/review.py" review.json --html journey-v1.html --image A1img=a.png --image B1img=b.png --summary "已核对的结论" --edition "范围与证据类型"
 ```
 
-为所有可分享的截图和抽帧逐项追加 --image。看阶段低谷、双方差距与具体动作是否吻合；若评分项目不同，只解释各步证据，不把曲线斜率当作耗时或满意度变化。浏览器打开主旅程、子旅程、热力图和原图，按触点复核读数；修改路径或指标时用 --previous、--change 检查受影响的判断，改动 scope.journey 需 --rescope。
+为所有可分享的截图和抽帧逐项追加 --image。首张已授权画面用于该对象该步的总览。各方的后续画面按同一任务节点排序，方便在窄屏依次对照。在浏览器中核对总览、各步画面和[可比检查项汇总](rubric.md#查阅版如何显示汇总)，分数应能回到对应动作。若评分项目不同，只解释各步证据，不把旧版曲线斜率当作耗时或满意度变化。修改路径或指标时用 --previous、--change 检查受影响的判断，改动 scope.journey 需 --rescope。

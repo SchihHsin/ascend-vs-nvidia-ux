@@ -72,6 +72,10 @@ def validate_analysis(key, row, evidence, scope):
         has_fields(row.get("design"), "where borrow limit baseline signal", key + ".design")
         if "plan" in row["design"]:
             validate_plan(row["design"]["plan"], key + ".design.plan")
+            image = row["design"]["plan"].get("demo", {}).get("image")
+            if image is not None:
+                require(image in row["refs"] and evidence[image]["kind"] in ("截图", "抽帧"),
+                        key + " 的示例图必须来自本项引用的截图或抽帧")
 
 
 def interpretations(row):

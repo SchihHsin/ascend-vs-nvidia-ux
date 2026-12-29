@@ -11,3 +11,9 @@
 .assessment>small{display:block;border-top:1px solid var(--line);padding-top:13px}
 @media screen and (max-width:930px){.metric{grid-template-columns:1fr}}
 @media print{.assessment{box-shadow:none;border-color:var(--line)}.assessment,.reading strong{font-size:9pt}.metric{padding:8px 0}.answers{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}}
+.score-strip{padding-top:6px;display:flex;align-items:baseline;gap:5px 18px;flex-wrap:wrap}
+.score-strip>b{color:var(--accent);font-size:14px}
+.step-readings{display:flex;flex-wrap:wrap;gap:5px 16px;align-items:baseline;font-size:13px;color:var(--text)}
+.step-readings b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.step-readings .composite b,.step-readings:hover b{color:var(--accent)}
+.step-readings:hover b{text-decoration:underline;text-underline-offset:3px}

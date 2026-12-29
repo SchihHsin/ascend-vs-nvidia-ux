@@ -5,7 +5,9 @@ from pathlib import Path
 from string import Template
 from urllib.parse import urlsplit
 from analysis_record import brief_lines, interpretations, design_details
-from design_plan import render_flow
+from design_plan import render_demo
+from metric_html import readings, score_panel
+from ux_metrics import assess
 
 
 def image_url(path):
@@ -36,7 +38,7 @@ def image_index(evidence, arguments):
 
 
 def picture(key, item, image, embedded):
-    """Show one or more details of the same source. Keep one original per file."""
+    """Always show the source first. Regions supplement it in the magnifier."""
     number, path = image
     label = escape(f"{item['product']} · {key} · {item['location']}")
     anchor = '' if number in embedded else f' id="source-{number}"'
@@ -47,7 +49,7 @@ def picture(key, item, image, embedded):
         note = f'<span class="annotation-note">{escape(mark["mode"])} · {escape(mark["label"])}</span>'
         label += " · " + escape(mark["mode"]) + " · " + escape(mark["label"])
     views = []
-    for box in regions or [None]:
+    for box in [None, *regions]:
         if number in embedded:
             src = f'data-copy="image-{number}"'
         else:
@@ -55,12 +57,11 @@ def picture(key, item, image, embedded):
             embedded.add(number)
         region = f' data-region="{",".join(map(str, box))}"' if box else ""
         target = ""
-        if mark and "x" in mark:
+        if mark and "x" in mark and not box:
             x, y = mark["x"], mark["y"]
-            if not box or (box[0] <= x < box[0]+box[2] and box[1] <= y < box[1]+box[3]):
-                target = f' data-point="{x},{y}" data-color="{mark.get("color", "#2f6fed")}"'
+            target = f' data-point="{x},{y}" data-color="{mark.get("color", "#2f6fed")}"'
         views.append(f'<span class="view"{region}{target}><img {src} alt="{label}"></span>')
-    mode = "原图" if not regions else ("局部" if len(regions) == 1 else f"{len(regions)} 处局部")
+    mode = "原图" + (f" + {len(regions)} 处细节" if regions else "")
     caption = escape(item.get("caption", ""))
     return f"""<figure{anchor}>
         <button class="zoom" aria-label="查看原图：{label}" aria-haspopup="dialog">
@@ -82,7 +83,7 @@ def source_label(value):
     return escape(value)
 
 
-def observation(key, item, images, embedded, walking=False):
+def observation(key, item, images, embedded, walking=False, score=""):
     loc = escape(item["location"])
     visual = ""
     if key in images:
@@ -91,8 +92,12 @@ def observation(key, item, images, embedded, walking=False):
         reason = escape(item.get("image_gap", "本报告未附原图，请按下方出处核对。"))
         visual = f'<p class="gap-note">未附图 · {reason}</p>'
     note = ""
+    seen = escape(item["observed"])
     if walking and item["kind"] in ("视频", "实操"):
-        note = f'<p class="sequence">{escape(item["feedback"])}</p>'
+        feedback = escape(item["feedback"])
+        note = f'<p class="sequence">{escape(item["action"])} → {feedback}</p>'
+        if seen == feedback:
+            seen = ""
     elif item["kind"] in ("抽帧", "视频", "实操"):
         note = '<p class="sequence">' + " → ".join(
             escape(item[k]) for k in ("before", "action", "feedback", "after")) + '</p>'
@@ -103,36 +108,52 @@ def observation(key, item, images, embedded, walking=False):
         detail += " · 同源标识：" + escape(item["origin"])
     return f"""<article data-ref="{key}">
       <div class="legend"><b>{escape(item['product'])}</b><small>{key} · {"合成演示" if item.get("synthetic") else escape(item['kind'])}</small></div>
-      {visual}<p>{escape(item['observed'])}</p>{note}
+      {score}{visual}{note}<p>{seen}</p>
       <div class="meta"><span>{loc}</span><br>{source_label(item['source'])} · {detail}</div>
     </article>"""
 
 
-def comparison(row, evidence, images, embedded, products=()):
+def comparison(doc, key, evidence, images, embedded, assessment):
+    row = doc["findings"][key]
+    products = doc["scope"]["products"]
     primary, documents = [], []
     path_ids = {k for ids in row.get("walk", {}).get("paths", {}).values() for k in ids}
-    columns = {p: [] for p in products} if "walk" in row else {}
-    for key in row["refs"]:
-        item = evidence[key]
-        card = observation(key, item, images, embedded, key in path_ids)
-        if item["kind"] == "文档" and key not in images and "image_gap" not in item:
-            documents.append(card)
-        elif columns:
-            columns[item["product"]].append((key not in images, card))
+    # Interleave equivalent frames in reading order, including on phones. Never
+    # pair a later document or a walk log with the other side's extra screenshot.
+    groups = [{p: [] for p in products} for _ in range(2)]
+    for ref in row["refs"]:
+        item = evidence[ref]
+        if (item["kind"] == "文档" and ref not in images and "image_gap" not in item
+                and "walk" not in row and not assessment):
+            documents.append(observation(ref, item, images, embedded))
         else:
-            primary.append(card)
-    for group in columns.values():
-        if group:
-            cards = "".join(card for _, card in sorted(group, key=lambda v: v[0]))
-            primary.append(f'<div class="jrn-column">{cards}</div>')
-    body = f'<div class="facts">{"".join(primary)}</div>' if primary else ""
+            visual = ref in images or item["kind"] in ("截图", "抽帧")
+            groups[0 if visual else 1][item["product"]].append(ref)
+    scored = set()
+    for columns in groups:
+        if not any(columns.values()):
+            continue
+        for i in range(max(map(len, columns.values()))):
+            cards = []
+            for p, refs in columns.items():
+                if i >= len(refs):
+                    cards.append('<div class="spacer" aria-hidden="true"></div>')
+                    continue
+                ref = refs[i]
+                score = ""
+                if assessment and p not in scored:
+                    label = "KEI" if "rubric" in doc["scope"] else "任务指标"
+                    score = (f'<div class="score-strip"><b>{label}</b>'
+                             f'{readings(doc, row, key, assessment, p)}</div>')
+                    scored.add(p)
+                cards.append(observation(ref, evidence[ref], images, embedded, ref in path_ids, score))
+            primary.append(f'<div class="facts">{"".join(cards)}</div>')
+    body = "".join(primary)
     if "image_gap" in row:
         body += f'<p class="gap-note"><b>画面限制</b>　{escape(row["image_gap"])}</p>'
     if documents:
-        # If documents are the only evidence, don't hide the actual comparison.
-        opened = "" if primary else " open"
-        body += (f'<details class="docs"{opened}><summary>文档依据 · {len(documents)} 条</summary>'
-                 f'{"".join(documents)}</details>')
+        body += (f'<div class="docs"><h3>文档依据 · {len(documents)} 条</h3>'
+                 f'{"".join(documents)}</div>')
     return body
 
 
@@ -149,15 +170,29 @@ def analysis_panel(row):
     return f'<div class="interpretation">{content}</div>' if content else ""
 
 
-def proposed_plan(key, plan):
-    return f"""<div class="design-plan" id="plan-{key}">
+def proposed_plan(key, plan, decision, evidence, images):
+    image_html = ""
+    ref = plan.get("demo", {}).get("image")
+    if ref and ref in images:
+        e = evidence[ref]
+        label = escape(e["product"] + " · " + e["location"])
+        regions = e.get("regions", [])
+        region = f' data-region="{",".join(map(str, regions[0]))}"' if len(regions) == 1 else ""
+        image_html = (f'<a href="#finding-{key}"><span class="view"{region}>'
+                      f'<img data-copy="image-{images[ref][0]}" alt="{label}"></span>'
+                      f'<small>示例素材 · {ref} · {label} ↗</small></a>')
+    elif ref:
+        image_html = f'<small>未附示例图 · {ref}，请核对原始材料与分享许可。</small>'
+    return f"""<article class="design-plan" id="plan-{key}">
             <div class="plan-heading">
               <span>设计示意 · 待验证</span>
               <h3>{escape(plan["strategy"])}</h3>
+              <a href="#finding-{key}">回看对照 ↑</a>
             </div>
             <p>建议优先级：<b>{escape(plan["priority"])}</b>。{escape(plan["reason"])}</p>
-            {render_flow(plan["steps"])}
-          </div>"""
+            {render_demo(plan, image_html)}
+            {decision}
+          </article>"""
 
 
 def build(doc, images, summary, edition, notes=""):
@@ -174,53 +209,84 @@ def build(doc, images, summary, edition, notes=""):
     if unused:
         raise ValueError(f"附图没有对应的分析项，请核对引用：{sorted(unused)}")
     embedded = set()
-    nav, parts, highlights = [], [], []
-    styles = ""
+    nav, parts, highlights, ideas, proof = [], [], [], [], []
+    assessments = {k: assess(doc, row) for k, row in doc["findings"].items() if "assessment" in row}
+    styles = template.with_name("metrics.css").read_text(encoding="utf-8") if assessments else ""
+    proposal_js = ""
     order = doc["findings"]
+    children = {}
     if "journey" in scope:
         from journey_html import overview, path_panel
-        intro, points = overview(doc, bool(index))
+        intro, points = overview(doc, index, assessments)
         order = points
         parts.append(intro)
         nav.append('<a href="#journey">用户旅程</a>')
-        if any("assessment" in row for row in doc["findings"].values()):
+        if assessments and "rubric" not in scope:
             nav.append('<a href="#heatmap">触点热力图</a>')
-        styles = template.with_name("journey.css").read_text(encoding="utf-8")
+        styles += template.with_name("journey.css").read_text(encoding="utf-8")
+        for i, stage in enumerate(scope["journey"]["stages"], 1):
+            if len(stage["touchpoints"]) > 1:
+                children[stage["touchpoints"][0]] = f' id="child-{i}"'
     for n, key in enumerate(order, 1):
         row = doc["findings"][key]
         text = {k: escape(v) for k, v in row.items() if isinstance(v, str)}
         nav.append(f'<a href="#finding-{key}">{text["task"]}</a>')
-        highlights.append(f'<a href="#finding-{key}"><span>{text["task"]} · {text["status"]}</span>'
-                          f'<strong>{text["claim"]}</strong></a>')
+        if "journey" not in scope:
+            highlights.append(f'<a href="#finding-{key}"><span>{text["task"]} · {text["status"]}</span>'
+                              f'<strong>{text["claim"]}</strong></a>')
         extra = [f'<p class="alt">{label}：{escape(value)}</p>' for label, value in design_details(row)]
         plan = row.get("design", {}).get("plan")
+        link = ""
+        guidance = (f'<p>适用条件：{text["condition"]}</p>'
+                    f'<p class="alt">备选：{text["fallback"]}</p>')
+        checks = f'<h3>如何验证</h3><p>{text["verify"]}</p>{"".join(extra[3:])}'
         if plan:
-            extra.append(f'<p class="alt">同时检查：{escape(plan["guardrail"])}</p>')
-        refs = path_panel(doc, key, points[key]) if "journey" in scope else ""
-        refs += comparison(row, evidence, index, embedded, scope["products"])
-        if "assessment" in row:
-            from metric_html import score_panel
-            refs += score_panel(doc, row, key)
+            notes = (f'<div class="decision"><div><h3>改在哪里</h3>{extra[0]}{extra[1]}</div>'
+                     f'<div><h3>适用边界</h3>{guidance}{extra[2]}</div>'
+                     f'<div>{checks}<p class="alt">同时检查：{escape(plan["guardrail"])}</p></div></div>')
+            ideas.append(proposed_plan(key, plan, notes, evidence, index))
+            link = "试用方案" if "demo" in plan else "预演步骤"
+            decision = (f'<div class="takeaway"><p><b>对用户的影响</b>　{text["impact"]}</p>'
+                        f'<p><b>设计建议</b>　{text["advice"]} '
+                        f'<a href="#plan-{key}">{link} ↓</a></p></div>')
+        else:
+            decision = (f'<div class="decision"><div><h3>对用户的影响</h3><p>{text["impact"]}</p></div>'
+                        f'<div><h3>设计建议</h3><p><strong>{text["advice"]}</strong></p>'
+                        f'{"".join(extra[:3])}{guidance}</div><div>{checks}</div></div>')
+        question = ""
+        detail = ""
+        if "journey" in scope:
+            question = f'<p class="question"><b>用户视角</b>　{escape(row["walk"]["question"])}</p>'
+            detail = path_panel(doc, key, points[key])
+        assessment = assessments.get(key)
+        refs = comparison(doc, key, evidence, index, embedded, assessment)
+        if assessment:
+            detail = score_panel(doc, row, key, assessment) + detail
+        if detail:
+            proof.append(f'<section class="reference"><header><h3>{n:02}　{text["task"]}</h3>'
+                         f'<a href="#finding-{key}">返回本步对照 ↑</a></header>{detail}</section>')
         parts.append(f"""
-        <section id="finding-{key}">
-          <header><span class="number">{n:02}</span><h2>{text['task']}</h2>
+        <section id="finding-{key}" class="floor">
+          <header{children.get(key, "")}><span class="number">{n:02}</span><h2>{text['task']}</h2>
             <small>{key} · {text['status']}</small></header>
-          <p class="claim">{text['claim']}</p>
-          {analysis_panel(row)}
+          {question}
+          <p class="claim"><b>对比发现</b>　{text['claim']}</p>
+          {f'<a class="try" href="#plan-{key}">{link} ↓</a>' if plan else ""}
           {refs}
-          {proposed_plan(key, plan) if plan else ""}
-          <div class="decision">
-            <div><h3>对用户的影响</h3><p>{text['impact']}</p></div>
-            <div><h3>设计建议</h3>{''.join(extra[:1])}<p><strong>{text['advice']}</strong></p>
-              <p>适用条件：{text['condition']}</p>{''.join(extra[1:3])}
-              <p class="alt">备选：{text['fallback']}</p></div>
-            <div><h3>如何验证</h3><p>{text['verify']}</p>{''.join(extra[3:])}</div>
-          </div>
+          {analysis_panel(row)}
+          {decision}
         </section>""")
+    if ideas:
+        nav.append('<a href="#ideas">设计建议</a>')
+        parts.append(f'<section id="ideas"><h2>设计建议</h2>{"".join(ideas)}</section>')
+        styles += template.with_name("proposal.css").read_text(encoding="utf-8")
+        proposal_js = template.with_name("proposal.js").read_text(encoding="utf-8")
+    if proof:
+        name = "评分依据与走查记录" if assessments else "走查记录"
+        parts.append(f'<details class="appendix"><summary>{name}</summary>{"".join(proof)}</details>')
     excluded = "、".join(scope["exclude"])
     return Template(template.read_text(encoding="utf-8")).substitute(
-        metric_styles=(template.with_name("metrics.css").read_text(encoding="utf-8")
-                       if any("assessment" in row for row in doc["findings"].values()) else "") + styles,
+        metric_styles=styles, proposal_js=proposal_js,
         title=escape(scope["decision"]), names=escape(" × ".join(scope["products"])),
         role=escape(scope["role"]), conditions=escape(scope["conditions"]),
         edition=escape(edition), summary=escape(summary), notes=escape(notes), nav="".join(nav),

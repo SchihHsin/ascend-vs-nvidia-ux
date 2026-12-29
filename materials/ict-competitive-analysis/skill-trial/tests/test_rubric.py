@@ -60,6 +60,65 @@ class RubricTest(unittest.TestCase):
         self.assertAlmostEqual(scores["B"], (100 + 800 / 9 + 0) / 3)
         self.assertEqual(journey.profile(self.doc)["stages"][0]["totals"], scores)
 
+    def checkpoint_counts(self):
+        review.validate(self.doc)
+        return rubric.checkpoint_summary(self.doc, journey.profile(self.doc))
+
+    def test_checkpoint_counts_only_main_route_booleans(self):
+        self.doc["scope"]["journey"]["cross"].append("F2")
+        self.plan["steps"]["F2"] = deepcopy(self.step)
+        extra = self.doc["findings"]["F2"] = deepcopy(self.row)
+        extra["assessment"]["step"] = "F2"
+        self.metrics["continuity"]["B"]["values"] = [True]
+        self.assertEqual(self.checkpoint_counts(), dict(passed={"A": 2, "B": 3}, known=3, planned=3))
+        page = build(self.doc, [], "", "")
+        self.assertNotIn('class="coverage-item"', page)
+        self.assertIn('href="#score-F1"', page)
+
+    def test_journey_shows_rollup_and_step_scores_before_raw_records(self):
+        second = deepcopy(self.row)
+        second["assessment"]["step"] = "F2"
+        self.doc["findings"]["F2"] = second
+        self.plan["steps"]["F2"] = deepcopy(self.step)
+        self.doc["scope"]["journey"]["stages"][0]["touchpoints"].append("F2")
+        for p in ("A", "B"):
+            ref = p + "next"
+            self.doc["evidence"][ref] = dict(self.doc["evidence"][p + "run"], before="场次列表")
+            second["refs"].append(ref)
+            second["walk"]["paths"][p] = [ref]
+            for mid in ("effort", "continuity"):
+                second["assessment"]["metrics"][mid][p]["refs"] = [ref]
+        self.metrics["discover"]["B"] = dict(refs=["Bimg"], unknown="日期被遮挡")
+        review.validate(self.doc)
+        page = build(self.doc, [], "", "")
+        main, proof = page.split('<details class="appendix">')
+        self.assertEqual(main.count('class="coverage-item"'), 2)
+        self.assertIn("4 / 6 项", main)
+        self.assertIn("75.0%", main)
+        self.assertIn("50.0%", main)
+        self.assertIn('class="score-strip"', main)
+        self.assertIn("未知", main)
+        self.assertLess(main.index('id="journey"'), main.index('id="finding-F1"'))
+        self.assertIn('id="score-F1"', proof)
+        self.assertNotIn("<details", main)
+
+    def test_checkpoint_counts_share_denominator_and_keep_unknowns_in_plan(self):
+        self.metrics["discover"]["B"] = dict(refs=["Bimg"], unknown="日期被遮挡")
+        self.assertEqual(self.checkpoint_counts(), dict(passed={"A": 1, "B": 0}, known=1, planned=3))
+        self.metrics["continuity"]["A"] = dict(refs=["Arun"], unknown="无法确认是否自动重选")
+        self.assertEqual(self.checkpoint_counts(), dict(passed={"A": 0, "B": 0}, known=0, planned=3))
+
+    def test_no_checkpoint_summary_for_counts_only_qualitative_or_legacy(self):
+        for dimension in ("discover", "continuity"):
+            del self.metrics[dimension], self.checks[dimension]
+        self.assertIsNone(self.checkpoint_counts())
+        self.checks.clear()
+        del self.row["assessment"]
+        self.assertIsNone(self.checkpoint_counts())
+        del self.doc["scope"]["rubric"]
+        self.doc["scope"]["journey"]["domain"] = "developer"
+        self.assertIsNone(self.checkpoint_counts())
+
     def test_annotation_does_not_change_the_path_or_scores(self):
         before = journey.profile(self.doc)
         self.doc["evidence"]["Aimg"]["annotation"] = dict(mode="模拟指引", label="看场次", x=20, y=30)

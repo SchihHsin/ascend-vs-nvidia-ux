@@ -86,6 +86,29 @@ def validate_scope(doc):
             require("assessment" not in row, key + " 计划仅定性，不得添加分数")
 
 
+def checkpoint_summary(doc, result):
+    """已校验旅程的主线布尔检查项计数，不改变触点和阶段的等权评分。"""
+    plan = doc["scope"].get("rubric")
+    if not plan or plan["version"] != VERSION:
+        return None
+    passed = dict.fromkeys(doc["scope"]["products"], 0)
+    planned = known = 0
+    for stage in result["stages"]:  # 贯穿项单列，不参与主线统计
+        for key in stage["touchpoints"]:
+            for dimension, check in plan["steps"][key]["checks"].items():
+                if "items" not in check:  # 排除操作次数和切换次数
+                    continue
+                size = len(check["items"])
+                planned += size
+                readings = doc["findings"][key]["assessment"]["metrics"][dimension]
+                if any("values" not in readings[p] for p in passed):
+                    continue  # 任一方未知，整组检查点都不能进入共同分母
+                known += size
+                for product in passed:
+                    passed[product] += sum(readings[product]["values"])
+    return dict(passed=passed, known=known, planned=planned) if planned else None
+
+
 def preview(plan):
     """只给方案与证据要求，绝不代填实测结果。"""
     from ux_metrics import rule

@@ -19,7 +19,7 @@ def scores(totals, products):
 
 def curve(stages, products):
     """Only draw adjacent known points. Use a fixed 0–100 scale, never a mood estimate."""
-    n = len(stages)
+    n = sum(len(s["touchpoints"]) for s in stages)
     series = []
     for i, p in enumerate(products):
         color = COLORS[i % len(COLORS)]
@@ -28,95 +28,126 @@ def curve(stages, products):
     if not any(s["totals"] for s in stages):
         return '<div class="jrn-empty">没有可汇总的阶段分。下方热力图列出可比的单项分和证据缺口。</div>'
     lines, labels = [], []
+    start = last_x = 0
     for j, s in enumerate(stages):
+        span = len(s["touchpoints"])
+        x = (start + span / 2) * 100 / n
+        start += span
         if not s["totals"]:
-            labels.append(f'<span class="jrn-unknown" style="left:{(j+.5)*100/n}%">未汇总</span>')
+            labels.append(f'<span class="jrn-unknown" style="left:{x}%">未汇总</span>')
             continue
         for i, p in enumerate(products):
             color = COLORS[i % len(COLORS)]
             v = s["totals"][p]
-            x, y = (j + .5)*100/n, 100-v
+            y = 100-v
             if j and stages[j-1]["totals"]:
                 last = 100 - stages[j-1]["totals"][p]
                 dash = ' stroke-dasharray="6 4"' if i % 2 else ""
-                lines.append(f'<line x1="{x-100/n}%" x2="{x}%" y1="{last}%" y2="{y}%" '
+                lines.append(f'<line x1="{last_x}%" x2="{x}%" y1="{last}%" y2="{y}%" '
                              f'stroke="{color}" stroke-width="2.5"{dash}/>')
             labels.append(f'<i class="jrn-dot" style="top:{y}%;left:{x}%;background:{color};'
                           f'width:{14 if i%2==0 else 8}px" title="{esc(p)} · {num(v)}"></i>')
+        last_x = x
     return (f'{legend}<div class="jrn-plot"><div class="jrn-scale">'
             '<span>100</span><span>50</span><span>0</span></div>'
             f'<svg width="100%" height="100%" aria-hidden="true">{"".join(lines)}</svg>'
             f'{"".join(labels)}</div>')
 
 
-def row(label, cells, kind, span=False):
-    content = "".join(f'<div class="jrn-{kind}">{cell}</div>' for cell in cells)
-    return f'<div class="jrn-grid{" full" if span else ""}"><b class="jrn-rl">{label}</b>{content}</div>'
+def task_summary(doc, result):
+    """Main-line checkpoints, not an average of products or dimensions."""
+    from rubric import checkpoint_summary
+    counts = checkpoint_summary(doc, result)
+    if not counts:
+        return ""
+    known, planned = counts["known"], counts["planned"]
+    if not known:
+        return (f'<p class="jrn-info">主线共 {planned} 个检查项，暂无各方都可核实的项目，'
+                '不计算满足率。</p>')
+    measured = [k for stage in result["stages"] for k in stage["touchpoints"]
+                if any(all("values" in item for item in group.values())
+                       for group in doc["findings"][k].get("assessment", {}).get("metrics", {}).values())]
+    if len(measured) == 1:
+        task = esc(doc["findings"][measured[0]]["task"])
+        return (f'<p class="jrn-info">仅「{task}」有共同可测的检查项（{known} / {planned} 项）。'
+                '只看这一步的结果，不作整程比较。</p>')
+    bars = []
+    for i, (name, passed) in enumerate(counts["passed"].items()):
+        rate = f"{100 * passed / known:.1f}%"
+        bars.append(f'<div class="coverage-item" style="--product:{COLORS[i % len(COLORS)]}">'
+                    f'<b>{esc(name)}</b><span class="scale"><i style="width:{rate}"></i></span>'
+                    f'<strong>{rate}</strong><span>{passed} / {known} 项</span></div>')
+    scope = f'各方共同可测 {known} / {planned} 项。' if known != planned else ""
+    return (f'<div class="coverage"><div><h3>本次任务的检查项满足率</h3>'
+            f'<p>{scope}按各方都能核实的检查项统计，不含操作次数。'
+            '不代表用户完成率或产品总分。</p></div>'
+            f'<div class="coverage-data">{"".join(bars)}</div></div>')
 
 
-def stage_map(doc, result):
-    products = doc["scope"]["products"]
+def screen(doc, key, product, images):
+    """Reference the authorized original in its finding, never the crop or a substitute."""
+    evidence = doc["evidence"]
+    finding = doc["findings"][key]
+    selected = [r for r in finding["refs"] if r in images and evidence[r]["product"] == product]
+    if not selected:
+        return f'<a class="no-shot" href="#finding-{key}">未附图 · 查看依据 ↘</a>'
+    ref = selected[0]
+    item = evidence[ref]
+    label = esc(item.get("caption") or item["location"])
+    return (f'<button type="button" class="snap" data-target="finding-{key}" data-shot="{ref}" '
+            f'aria-label="{esc(product)} · {label} · 放大原图" aria-haspopup="dialog">'
+            f'<img data-copy="image-{images[ref][0]}" alt="{label}"><span>{label}</span></button>')
+
+
+def stage_map(doc, result, images, assessments):
+    """One column per touchpoint. Preserve the approved stage grouping above it."""
+    from metric_html import readings
     stages = doc["scope"]["journey"]["stages"]
-    quantified = any("assessment" in v for v in doc["findings"].values())
-    heads, links, flows, pains, opportunities = [], [], [], [], []
-    for i, (stage, data) in enumerate(zip(stages, result["stages"]), 1):
-        keys = stage["touchpoints"]
-        score = scores(data["totals"], products) if quantified else ""
-        heads.append(f'<div class="jrn-ph" style="--acc:{ACCENTS[(i-1)%len(ACCENTS)]}">'
-                     f'<div class="pn">STAGE {i:02}</div><div class="pt">{esc(stage["name"])}</div>'
-                     f'<span class="ptm">{score}</span></div>')
-        touch = "".join(f'<a class="jrn-touch" href="#finding-{k}">{esc(doc["findings"][k]["task"])} ↗</a>'
-                        for k in keys)
-        if len(keys) > 1:
-            touch += f'<a class="jrn-jump" href="#child-{i}">展开子旅程 · {len(keys)} 步 ↓</a>'
-        links.append(touch)
-        flows.append('<div class="jrn-flow">' + '<span class="jrn-arr">↓</span>'.join(
-            f'<div class="jrn-node">{esc(x)}</div>' for x in stage["flow"]) + '</div>')
-        pains.append(esc(stage["pain"]))
-        opportunities.append(esc(stage["opportunity"]))
-    return (f'<div class="jrn-scroll" tabindex="0" aria-label="按阶段横向浏览"><div class="jrn-wrap" style="--jc:{len(stages)}">'
-            + row("阶段", heads, "pw") + row("触点", links, "tc") + row("行为", flows, "fc")
-            + (row("任务支持度", [curve(result["stages"], products)], "ec", True) if quantified else "")
-            + row("痛点", pains, "pc") + row("机会点", opportunities, "oc") + '</div></div>')
-
-
-def route_text(doc, ids):
-    items = [doc["evidence"][k] for k in ids]
-    if all(item["kind"] in ("实操", "视频") for item in items):
-        return " → ".join(esc(item["action"]) for item in items)
-    return "；".join(f'{esc(item["kind"])}：{esc(item["location"])}' for item in items)
-
-
-def children(doc, result):
-    blocks = []
     products = doc["scope"]["products"]
-    for i, stage in enumerate(result["stages"], 1):
-        keys = stage["touchpoints"]
-        if len(keys) < 2:
-            continue
-        tiles = []
-        for j, key in enumerate(keys, 1):
-            f, point = doc["findings"][key], result["points"][key]
-            cards = []
-            for p in products:
-                path = route_text(doc, f["walk"]["paths"][p])
-                value = " · " + num(point["totals"][p]) if point["totals"] else ""
-                cards.append(f'<div><b>{esc(p)}{value}</b>　{point["modes"][p]}<br>{path}</div>')
-            tiles.append(f'<a href="#finding-{key}"><b>{i}.{j}　{esc(f["task"])} ↗</b>'
-                         f'<p>{esc(f["walk"]["question"])}</p>{"".join(cards)}</a>')
-        blocks.append(f'<details id="child-{i}" class="jrn-child"><summary>子旅程 · {esc(stage["name"])}'
-                      f'　{len(keys)} 步</summary><div>{"".join(tiles)}</div></details>')
-    if blocks:
-        blocks.append("""<script>
-function revealJourney(){
-  const child=document.getElementById(location.hash.slice(1));
-  if(child?.matches('.jrn-child'))child.open=true;
-}
-addEventListener("hashchange",revealJourney);
-document.querySelectorAll(".jrn-jump").forEach(a=>a.onclick=()=>{document.getElementById(a.hash.slice(1)).open=true});
-revealJourney();
-</script>""")
-    return "".join(blocks)
+    keys = [key for stage in stages for key in stage["touchpoints"]]
+    findings = doc["findings"]
+    modern = "rubric" in doc["scope"]
+    rows = []
+
+    def add(label, kind, cells, grouped=False):
+        spans = [len(s["touchpoints"]) for s in stages] if grouped else [1] * len(keys)
+        body = "".join(f'<div class="jrn-{kind}{" grouped" if span > 1 else ""}" style="grid-column:span {span}">{cell}</div>'
+                       for span, cell in zip(spans, cells))
+        rows.append(f'<div class="jrn-grid"><b class="jrn-rl">{label}</b>{body}</div>')
+
+    heads = []
+    for i, stage in enumerate(stages, 1):
+        totals = result["stages"][i-1]["totals"]
+        value = f'<span class="ptm">{scores(totals, products)}</span>' if totals and not modern else ""
+        child = (f'<a class="jrn-jump" href="#child-{i}">查看 {len(stage["touchpoints"])} 步 ↓</a>'
+                 if len(stage["touchpoints"]) > 1 else "")
+        heads.append(f'<div class="jrn-ph" style="--acc:{ACCENTS[(i-1)%len(ACCENTS)]}">'
+                     f'<span class="pt">{esc(stage["name"])}</span>{value}{child}</div>')
+    add("阶段", "pw", heads, True)
+    add("用户步骤", "tc", [
+        f'<a class="jrn-touch" href="#finding-{key}"><small>{i:02}</small>{esc(findings[key]["task"])} ↘</a>'
+        for i, key in enumerate(keys, 1)])
+    if images:
+        for i, p in enumerate(products):
+            add(f'<span style="color:{COLORS[i % len(COLORS)]}">{esc(p)}</span>', "screen",
+                [screen(doc, key, p, images) for key in keys])
+    add("用户行为", "fc", [
+        '<div class="jrn-flow">' + '<span class="jrn-arr">↓</span>'.join(
+            f'<div class="jrn-node">{esc(x)}</div>' for x in stage["flow"]) + '</div>'
+        for stage in stages], True)
+    if modern and any(k in assessments for k in keys):
+        for i, p in enumerate(products):
+            add(f'KEI<br><span style="color:{COLORS[i % len(COLORS)]}">{esc(p)}</span>', "checks",
+                [readings(doc, findings[k], k, assessments[k], p, compact=True)
+                 if k in assessments else "仅定性" for k in keys])
+    if not modern and any(s["totals"] for s in result["stages"]):
+        # The legacy plot has one point per stage, even when their touchpoint counts differ.
+        rows.append('<div class="jrn-grid"><b class="jrn-rl">任务支持度</b><div class="jrn-ec">'
+                    + curve(result["stages"], products) + '</div></div>')
+    add("痛点", "pc", [esc(s["pain"]) for s in stages], True)
+    add("机会点", "oc", [esc(s["opportunity"]) for s in stages], True)
+    return (f'<div class="jrn-scroll" tabindex="0" aria-label="按步骤横向浏览">'
+            f'<div class="jrn-wrap" style="--jc:{len(keys)}">{"".join(rows)}</div></div>')
 
 
 def heatmap(doc, result, has_images):
@@ -155,27 +186,28 @@ def heatmap(doc, result, has_images):
         <small>色阶仅用于定位：低于 66、66 至不足 80、80 至 100。分数反映任务支持程度，不代表满意度或用时。</small></section>"""
 
 
-def overview(doc, has_images):
+def overview(doc, images, assessments):
     result = profile(doc)
     n = len(result["points"]) - len(result["cross"])
-    total = sum(s["scored"] for s in result["stages"])
     plan = doc["scope"].get("rubric")
-    intro = ""
-    if plan:
-        from rubric import DIMENSIONS
-        active = {k for step in plan["steps"].values() for k in step["checks"]}
-        axes = "、".join(d["name"] for k, d in DIMENSIONS.items() if k in active)
-        intro = f'<p class="jrn-info">任务目标：{esc(plan["goal"])}</p>'
-        if axes:
-            intro += f'<p class="jrn-info">本次评估：{axes}。点击下方触点，查看该步的完成标准、评分和证据。</p>'
-    score_count = note = matrix = ""
-    if any("assessment" in v for v in doc["findings"].values()):
-        score_count = f" · {total} 个有综合分"
-        note = '<p class="jrn-info">阶段分取全部所属触点的等权均值。任一触点缺分，阶段留空，曲线不跨缺口连线。贯穿项单列。</p>'
-        matrix = heatmap(doc, result, has_images)
+    goal = f'<p class="jrn-info">{esc(plan["goal"])}</p>' if plan else ""
+    note = matrix = summary = ""
+    if assessments:
+        if plan:
+            summary = f'<div id="heatmap">{task_summary(doc, result)}</div>'
+            note = ('KEI 试评：每项显示满足数 / 检查数，操作数单列。'
+                    '点击数值查看评分依据。未知不计零分。')
+        else:
+            matrix = heatmap(doc, result, bool(images))
+        if not plan and any(s["totals"] for s in result["stages"]):
+            note += " 阶段分取全部所属触点的等权均值。"
+    if result["cross"]:
+        links = "　".join(f'<a href="#finding-{k}">{esc(doc["findings"][k]["task"])} ↘</a>'
+                         for k in result["cross"])
+        note += f' 贯穿项单列：{links}'
     return (f'<section id="journey"><header><h2>用户旅程</h2><small>{len(result["stages"])} 个阶段 · '
-            f'{n} 个主线触点{score_count}</small></header>{intro}{stage_map(doc, result)}'
-            f'{note}{children(doc, result)}</section>{matrix}'), result["points"]
+            f'{n} 个主线触点</small></header>{goal}{summary}{stage_map(doc, result, images, assessments)}'
+            f'<p class="jrn-info">{note}</p></section>{matrix}'), result["points"]
 
 
 def path_panel(doc, key, point):
@@ -183,12 +215,16 @@ def path_panel(doc, key, point):
     rows = []
     for p in doc["scope"]["products"]:
         links = []
-        for k in f["walk"]["paths"][p]:
+        path = f["walk"]["paths"][p]
+        for k in path:
             e = doc["evidence"][k]
             if e["kind"] in ("实操", "视频"):
                 body = " → ".join(esc(e[x]) for x in ("before", "action", "after"))
             else:
-                body = esc(e["location"])
+                body = "；".join(esc(doc["evidence"][r]["kind"] + "：" +
+                                     doc["evidence"][r]["location"]) for r in path)
+                links.append(f'<div>{point["modes"][p]} · {body}</div>')
+                break
             kind = "合成演示" if doc.get("synthetic") else e["kind"]
             links.append(f'<div><small>{k} · {esc(kind)}</small>　{body}</div>')
         score = f' · {num(point["totals"][p])} 分' if point["totals"] else ''

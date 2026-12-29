@@ -7,23 +7,23 @@
 <title>$title · $names</title>
 <style>
 :root{
-  --paper:#e9ebee;--card:rgba(255,255,255,.83);--ink:#1b2233;--text:#384358;--muted:#58647a;
-  --line:rgba(33,50,83,.14);--accent:#4d4dc0;--tint:#ededff;--alert:#963526;
-  --shadow:0 7px 24px rgba(36,53,84,.055),0 1px 3px rgba(36,53,84,.035);
-  --space:clamp(18px,5vw,76px);--bar:62px;--pad:clamp(16px,2vw,26px);
+  --paper:#f1f4fa;--card:#ffffffed;--ink:#172139;--text:#3b4a63;--muted:#586a83;
+  --line:#dde4ef;--accent:#5144c2;--tint:#eeecff;--alert:#963526;
+  --shadow:0 9px 26px #21396508,0 2px 4px #263b5606;
+  --space:clamp(18px,5vw,90px);--bar:58px;--pad:clamp(15px,1.55vw,23px);
 }
 *{box-sizing:border-box}
-html{scroll-padding-top:calc(var(--bar) + 12px);scrollbar-gutter:stable}
-body{margin:0;color:var(--ink);background:radial-gradient(72% 490px at 95% 0%,#e2e2fa90,transparent),
-  linear-gradient(170deg,#f5f7fb,transparent 670px),var(--paper);
-  font:16px/1.65 "HarmonyOS Sans SC",Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+html{scroll-padding-top:calc(var(--bar) + 14px);scrollbar-gutter:stable}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse 42% 350px at 74% 120px,#e1e1ffb5,transparent),linear-gradient(#fafbff 0,var(--paper) 700px);
+  font:16px/1.68 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
 a,button{color:inherit}a{text-decoration:none}
 button{border:0;padding:0;background:transparent;font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 h1,h2,h3,p,figure{margin:0}
 small,.meta,.eyebrow{font-size:13px;font-weight:400;line-height:1.65;color:var(--muted)}
 :where(p,small):empty{display:none}
-.wrap{width:min(1240px,100% - var(--space)*2);margin:auto}
+.wrap{width:min(1370px,100% - var(--space)*2);margin:auto}
 .bar{position:sticky;z-index:2;top:0;background:#f9faffed;border-bottom:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .bar .wrap,.brand,nav,.legend,header,.bar button,.eyebrow{display:flex;align-items:center}
 .bar .wrap{height:var(--bar);gap:24px}
@@ -47,17 +47,15 @@ h1{font-size:clamp(28px,3.1vw,46px);font-weight:750;line-height:1.3;letter-spaci
 .highlights{margin-bottom:24px;border-radius:18px;background:var(--card);padding:5px var(--pad);box-shadow:var(--shadow);border:1px solid #fff}
 .highlights:has(.index:empty){display:none}
 .index a{display:grid;grid-template-columns:minmax(145px,24%) 1fr 18px;align-items:center;gap:18px;padding:15px 0;line-height:1.55}
-.index a+a,.highlights button{border-top:1px solid var(--line)}
+.index a+a{border-top:1px solid var(--line)}
 .index span{color:var(--muted);font-size:14px}
 .index strong{font-weight:580}
 .index a::after{content:"↗";color:var(--muted);text-align:right}
-.index a:hover :is(strong,span),.index a:hover::after,.highlights button{color:var(--accent)}
-.index.short a:nth-child(n+4){display:none}
-.highlights button{width:100%;padding:10px;font-size:14px}
+.index a:hover :is(strong,span),.index a:hover::after{color:var(--accent)}
 section.brief{font-size:15px;padding:0 0 24px;color:var(--text)}
 .brief h2{font-size:18px;margin-bottom:10px;color:var(--ink)}
 .brief p+p{margin-top:6px}
-.interpretation{margin:-8px 0 20px;font-size:15px;color:var(--text)}
+.interpretation{margin:18px 0 20px;font-size:15px;color:var(--text)}
 .interpretation p+p{margin-top:4px}
 .interpretation b{display:inline-block;margin-right:12px;color:var(--ink)}
 .assessment{scroll-margin-top:84px}
@@ -68,7 +66,8 @@ figure{margin-top:14px}
 .view+.view{margin-top:6px}
 .view:after{content:"";position:absolute;inset:0;border:1px solid var(--line);border-radius:inherit}
 .zoom:hover .view:after{border-color:var(--accent)}
-.view img{display:block;width:100%;max-height:340px;object-fit:contain}
+.view img{display:block;width:100%;height:auto;object-fit:contain}
+.zoom .view[data-region]{display:none}
 .view.cropped img{position:absolute;max-height:none}
 .annotation-note{display:block;margin-top:6px;font-size:14px;color:var(--text)}
 .view.marked{container-type:inline-size;aspect-ratio:auto!important;background:white;padding-bottom:10px}
@@ -86,7 +85,7 @@ header{gap:14px}
 .number{color:var(--accent);font-size:clamp(21px,2vw,30px);font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
 h2{font-size:clamp(22px,2.1vw,30px);line-height:1.3;font-weight:700}
 header small{margin-left:auto;flex:none}
-.claim{font-size:clamp(17px,1.35vw,20px);margin:14px 0 22px;color:var(--text)}
+.claim{font-size:clamp(16px,1.2vw,19px);margin:20px 0 22px;color:var(--text)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
 .facts article{display:flex;flex-direction:column;min-width:0;padding:var(--pad);background:var(--card);border-radius:16px;border:1px solid #fff;box-shadow:var(--shadow)}
 article .legend{flex-wrap:wrap;gap:2px 10px}
@@ -96,8 +95,7 @@ article p{margin:10px 0 14px;color:var(--text)}
 .gap-note{margin:13px 0 0;font-size:14px;color:var(--text)}
 .gap-note b,article .gap-note{color:var(--alert)}
 .docs{margin-top:14px;border-block:1px solid var(--line);font-size:14px}
-.docs summary{padding:10px 0;cursor:pointer;font-weight:600;color:var(--text)}
-.docs summary:hover{color:var(--accent)}
+.docs h3{padding:10px 0;color:var(--text)}
 .docs article{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(135px,1fr) 3fr;gap:4px 20px}
 .docs .legend{font-size:14px;align-self:start;display:grid}
 .docs article p{margin:0}
@@ -110,18 +108,23 @@ article p{margin:10px 0 14px;color:var(--text)}
 .plan-heading span{font-size:14px;font-weight:640;color:var(--accent);background:var(--tint);padding:3px 10px;border-radius:20px}
 .plan-heading h3{font-size:20px;margin:0;line-height:1.45}
 .design-plan p{margin-top:8px;color:var(--text)}
-.plan-flow{counter-reset:step;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:32px;list-style:none;padding:0;margin:18px 0 0}
-.plan-flow li{position:relative;counter-increment:step;background:#f3f5fa;border-radius:12px;padding:16px;display:grid;gap:6px;align-content:start}
-.plan-state{color:var(--accent);font-weight:600}
-.plan-state::before{content:counter(step,decimal-leading-zero);margin-right:10px;font-variant-numeric:tabular-nums}
-.plan-flow li+li::before{content:"→";position:absolute;right:100%;width:32px;top:50%;transform:translateY(-50%);text-align:center;color:var(--muted)}
-.plan-feedback{color:var(--text)}
-.plan-feedback::before{content:"界面反馈 · ";color:var(--muted);font-size:14px}
-@media (min-width:841px){
-  .plan-flow:has(li:nth-child(4)){grid-auto-flow:row;gap:8px}
-  .plan-flow:has(li:nth-child(4)) li{grid-template-columns:1fr 1.2fr 1.8fr;gap:18px}
-  .plan-flow:has(li:nth-child(4)) li+li::before{display:none}
-}
+.question{margin:12px 0 18px;color:var(--text)}
+.question b{border-radius:6px;background:var(--tint);color:var(--accent);font-size:13px;padding:3px 8px}
+.try{display:block;width:fit-content;margin-top:-10px;font-size:14px;color:var(--accent);font-weight:650}
+.facts{margin-top:16px}
+.facts article:not(:has(figure)){font-size:14px;padding-block:12px}
+.facts article:not(:has(figure)) p{margin:5px 0}
+.facts article:not(:has(figure)) .meta{padding-top:6px}
+@media screen and (max-width:800px){.facts .spacer{display:none}}
+.takeaway{padding:16px 20px;background:var(--card);border-radius:12px;color:var(--text)}
+.takeaway p+p{margin-top:6px}
+.takeaway a,.plan-heading a,.reference header a{color:var(--accent);font-weight:600;white-space:nowrap;font-size:14px}
+.plan-heading a,.reference header a{margin-left:auto}
+.appendix{padding:20px 0;border-top:1px solid var(--line)}
+.appendix>summary{cursor:pointer;font-weight:650;color:var(--accent)}
+.reference{padding:22px 0}
+.reference header{flex-wrap:wrap}
+.reference h3{margin-bottom:0}
 .decision{margin-top:26px;display:grid;grid-template-columns:1fr 1.3fr 1fr;color:var(--text)}
 .decision div{padding:8px 26px}
 .decision div:first-child{padding-left:0}
@@ -153,8 +156,6 @@ dialog .tools{display:flex;gap:8px;flex-wrap:wrap}
   nav{order:3;width:100%;gap:3px}
   .decision{grid-template-columns:1fr;gap:18px}
   .decision div,.decision div+div{padding:0;border:none}
-  .plan-flow{grid-auto-flow:row;gap:28px}
-  .plan-flow li+li::before{content:"↓";top:auto;bottom:100%;right:50%;transform:translateX(50%);line-height:28px}
   section{padding:34px 0}
   header{gap:10px}
   .eyebrow{flex-wrap:wrap;gap:4px 12px}
@@ -174,13 +175,12 @@ dialog .tools{display:flex;gap:8px;flex-wrap:wrap}
 @media print{
   body{background:white;font-size:10pt;line-height:1.42}
   .wrap{width:100%}
-  .bar,dialog,footer a,.highlights button{display:none}
-  .index.short a:nth-child(n+4){display:grid}
+  .bar,dialog,footer a{display:none}
   section.brief{break-before:auto}
   .highlights,.facts article{box-shadow:none;border-color:var(--line)}
   .caption span{display:none}
   .facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
-  .docs::details-content{content-visibility:visible}
+  .appendix::details-content{content-visibility:visible}
   section{break-before:page;padding:0;display:flex;flex-direction:column}
   .claim{font-size:12pt;margin:10px 0}
   .facts article{padding:10px}
@@ -188,16 +188,13 @@ dialog .tools{display:flex;gap:8px;flex-wrap:wrap}
   .decision div{padding:4px 10px}
   article p,.alt{margin:6px 0}
   .meta,.docs,.gap-note,.alt,footer,.notes:not(:empty){font-size:9pt;line-height:1.4}
-  .meta,.docs article,.docs summary{padding:5px 0}
+  .meta,.docs article,.docs h3{padding:5px 0}
   .docs{order:1;break-inside:avoid}
   .docs article{grid-template-columns:135px 1fr}
   .docs .legend{font-size:9pt;gap:0}
   footer{margin-top:10px;padding:8px 0;break-inside:avoid}
   article,figure,.decision div{break-inside:avoid}
   .design-plan{margin-top:12px;padding:0;box-shadow:none;break-inside:avoid}
-  .plan-flow{grid-auto-flow:row;gap:0}
-  .plan-flow li{grid-template-columns:1fr 1.2fr 1.8fr;padding:8px 0;gap:12px;border-top:1px solid var(--line);border-radius:0;break-inside:avoid}
-  .plan-flow li+li::before{display:none}
   .intro{padding:8mm 0}
 }
 $metric_styles</style>
@@ -217,10 +214,9 @@ $metric_styles</style>
 </div>
 <div class="highlights" role="region" aria-label="关键发现">
 <div class="index" id="findings-index">$highlights</div>
-<button id="expand-index" hidden aria-controls="findings-index" aria-expanded="false"></button>
 </div>
-$brief
 $findings
+$brief
 <footer><div><p class="notes">$notes</p><p>验收要求：$acceptance</p><p>$excluded</p></div><a href="#overview">返回顶部 ↑</a></footer>
 </main>
 <dialog aria-labelledby="caption">
@@ -232,18 +228,21 @@ $findings
 const dialog=document.querySelector("dialog"),pane=dialog.querySelector(".viewport"),size=document.querySelector("#size");
 const focusBtn=dialog.querySelector("#focus"),detailsPane=dialog.querySelector(".detail-views");
 document.querySelector("#print").onclick=()=>window.print();
-const index=document.querySelector("#findings-index"),expand=document.querySelector("#expand-index");
-if(index.childElementCount>3){
-  function showIndex(full){
-    index.classList.toggle("short",!full);
-    expand.setAttribute("aria-expanded",String(full));
-    expand.textContent=full?"收起":"展开全部 "+index.childElementCount+" 项发现";
-  }
-  showIndex(false);
-  expand.hidden=false;
-  expand.onclick=()=>{
-    showIndex(index.classList.contains("short"));
-    if(index.classList.contains("short"))expand.scrollIntoView({block:"nearest"});
+$proposal_js
+function revealHash(){
+  const target=document.getElementById(location.hash.slice(1));
+  const parent=target?.closest(".appendix");
+  if(!parent)return;
+  parent.open=true;
+  target.scrollIntoView();
+}
+window.addEventListener("hashchange",revealHash);
+window.addEventListener("load",revealHash);
+for(const snap of document.querySelectorAll(".snap")){
+  snap.onclick=()=>{
+    const group=document.getElementById(snap.dataset.target);
+    const shot=group.querySelector('[data-ref="'+snap.dataset.shot+'"] .zoom');
+    shot.click();
   };
 }
 for(const img of document.querySelectorAll("img[data-copy]")){
@@ -297,8 +296,9 @@ for(const view of document.querySelectorAll("[data-region],[data-point]")){
     const [x,y,w,h]=view.dataset.region?view.dataset.region.split(",").map(Number):
                     [0,0,img.naturalWidth,img.naturalHeight];
     if(x+w>img.naturalWidth||y+h>img.naturalHeight){
-      view.closest("button").querySelector(".caption span").textContent="选区越界 · 查看原图";
-      const note=view.closest("button").querySelector(".annotation-note");
+      const caption=view.closest("button")?.querySelector(".caption span");
+      if(caption)caption.textContent="选区越界 · 查看原图";
+      const note=view.closest("button")?.querySelector(".annotation-note");
       if(note)note.hidden=true;
       console.error("截图选区超出原图",img.alt);
       return;
@@ -307,6 +307,7 @@ for(const view of document.querySelectorAll("[data-region],[data-point]")){
     if(!view.dataset.region)return;
     view.style.aspectRatio=w+"/"+h;
     view.style.setProperty("--region-width",w+"px");
+    if(view.closest(".demo-media"))view.style.maxWidth=(180*w/h)+"px";
     img.style.width=100*img.naturalWidth/w+"%";
     img.style.left=-100*x/w+"%";
     img.style.top=-100*y/h+"%";

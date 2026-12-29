@@ -21,10 +21,33 @@ def value_view(spec, product, obs):
             f'<strong>{score}</strong><p>{detail}</p></div>')
 
 
-def score_panel(doc, finding, key=None):
+def readings(doc, finding, key, result, product, compact=False):
+    """Visible summary; a deep link is only needed for the arithmetic and raw proof."""
+    catalog = criteria(doc, finding)
+    cells = []
+    total = result["totals"]
+    if total:
+        cells.append(f'<span class="composite">本步综合 <b>{total[product]:.1f} 分</b></span>')
+    for mid, group in result["results"].items():
+        obs = group[product]
+        label = esc(catalog[mid]["name"])
+        if obs["score"] is None:
+            value = "未知"
+        elif compact:
+            value = obs["raw"]
+        else:
+            value = f'{obs["score"]:.1f}'.removesuffix(".0") + " 分"
+        cells.append(f'<span>{label} <b>{value}</b></span>')
+    if not cells:
+        return '<small>无适用项</small>'
+    return (f'<a class="step-readings" href="#score-{key}" '
+            f'title="查看{esc(product)}的评分依据">{"".join(cells)}</a>')
+
+
+def score_panel(doc, finding, key=None, result=None):
     catalog = criteria(doc, finding)
     version = finding["assessment"]["version"]
-    result = assess(doc, finding)
+    result = result or assess(doc, finding)
     common, applicable = result["common"], result["applicable"]
     count = f"{common}/{applicable}" if applicable else "无适用项"
     totals = result["totals"]
