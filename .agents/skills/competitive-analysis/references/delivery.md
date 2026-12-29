@@ -1,5 +1,16 @@
 # 完整任务的交付与复核
 
+## 预研究与分析记录
+
+完整任务型研究使用[示例](../assets/example.json)中的扩展字段。AI 从已提供材料提取，先拟定、再按实际反馈修正。新建记录先写包含 `scope` 的 JSON，不需要提前写结论。旧记录没有这些字段时按原样复用，禁止为转版补造事实。
+
+1. **预研究**：`scope.brief` 写 background（业务背景）、signal（发现或待验证线索）、basis（出处和限制）、targets（以入选对象原名为键，逐个写 type、match、limit）。type 取直接竞品、替代方案、业务流程、设计做法、行业规范或自身现状。scope.products 是共同比较名单，包含非产品对象时也沿用此字段。仅供局部借鉴的规范不加入整程评分。用 `python3 -B "$SKILL/scripts/review.py" scope.json --brief` 给出决策、对标依据、范围和验收点；脚本不能确认业务方同意。保留确认版本，在实做和交付时对照核查。
+2. **证据关系**：每条判断写 `crosscheck: {state, note}`，说明材料能否互证及判断止于哪里。state 取单源、互补、交叉印证、冲突或不足。交叉印证时在每份直接证据上写 origin（原始来源组），同一操作和截帧、转载和原稿共享一个标识；每个对象至少两组，还须人工检查是否证明同一事实。跨对象的材料本身不能互证。同条件冲突或不足时判断仅能写假设或证据不足，受影响的指标填 unknown。
+3. **差异解释**：每条判断写 `layers`，键为所选体验层次，值含 refs 和 why，说明如何影响下一步，未实测时明确为假设。用分差解释时另列 metrics，例如 `"结构层":{"refs":["A2","B2"],"metrics":["continuity"],"why":"两边均点一次，但只有一边能沿用当前对象。" }`。指标名和双方实际引用都要与本步 assessment 一致，未知项不作分差解释。层次本身不打分。
+4. **方案转化**：每条判断写 `design` 对象，where 说明位置与触发时机，borrow 写可迁移做法，limit 写不可照搬的条件，baseline 与 signal 写对照基准和可观察行为。与既有 advice、condition、fallback、verify 配合；依据不足时写下一步怎么补查，不宣称方案已生效。
+
+有已确认的预研究文件时，交付前用 `python3 -B "$SKILL/scripts/review.py" review.json --approved-scope scope.json` 对照业务决策、角色、条件、验收点、名单、任务、排除项和对标依据。此选项可与两种 HTML 导出合用。范围变化时先重新对齐，保留原文件；评分标准另用 `journey.py --plan` 对照原计划。脚本不判断业务授权是否真实。
+
 ## 正式交付 HTML
 
 短问答不写文件。完整任务由分析者自己整理 [格式示例](../assets/example.json) 所示的 JSON，存为工作区 `materials/{项目}/review-v1.json`。示例虚构，只展示字段，不是产品证据。人不用填 JSON；在搜集时直接积累这个索引，不另抄一份。保留原始图片、原文摘录或片段的复核位置。业务范围和反馈记在跟踪表。
@@ -10,7 +21,7 @@
 - 新任务按 [通用评估方法](rubric.md) 附 scope.rubric 和各计分判断的 assessment；复现历史指标按 [旧版说明](metrics.md)。脚本校验记录并计算分数，不联网、不读图，不能验证语义、自由文本是否越界、实际有效性或业务授权。亲自打开证据并核对措辞、访问权限与建议前提。输出内容需检查隐私后再分享。
 - 连续走查按 [旅程记录](journey.md) 增加 scope.journey 和每个判断的 walk。普通单点报告不需要这两个字段。触点卡按阶段而非文件存放顺序展开，各家按 scope.products 排列。
 
-令 SKILL 指向本技能目录。用 Python 3.9+ 直接生成可离线打开的 HTML。准备好输出目录，文件名为 reports/{项目}-{YYYY-MM-DD}-v{N}.html。只运行检查脚本而不指定 --html 只能预览核对表，不算交付。示例（按实际情况替换日期与版本）：
+按[场景选择](visualize.md)调用查阅或汇报 Skill。令 SKILL 指向本分析技能目录。用 Python 3.9+ 生成可离线打开的 HTML。准备好输出目录，文件名为 reports/{项目}-{场景}-{YYYY-MM-DD}-v{N}.html。只运行检查脚本而不指定 --html 只能预览核对表，不算交付。以下为查阅版示例：
 
 ```sh
 python3 -B "$SKILL/scripts/review.py" materials/demo/review-v1.json --html reports/demo-2026-12-23-v1.html --edition "2026-12-23 · v1 · 待评审" --image E1=materials/demo/甲.png

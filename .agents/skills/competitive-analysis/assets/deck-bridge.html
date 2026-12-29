@@ -1,0 +1,84 @@
+<style>
+.ca :is(.ca-main,.ca-grid,.ca-list,.ca-source,.ca-score) > * {min-width:0;min-height:0}
+.ca .ca-main{gap:2vh;overflow:auto;overflow-wrap:anywhere;padding:3px;font-size:var(--fs-body);line-height:1.55}
+.ca .ca-main>*{flex-shrink:0}
+.ca .ca-main{justify-content:safe center}
+.ca .ca-lead{font-size:var(--fs-h1);font-weight:650;line-height:1.42;max-width:46em;text-wrap:pretty}
+.ca .ca-grid,.ca .ca-score{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1.5vw}
+.ca :is(.ca-source,.ca-list,.ca-score){background:rgba(255,255,255,.64);padding:2vh 1.6vw;border:1px solid #fff;border-radius:16px}
+.ca .ca-list p{display:grid;grid-template-columns:minmax(8em,20%) 1fr;gap:1.4vw}
+.ca .ca-list p:not(:has(b)){display:block}
+.ca .ca-measures{display:grid;gap:1vh}
+.ca .ca-score{padding-block:1vh;line-height:1.4}
+.ca .ca-path,.ca-log button{float:right;background:var(--accent-soft);color:var(--accent);border:none;border-radius:8px;padding:.3em .7em;cursor:pointer;font:inherit}
+.ca-log{position:fixed;inset:0;margin:auto;border:none;border-radius:16px;background:white;width:min(85vw,58em);max-height:85vh;overflow:auto;padding:1.5em;color:inherit;overflow-wrap:anywhere}
+.ca-log::backdrop{background:#10131bb8}
+.ca-log article+article{border-top:1px solid var(--line)}
+.ca .ca-list p+p{border-top:1px solid var(--line);margin-top:1.3vh;padding-top:1.3vh}
+.ca .ca-score strong,.ca .ca-list b{color:var(--accent)}
+.ca .ca-source h3,.ca .ca-score strong{font-size:var(--fs-h2)}
+.ca .ca-source p{margin:.8vh 0}
+.ca .ca-source small,.ca .ca-score small,.ca .ca-foot{display:block;color:var(--ink-2);font-size:var(--fs-sm)}
+.ca .ca-foot{flex:none;padding-top:1vh;line-height:1.4}
+.ca .ca-source h3 small{display:inline;margin-left:.8em;font-weight:400}
+.ca .ca-pic{width:100%;display:grid;gap:.65vh;margin-top:1.4vh;border:0;background:transparent;cursor:zoom-in;color:var(--accent);font:inherit}
+.ca .ca-region{height:clamp(27vh,calc(68vh - 22vw),31vh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden}
+.ca .ca-region canvas{display:block;max-width:100%;min-height:0;object-fit:contain}
+.ca .ca-source a{color:inherit}
+.ca .contents-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ca .directory-card{font:inherit;text-align:left;cursor:pointer}
+.ca .directory-card:hover{background:white}
+body.overview .ca-main{overflow:hidden}
+body.overview .ca :is(button,a){pointer-events:none}
+#ca-zoom{position:fixed;inset:0;margin:auto;max-width:96vw;max-height:94vh;overflow:auto;border:none;border-radius:14px;background:white}
+#ca-zoom::backdrop{background:#10131bd6}
+#ca-zoom img{max-width:94vw;display:block}
+#ca-zoom img.full{max-width:none}
+#ca-zoom div{display:flex;gap:12px;position:sticky;top:0;left:0;width:fit-content;background:white;padding:8px}
+#ca-zoom button{cursor:pointer;padding:.6em 1em;background:var(--accent-soft);font:inherit;border:0;border-radius:9px}
+</style>
+<dialog id="ca-zoom" aria-label="证据原图"><div><button>原始尺寸</button><button>关闭</button></div><img alt=""></dialog>
+<script>
+(()=>{
+ const dialog=document.querySelector('#ca-zoom'),photo=dialog.querySelector('img');
+ const [size,close]=dialog.querySelectorAll('button');
+ close.onclick=()=>dialog.close();
+ size.onclick=()=>{size.textContent=photo.classList.toggle('full')?'适应窗口':'原始尺寸'};
+ dialog.onkeydown=e=>e.stopPropagation();
+ for(const button of document.querySelectorAll('.ca-path')){
+   const log=button.nextElementSibling;
+   button.onclick=()=>log.showModal();
+   log.onkeydown=e=>e.stopPropagation();
+ }
+ document.querySelectorAll('.ca .directory-card').forEach(b=>b.onclick=()=>go(Number(b.dataset.page)));
+ for(const b of document.querySelectorAll('.ca-pic')){
+   const image=document.getElementById('ca-img-'+b.dataset.original);
+   b.onclick=()=>{
+     photo.src=image.src;photo.alt=b.getAttribute('aria-label');
+     size.textContent='原始尺寸';photo.classList.remove('full');dialog.showModal();
+     dialog.scrollTo(0,0);
+   };
+   image.decode().then(()=>{
+     const boxes=b.dataset.boxes?b.dataset.boxes.split(';').map(box=>box.split(',').map(Number))
+                             :[[0,0,image.naturalWidth,image.naturalHeight]];
+     const point=b.dataset.point?.split(',').map(Number);
+     let marked=false;
+     for(const [x,y,w,h] of boxes){
+       if(x+w>image.naturalWidth||y+h>image.naturalHeight)throw Error('局部超出原图');
+       const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
+       const scale=Math.min(1,1800/w,1200/h);
+       canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+       c.scale(scale,scale);c.drawImage(image,x,y,w,h,0,0,w,h);
+       if(point&&point[0]>=x&&point[0]<x+w&&point[1]>=y&&point[1]<y+h){
+          const r=Math.max(5,Math.min(w,h)*.035);
+          c.beginPath();c.arc(point[0]-x,point[1]-y,r,0,2*Math.PI);
+          c.fillStyle=b.dataset.color+'50';c.fill();c.strokeStyle='white';c.lineWidth=r*.38;c.stroke();
+          c.strokeStyle=b.dataset.color;c.lineWidth=r*.23;c.stroke();marked=true;
+       }
+       b.firstElementChild.append(canvas);
+     }
+     if(point&&!marked)throw Error('标记超出原图');
+   }).catch(()=>{b.dataset.error='true';b.firstElementChild.textContent='原图或选区无效，请复核'});
+ }
+})();
+</script>

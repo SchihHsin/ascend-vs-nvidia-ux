@@ -9,6 +9,7 @@ import unittest
 
 SKILL = Path(__file__).resolve().parents[4] / ".agents/skills/competitive-analysis"
 SCRIPT = SKILL / "scripts/review.py"
+sys.path.insert(0, str(SCRIPT.parent))
 SAMPLE = SKILL / "assets/example.json"
 spec = importlib.util.spec_from_file_location("review", SCRIPT)
 review = importlib.util.module_from_spec(spec)

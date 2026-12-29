@@ -3,6 +3,7 @@ import argparse
 import json
 import re
 from pathlib import Path
+from analysis_record import brief_lines, validate_analysis, interpretations, design_details
 
 
 def require(valid, message):
@@ -61,15 +62,38 @@ def validate_annotation(key, row, synthetic):
                 f"{key} 的标注点必须落在且只落在一个展示区域内")
 
 
-def validate(doc):
-    require(isinstance(doc, dict), "需要 JSON 对象")
-    require(type(doc.get("synthetic", False)) is bool, "synthetic 请用布尔值")
-    scope = doc.get("scope")
+def validate_scope(scope):
     fields(scope, "decision role conditions acceptance", "范围")
     products = names(scope, "products")
     tasks = names(scope, "tasks")
     excluded = names(scope, "exclude", True)
     require(not (products | tasks) & excluded, "入选项与排除项冲突")
+    if "brief" in scope:
+        brief_lines(scope)
+    return products, tasks
+
+
+def read_scope(path):
+    raw = json.loads(Path(path).read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
+    require(isinstance(raw, dict), "需要含 scope 的 JSON 对象")
+    scope = raw.get("scope")
+    validate_scope(scope)
+    require("brief" in scope, "请提供 scope.brief 预研究依据")
+    return scope
+
+
+def check_scope(planned, actual):
+    # Rubric and journey details can be added after agreement on the brief.
+    changed = [key for key in ("decision", "role", "conditions", "acceptance", "products",
+                               "tasks", "exclude", "brief") if planned[key] != actual.get(key)]
+    require(not changed, "与预研究范围不一致，需重新确认：" + "、".join(changed))
+
+
+def validate(doc):
+    require(isinstance(doc, dict), "需要 JSON 对象")
+    require(type(doc.get("synthetic", False)) is bool, "synthetic 请用布尔值")
+    scope = doc.get("scope")
+    products, tasks = validate_scope(scope)
     evidence, findings = doc.get("evidence"), doc.get("findings")
     for group in (evidence, findings):
         require(isinstance(group, dict) and group, "evidence 和 findings 均需记录")
@@ -77,13 +101,13 @@ def validate(doc):
             require(re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", key), f"无效编号：{key}")
     require(not evidence.keys() & findings.keys(), "证据与结论不能重号")
     if "rubric" in scope:
-        from rubric import validate_scope
-        validate_scope(doc)
+        from rubric import validate_scope as validate_rubric
+        validate_rubric(doc)
     for key, row in evidence.items():
         fields(row, "product task kind source location date context observed", key)
         if "synthetic" in row:
             require(row["synthetic"] is doc.get("synthetic", False), "合成演示与真实证据必须分开")
-        for field in ("caption", "image_gap"):
+        for field in ("caption", "image_gap", "origin"):
             if field in row:
                 fields(row, field, key)
         if "regions" in row:
@@ -118,6 +142,7 @@ def validate(doc):
             assess(doc, row)
         covered.add(row["task"])
         require(row["status"] in ("观察", "操作实测", "假设", "证据不足"), f"{key} 判断类型无效")
+        validate_analysis(key, row, evidence, scope)
         if doc.get("synthetic"):
             require(row["status"] in ("假设", "证据不足"), "合成演示不能作为观察或实测")
         direct = {"实操", "视频", "截图", "文档", "抽帧"}
@@ -168,6 +193,8 @@ def render(doc):
     for key, v in doc["findings"].items():
         yield row(f'{key} {v["task"]}（{v["status"]}）{v["claim"]}', "、".join(v["refs"]),
                   v["impact"], f'{v["condition"]}：{v["advice"]}', v["fallback"], v["verify"])
+        for name, detail in (*interpretations(v), *design_details(v)):
+            yield row(name, detail, "", "", "", "")
         if "assessment" in v:
             from ux_metrics import assess
             result = assess(doc, v)
@@ -188,6 +215,11 @@ def render(doc):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("record")
+    parser.add_argument("--brief", action="store_true", help="取证前仅检查 scope 和预研究对标依据")
+    parser.add_argument("--approved-scope", type=Path, help="核对已确认的预研究范围文件")
+    parser.add_argument("--format", choices=("read", "deck"), help="滚动查阅（默认）或正式汇报")
+    parser.add_argument("--deck-template", type=Path, help="指定公开版 report-ppt-skill 的原始模板")
+    parser.add_argument("--focus", action="append", default=[], metavar="ID", help="汇报重点判断，可重复")
     parser.add_argument("--previous")
     parser.add_argument("--change", action="append", default=[], metavar="ID")
     parser.add_argument("--rescope", action="store_true")
@@ -199,21 +231,44 @@ def main():
     parser.add_argument("--edition", default="", help="日期、版本与复核状态")
     args = parser.parse_args()
     try:
+        if args.brief:
+            require(not any(v for k, v in vars(args).items() if k not in ("brief", "record")),
+                    "预研究核对不可同时生成报告或修订")
+            scope = read_scope(args.record)
+            print("预研究 · 仅核对结构，不代表已获确认")
+            print(scope["decision"], scope["role"], scope["conditions"], sep=" · ")
+            print(*brief_lines(scope), sep="\n")
+            print("必看：" + "、".join(scope["tasks"]), "排除：" + ("、".join(scope["exclude"]) or "无"),
+                  "验收：" + scope["acceptance"], sep="\n")
+            return
+        require(args.html or not (args.format or args.deck_template or args.focus), "交付选项需要 --html")
+        require(args.format == "deck" or not (args.deck_template or args.focus),
+                "模板或重点判断仅用于 --format deck")
         doc = read(args.record)
+        if args.approved_scope:
+            check_scope(read_scope(args.approved_scope), doc["scope"])
         if args.previous:
             affected = compare(read(args.previous), doc, set(args.change), args.rescope)
             print("本次需复核：" + ("、".join(affected) or "无关联变更") + "\n")
         else:
             require(not args.rescope and not args.change, "修订检查必须提供 --previous")
         if args.html:
-            from report_html import build
             require(args.html.suffix.lower() == ".html", "正式交付需要 .html 文件")
-            page = build(doc, args.image, args.summary, args.edition, args.notes)
+            if args.format == "deck":
+                from deck_html import build_deck
+                require(args.deck_template, "请用 --deck-template 指定已核验的公开版汇报模板")
+                page = build_deck(doc, args.image, args.summary, args.edition, args.notes,
+                                  args.deck_template, args.focus)
+            else:
+                from report_html import build
+                page = build(doc, args.image, args.summary, args.edition, args.notes)
             with args.html.open("x", encoding="utf-8") as output:
                 output.write(page)
             print(f"HTML 报告：{args.html}")
             bound = {pair.partition("=")[0] for pair in args.image}
             for key, row in doc["findings"].items():
+                if args.focus and key not in args.focus:
+                    continue
                 missing = [ref for ref in row["refs"] if ref not in bound
                            and doc["evidence"][ref]["kind"] in ("截图", "抽帧")
                            and not doc["evidence"][ref].get("image_gap")]

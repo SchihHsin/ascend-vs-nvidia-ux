@@ -3,8 +3,8 @@ from html import escape as esc
 
 from journey import profile
 
-COLORS = ("#be342f", "#047567", "#3a5dad", "#9152a0", "#866013")
-ACCENTS = ("#7482cf", "#30a17c", "#e59b40", "#698aae", "#cd6763", "#8c68bb", "#3a9ca0")
+COLORS = ("#5656C4", "#157A88", "#3a5dad", "#9152a0", "#866013")
+ACCENTS = ("#5858c2", "#5169bd", "#417ca2", "#247c8e")
 
 
 def num(value):
@@ -57,12 +57,14 @@ def row(label, cells, kind, span=False):
 def stage_map(doc, result):
     products = doc["scope"]["products"]
     stages = doc["scope"]["journey"]["stages"]
+    quantified = any("assessment" in v for v in doc["findings"].values())
     heads, links, flows, pains, opportunities = [], [], [], [], []
     for i, (stage, data) in enumerate(zip(stages, result["stages"]), 1):
         keys = stage["touchpoints"]
+        score = scores(data["totals"], products) if quantified else ""
         heads.append(f'<div class="jrn-ph" style="--acc:{ACCENTS[(i-1)%len(ACCENTS)]}">'
                      f'<div class="pn">STAGE {i:02}</div><div class="pt">{esc(stage["name"])}</div>'
-                     f'<span class="ptm">{scores(data["totals"], products)}</span></div>')
+                     f'<span class="ptm">{score}</span></div>')
         touch = "".join(f'<a class="jrn-touch" href="#finding-{k}">{esc(doc["findings"][k]["task"])} ↗</a>'
                         for k in keys)
         if len(keys) > 1:
@@ -74,7 +76,7 @@ def stage_map(doc, result):
         opportunities.append(esc(stage["opportunity"]))
     return (f'<div class="jrn-scroll" tabindex="0" aria-label="按阶段横向浏览"><div class="jrn-wrap" style="--jc:{len(stages)}">'
             + row("阶段", heads, "pw") + row("触点", links, "tc") + row("行为", flows, "fc")
-            + row("体验分", [curve(result["stages"], products)], "ec", True)
+            + (row("任务支持度", [curve(result["stages"], products)], "ec", True) if quantified else "")
             + row("痛点", pains, "pc") + row("机会点", opportunities, "oc") + '</div></div>')
 
 
@@ -98,8 +100,8 @@ def children(doc, result):
             cards = []
             for p in products:
                 path = route_text(doc, f["walk"]["paths"][p])
-                value = num((point["totals"] or {}).get(p))
-                cards.append(f'<div><b>{esc(p)} · {value}</b>　{point["modes"][p]}<br>{path}</div>')
+                value = " · " + num(point["totals"][p]) if point["totals"] else ""
+                cards.append(f'<div><b>{esc(p)}{value}</b>　{point["modes"][p]}<br>{path}</div>')
             tiles.append(f'<a href="#finding-{key}"><b>{i}.{j}　{esc(f["task"])} ↗</b>'
                          f'<p>{esc(f["walk"]["question"])}</p>{"".join(cards)}</a>')
         blocks.append(f'<details id="child-{i}" class="jrn-child"><summary>子旅程 · {esc(stage["name"])}'
@@ -136,7 +138,10 @@ def heatmap(doc, result, has_images):
                 shade = "na" if v is None else "low" if v < 66 else "mid" if v < 80 else "high"
                 extra = "".join(f'<small>单项 · {esc(catalog[mid]["name"])} {num(pair[p])}</small>'
                                 for mid, pair in point["comparable"].items())
-                cells.append(f'<td class="{shade}">{num(v)}{extra}</td>')
+                value = f"{num(v)}{extra}"
+                if "assessment" in f:
+                    value = f'<a href="#score-{key}" aria-label="查看{esc(p)}评分依据">{value}</a>'
+                cells.append(f'<td class="{shade}">{value}</td>')
             count = f'{point["common"]}/{point["applicable"]}' if point["applicable"] else "不计分"
             group = "" if j else f'<th rowspan="{len(keys)}">{esc(name)}</th>'
             path = " · ".join(dict.fromkeys(point["modes"].values()))
@@ -163,10 +168,14 @@ def overview(doc, has_images):
         intro = f'<p class="jrn-info">任务目标：{esc(plan["goal"])}</p>'
         if axes:
             intro += f'<p class="jrn-info">本次评估：{axes}。点击下方触点，查看该步的完成标准、评分和证据。</p>'
+    score_count = note = matrix = ""
+    if any("assessment" in v for v in doc["findings"].values()):
+        score_count = f" · {total} 个有综合分"
+        note = '<p class="jrn-info">阶段分取全部所属触点的等权均值。任一触点缺分，阶段留空，曲线不跨缺口连线。贯穿项单列。</p>'
+        matrix = heatmap(doc, result, has_images)
     return (f'<section id="journey"><header><h2>用户旅程</h2><small>{len(result["stages"])} 个阶段 · '
-            f'{n} 个主线触点 · {total} 个有综合分</small></header>{intro}{stage_map(doc, result)}'
-            '<p class="jrn-info">阶段分取全部所属触点的等权均值。任一触点缺分，阶段留空，曲线不跨缺口连线。贯穿项单列。</p>'
-            f'{children(doc, result)}</section>{heatmap(doc, result, has_images)}'), result["points"]
+            f'{n} 个主线触点{score_count}</small></header>{intro}{stage_map(doc, result)}'
+            f'{note}{children(doc, result)}</section>{matrix}'), result["points"]
 
 
 def path_panel(doc, key, point):

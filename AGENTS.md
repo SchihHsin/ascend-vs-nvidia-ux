@@ -294,7 +294,7 @@ git init && git add -A && git commit -m "init: 昇腾 vs 英伟达 官网体验�
 
 ## 竞速圈 QCC 汇报（2026-12-28）
 
-- 竞品分析 Skill 的五项修改计划见 `materials/ict-competitive-analysis/skill-change-plan.md`。第五项按查阅与汇报场景分别调用独立视觉 Skill；计划不代表功能已上线或已取得提效数据。
+- 竞品分析 Skill 的五项修改见 `materials/ict-competitive-analysis/skill-change-plan.md`。项目版 `.agents/skills/competitive-analysis` 已接入业务预研究、多源取证、分层解释与 KEI 试评、设计建议和分场景交付。查阅版使用同级 `competitive-report-skill`，汇报版只用指定的公开 report-ppt-skill。脚本和样稿验收不能替代圈员实测。
 - 正式材料为 `reports/ict-competitive-analysis-qcc-v2.html`，推演稿为 `reports/ict-competitive-analysis-qcc-simulation.html`。更新试验时同步核对两份汇报与 `reports/ict-competitive-analysis-qcc-verification.md`，不只发布独立报告。
 - 两版第 33–35 页共用 `reports/ict-competitive-analysis-developer-trial/` 的单题对照。数字追溯到 `results.json`；第 34 页两张局部截图分别来自原版 `#identity .frame` 和项目版 `#finding-F2 .view.marked` 的第一处，原稿更新后重新核对。Agent 问答、退改及 Token 不能折算成圈员工时。
 - 正式版第 38–39 页只汇总六对真实任务。第 38 页两版空表字段保持一致，必要等待中的业务确认、人工查图与核验均为六段用时的明细，不重复加总。推演稿第 36–48 页的虚构数据与真实试点分开。

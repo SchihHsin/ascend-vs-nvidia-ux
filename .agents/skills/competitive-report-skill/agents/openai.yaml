@@ -1,0 +1,3 @@
+interface:
+  display_name: "竞品分析查阅报告"
+  short_description: "把已核实的竞品分析、逐步指标与原图整理为可滚动查阅的 HTML 报告"

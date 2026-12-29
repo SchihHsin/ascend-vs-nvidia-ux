@@ -1,0 +1,92 @@
+"""Business alignment and traceability checks, shared by both delivery modes."""
+from ux_metrics import require, words, strings
+from rubric import DIMENSIONS
+
+LEVELS = ("战略层", "范围层", "结构层", "框架层", "表现层")
+TARGETS = ("直接竞品", "替代方案", "业务流程", "设计做法", "行业规范", "自身现状")
+
+
+def has_fields(data, keys, label):
+    require(isinstance(data, dict) and all(words(data.get(k)) for k in keys.split()),
+            f"{label} 需要非空文本：{keys}")
+
+
+def brief_lines(scope):
+    """Check the proposed scope before collection; never infer user approval."""
+    brief = scope.get("brief")
+    has_fields(brief, "background signal basis", "scope.brief")
+    targets = brief.get("targets")
+    require(isinstance(targets, dict) and targets.keys() == set(scope["products"]),
+            "预研究对标对象须与已选名单一致；排除项留在跟踪表")
+    lines = [f'业务背景：{brief["background"]}', f'初步线索：{brief["signal"]}（{brief["basis"]}）']
+    for name in scope["products"]:
+        t = targets[name]
+        has_fields(t, "type match limit", name)
+        require(t["type"] in TARGETS, f"{name} 请选择对标类型：{'、'.join(TARGETS)}")
+        lines.append(f'{name}（{t["type"]}）：{t["match"]}；边界：{t["limit"]}')
+    return lines
+
+
+def validate_analysis(key, row, evidence, scope):
+    """Legacy records can opt into each extension separately."""
+    full = "brief" in scope
+    if full or "crosscheck" in row:
+        check = row.get("crosscheck")
+        has_fields(check, "state note", key + ".crosscheck")
+        state = check["state"]
+        require(state in ("交叉印证", "互补", "单源", "冲突", "不足"), key + " 核对状态不明确")
+        if state in ("冲突", "不足"):
+            require(row["status"] in ("假设", "证据不足"), key + " 未解决的冲突或缺口不能作确定判断")
+        if state == "交叉印证":
+            # A screenshot of a walk and the walk itself are one origin.
+            origins = {name: set() for name in scope["products"]}
+            for ref in row["refs"]:
+                e = evidence[ref]
+                group = origins[e["product"]]
+                if e["kind"] in ("实操", "视频", "截图", "文档", "抽帧"):
+                    has_fields(e, "origin", ref)
+                    group.add(e["origin"].strip())
+            require(all(len(group) >= 2 for group in origins.values()),
+                    key + " 交叉印证需每个对象至少两个独立来源，其他情况请注明单源或互补")
+    if full or "layers" in row:
+        layers = row.get("layers")
+        require(isinstance(layers, dict) and layers and layers.keys() <= set(LEVELS),
+                key + " 请选择有依据的分析层次：" + "、".join(LEVELS))
+        for name, layer in layers.items():
+            has_fields(layer, "why", key + name)
+            refs = layer.get("refs")
+            require(strings(refs) and refs and len(set(refs)) == len(refs)
+                    and set(refs) <= set(row["refs"]), key + name + " 只能引用本判断的证据")
+            if "metrics" in layer:
+                mids = layer["metrics"]
+                require(strings(mids) and mids and len(set(mids)) == len(mids)
+                        and set(mids) <= row.get("assessment", {}).get("metrics", {}).keys(),
+                        key + name + " 引用了本步未评价的指标")
+                for mid in mids:
+                    readings = row["assessment"]["metrics"][mid]
+                    require("exclude" not in readings and all(
+                        "unknown" not in reading and set(reading["refs"]) <= set(refs)
+                        for reading in readings.values()), key + name + " 请引用该指标各方依据，未知项不可解释分差")
+    if full or "design" in row:
+        has_fields(row.get("design"), "where borrow limit baseline signal", key + ".design")
+
+
+def interpretations(row):
+    """Readable labels; values are plain text, never trusted HTML."""
+    if "crosscheck" in row:
+        check = row["crosscheck"]
+        yield "来源核对 · " + check["state"], check["note"]
+    for name, layer in row.get("layers", {}).items():
+        labels = [DIMENSIONS.get(m, {}).get("name", m) for m in layer.get("metrics", [])]
+        title = " · ".join([name, *labels])
+        yield title, layer["why"] + "（" + "、".join(layer["refs"]) + "）"
+
+
+def design_details(row):
+    if "design" in row:
+        detail = row["design"]
+        yield "改动位置", detail["where"]
+        yield "可借鉴", detail["borrow"]
+        yield "不可照搬", detail["limit"]
+        yield "对照基准", detail["baseline"]
+        yield "观察信号", detail["signal"]

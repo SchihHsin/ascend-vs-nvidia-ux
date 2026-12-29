@@ -4,6 +4,7 @@ from html import escape
 from pathlib import Path
 from string import Template
 from urllib.parse import urlsplit
+from analysis_record import brief_lines, interpretations, design_details
 
 
 def image_url(path):
@@ -97,6 +98,8 @@ def observation(key, item, images, embedded, walking=False):
     if item["kind"] in ("抽帧", "视频"):
         note += '<small>起点 / 动作 / 终点（秒） ' + " / ".join(map(str, item["seconds"])) + "</small>"
     detail = " · ".join(escape(item[k]) for k in ("date", "context"))
+    if "origin" in item:
+        detail += " · 同源标识：" + escape(item["origin"])
     return f"""<article data-ref="{key}">
       <div class="legend"><b>{escape(item['product'])}</b><small>{key} · {"合成演示" if item.get("synthetic") else escape(item['kind'])}</small></div>
       {visual}<p>{escape(item['observed'])}</p>{note}
@@ -132,8 +135,23 @@ def comparison(row, evidence, images, embedded, products=()):
     return body
 
 
+def brief_panel(scope):
+    if "brief" not in scope:
+        return ""
+    body = "".join(f"<p>{escape(line)}</p>" for line in brief_lines(scope))
+    return f'<section class="brief"><h2>对标依据与边界</h2>{body}</section>'
+
+
+def analysis_panel(row):
+    content = "".join(f"<p><b>{escape(label)}</b>　{escape(value)}</p>"
+                      for label, value in interpretations(row))
+    return f'<div class="interpretation">{content}</div>' if content else ""
+
+
 def build(doc, images, summary, edition, notes=""):
-    template = Path(__file__).resolve().parents[1] / "assets/task-report.html"
+    template = Path(__file__).resolve().parents[2] / "competitive-report-skill/assets/task-report.html"
+    if not template.is_file():
+        raise ValueError("查阅版需要同目录的 competitive-report-skill，请补齐独立视觉 Skill")
     scope = doc["scope"]
     evidence = doc["evidence"]
     if doc.get("synthetic"):
@@ -144,7 +162,7 @@ def build(doc, images, summary, edition, notes=""):
     if unused:
         raise ValueError(f"附图没有对应的分析项，请核对引用：{sorted(unused)}")
     embedded = set()
-    nav, parts = [], []
+    nav, parts, highlights = [], [], []
     styles = ""
     order = doc["findings"]
     if "journey" in scope:
@@ -152,28 +170,35 @@ def build(doc, images, summary, edition, notes=""):
         intro, points = overview(doc, bool(index))
         order = points
         parts.append(intro)
-        nav.append('<a href="#journey">用户旅程</a><a href="#heatmap">触点热力图</a>')
+        nav.append('<a href="#journey">用户旅程</a>')
+        if any("assessment" in row for row in doc["findings"].values()):
+            nav.append('<a href="#heatmap">触点热力图</a>')
         styles = template.with_name("journey.css").read_text(encoding="utf-8")
     for n, key in enumerate(order, 1):
         row = doc["findings"][key]
         text = {k: escape(v) for k, v in row.items() if isinstance(v, str)}
         nav.append(f'<a href="#finding-{key}">{text["task"]}</a>')
+        highlights.append(f'<a href="#finding-{key}"><span>{text["task"]} · {text["status"]}</span>'
+                          f'<strong>{text["claim"]}</strong></a>')
+        extra = [f'<p class="alt">{label}：{escape(value)}</p>' for label, value in design_details(row)]
         refs = path_panel(doc, key, points[key]) if "journey" in scope else ""
         refs += comparison(row, evidence, index, embedded, scope["products"])
         if "assessment" in row:
             from metric_html import score_panel
-            refs += score_panel(doc, row)
+            refs += score_panel(doc, row, key)
         parts.append(f"""
         <section id="finding-{key}">
           <header><span class="number">{n:02}</span><h2>{text['task']}</h2>
             <small>{key} · {text['status']}</small></header>
           <p class="claim">{text['claim']}</p>
+          {analysis_panel(row)}
           {refs}
           <div class="decision">
             <div><h3>对用户的影响</h3><p>{text['impact']}</p></div>
-            <div><h3>设计建议</h3><p>{text['condition']}，<strong>{text['advice']}</strong></p>
-              <p class="alt">{text['fallback']}</p></div>
-            <div><h3>如何验证</h3><p>{text['verify']}</p></div>
+            <div><h3>设计建议</h3>{''.join(extra[:1])}<p><strong>{text['advice']}</strong></p>
+              <p>适用条件：{text['condition']}</p>{''.join(extra[1:3])}
+              <p class="alt">备选：{text['fallback']}</p></div>
+            <div><h3>如何验证</h3><p>{text['verify']}</p>{''.join(extra[3:])}</div>
           </div>
         </section>""")
     excluded = "、".join(scope["exclude"])
@@ -183,6 +208,6 @@ def build(doc, images, summary, edition, notes=""):
         title=escape(scope["decision"]), names=escape(" × ".join(scope["products"])),
         role=escape(scope["role"]), conditions=escape(scope["conditions"]),
         edition=escape(edition), summary=escape(summary), notes=escape(notes), nav="".join(nav),
-        findings="".join(parts),
+        findings="".join(parts), brief=brief_panel(scope), highlights="".join(highlights),
         excluded=escape("不含：" + excluded if excluded else ""),
         acceptance=escape(scope["acceptance"]))
