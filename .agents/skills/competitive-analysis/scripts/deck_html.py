@@ -4,7 +4,8 @@ import re
 from html import escape as esc
 from pathlib import Path
 
-from analysis_record import brief_lines, interpretations, design_details
+from analysis_record import brief_lines, interpretations, design_details, has_fields
+from design_plan import render_flow
 from report_html import image_index, image_url, source_label
 from ux_metrics import assess, criteria, require, rule
 
@@ -97,7 +98,7 @@ def evidence_pages(doc, row, index, originals):
         refs = [group[i] for group in groups.values() if i < len(group)]
         for j in range(0, len(refs), 2):
             cards = [evidence_view(r, doc["evidence"][r], index.get(r), originals,
-                                   doc.get("synthetic"), logs.get(r))
+                                   doc.get("synthetic"), logs.get(r, ""))
                      for r in refs[j:j+2]]
             yield '<div class="ca-grid">' + "".join(cards) + '</div>'
 
@@ -133,7 +134,40 @@ def metric_pages(doc, row):
         yield header + '<div class="ca-measures">' + "".join(blocks[i:i+per_page]) + '</div>'
 
 
-def build_deck(doc, images, summary, edition, notes, template, focus):
+def storyline(story, rows, default_order):
+    """The agent curates messages. Only original finding IDs can bring evidence into the deck."""
+    if story is None:
+        return {key: {} for key in default_order}
+    has_fields(story, "audience decision takeaway", "汇报提纲")
+    require(story.keys() == {"audience", "decision", "takeaway", "main"},
+            "提纲需要 audience、decision、takeaway、main")
+    require(isinstance(story["main"], list) and story["main"], "汇报主线不能为空")
+    chosen = {}
+    for item in story["main"]:
+        has_fields(item, "id headline relevance", "汇报主线")
+        key = item["id"]
+        require(item.keys() == {"id", "headline", "relevance"}, "每项仅填写 id、headline、relevance")
+        require(key in rows and key not in chosen, "汇报判断编号重复或不存在：" + key)
+        chosen[key] = item
+    return chosen
+
+
+def plan_pages(key, row, foot):
+    plan = row.get("design", {}).get("plan")
+    if not plan:
+        return
+    steps = plan["steps"]
+    for i in range(0, len(steps), 3):
+        title = "交互方案" if len(steps) <= 3 else f"交互方案 · {i+1}–{min(i+3, len(steps))}"
+        content = (f'<p class="ca-lead">{esc(plan["strategy"])}</p>'
+                   + render_flow(steps[i:i+3])
+                   + '<div class="ca-list">' + pairs([
+                       ("优先级", plan["priority"] + " · " + plan["reason"]),
+                       ("同时检查", plan["guardrail"])]) + '</div>')
+        yield slide("设计方案", title + " · " + row["task"], content, "设计示意 · 待验证 · " + foot, key)
+
+
+def build_deck(doc, images, summary, edition, notes, template, focus, story=None):
     head, tail = public_template(template)
     scope, rows = doc["scope"], doc["findings"]
     if "journey" in scope:
@@ -141,8 +175,10 @@ def build_deck(doc, images, summary, edition, notes, template, focus):
         order = list(profile(doc)["points"])
     else:
         order = list(rows)
-    selected = focus or order
-    require(len(set(selected)) == len(selected) and set(selected) <= rows.keys(), "汇报判断编号重复或不存在")
+    focus = focus or []
+    require(not (story is not None and (focus or summary)), "汇报提纲不能与另行选例或摘要混用")
+    require(len(set(focus)) == len(focus) and set(focus) <= rows.keys(), "汇报判断编号重复或不存在")
+    selected = storyline(story, rows, focus or order)
     index = image_index(doc["evidence"], images)
     require(index.keys() <= {r for row in rows.values() for r in row["refs"]}, "存在未引用的附图")
     originals = {}
@@ -154,50 +190,67 @@ def build_deck(doc, images, summary, edition, notes, template, focus):
         intro.append(("不含", "、".join(scope["exclude"])))
     if notes:
         intro.append(("证据与限制", notes))
-    lead = f'<p class="ca-lead">{esc(summary or scope["decision"])}</p>'
-    slides = [slide("分析范围", scope["decision"] if summary else "待决策事项",
-                    lead + '<div class="ca-list">' + pairs(intro) + '</div>', boundary)]
+    first = rows[next(iter(selected))]
+    prompt = story["decision"] if story else scope["decision"]
+    takeaway = story["takeaway"] if story else summary or first["claim"]
+    intro_line = [("汇报对象", story["audience"])] if story else []
+    intro_line.extend([("对照对象", " × ".join(scope["products"])),
+                       ("证据范围", "、".join(dict.fromkeys(rows[k]["status"] for k in selected)))])
+    if notes:
+        intro_line.append(("限制", notes))
+    slides = [slide("决策摘要", prompt, f'<p class="ca-lead">{esc(takeaway)}</p>'
+                    + '<div class="ca-list">' + pairs(intro_line) + '</div>', boundary)]
+    appendix = [slide("备查依据", "研究范围与判断标准",
+                      f'<p class="ca-lead">{esc(scope["decision"])}</p>'
+                      + '<div class="ca-list">' + pairs(intro) + '</div>', boundary)]
     if "brief" in scope:
         lines = brief_lines(scope)
         for i in range(0, len(lines), 5):
-            slides.append(slide("分析范围", "为何选择这些对标对象", '<div class="ca-list">' +
+            appendix.append(slide("备查依据", "为何选择这些对标对象", '<div class="ca-list">' +
                                 "".join(f'<p>{esc(x)}</p>' for x in lines[i:i+5]) + '</div>', boundary))
     findings, proposals = [], []
-    for key in selected:
+    for key, message in selected.items():
         row = rows[key]
         foot = f'{row["status"]} · {boundary}'
-        for panel in evidence_pages(doc, row, index, originals):
-            body = f'<p class="ca-lead">{esc(row["claim"])}</p>' + panel
-            if row.get("image_gap"):
-                body += f'<p>画面限制：{esc(row["image_gap"])}</p>'
-            findings.append(slide("关键差异", row["task"], body, foot, key))
+        panels = iter(evidence_pages(doc, row, index, originals))
+        claim = f'<p class="ca-claim">{esc(row["claim"])}</p>'
+        limits = [message.get("relevance", row["impact"])]
+        if row.get("image_gap"):
+            limits.append("画面限制：" + row["image_gap"])
+        if "crosscheck" in row and row["crosscheck"]["state"] in ("冲突", "不足", "单源"):
+            limits.append(row["crosscheck"]["state"] + "：" + row["crosscheck"]["note"])
+        findings.append(slide("关键发现", message.get("headline", row["task"]),
+                              claim + next(panels), " · ".join([*limits, foot]), key))
+        for panel in panels:
+            appendix.append(slide("备查依据", "补充证据 · " + row["task"], claim + panel, foot, key))
         for body in metric_pages(doc, row):
             label = "KEI 试评" if "rubric" in scope else "任务指标"
-            findings.append(slide("关键差异", row["task"] + " · " + label, body,
+            appendix.append(slide("备查依据", row["task"] + " · " + label, body,
                                   "任务支持度，不代表满意度或真实用时 · " + foot, key))
         if "layers" in row or "crosscheck" in row:
             body = f'<p class="ca-lead">{esc(row["impact"])}</p>'
-            findings.append(slide("关键差异", row["task"] + " · 差异解释", body +
+            appendix.append(slide("备查依据", row["task"] + " · 差异解释", body +
                                   '<div class="ca-list">' + pairs(interpretations(row)) + '</div>', foot, key))
+        proposals.extend(plan_pages(key, row, foot))
         info = [("影响", row["impact"]), ("适用条件", row["condition"]), ("备选", row["fallback"])]
         details = list(design_details(row))
         info.extend(details[:3])
         checks = [("验证方式", row["verify"]), *details[3:]]
         body = (f'<p class="ca-lead">{esc(row["advice"])}</p><div class="ca-grid">'
                 f'<div class="ca-list">{pairs(info)}</div><div class="ca-list">{pairs(checks)}</div></div>')
-        proposals.append(slide("设计建议", row["task"] + " · 建议与验证", body, "待验证建议 · " + foot, key))
-    first = len(slides) + 1
-    links = [("分析范围", "Scope", "业务问题与判断标准", "明确需要做的决策", 0),
-             ("关键差异", "Findings", "对照证据与任务表现", "识别影响任务的关键差异", first),
-             ("设计建议", "Recommendations", "适用条件与验证方式", "确定下一步如何验证", first + len(findings))]
+        proposals.append(slide("设计方案", row["task"] + " · 建议与验证", body, "待验证建议 · " + foot, key))
+    links = [("决策摘要", "Decision", "这次要决定什么", "建议与适用范围", 0),
+             ("关键发现", "Findings", "判断依据是什么", "关键任务与证据对照", 2),
+             ("设计方案", "Design", "具体怎么改", "建议、限制与验证方式", 2 + len(findings)),
+             ("备查依据", "Evidence", "如何复核", "研究范围与分析明细", 2 + len(findings) + len(proposals))]
     toc = "".join(f'<button class="directory-card" data-page="{i}"><span class="directory-no">0{n}</span>'
                   f'<span class="directory-name">{label}</span><span class="directory-en">{en}</span>'
                   f'<span class="directory-items"><span>{copy}</span></span>'
                   f'<span class="directory-note">{note}</span></button>'
                   for n, (label, en, copy, note, i) in enumerate(links, 1))
-    slides.insert(1, slide("分析范围", "目录", f'<div class="contents-directory contents-3">{toc}</div>', index=True))
+    slides.append(slide("决策摘要", "目录", f'<div class="contents-directory contents-4">{toc}</div>', index=True))
     bridge = Path(__file__).resolve().parents[1] / "assets/deck-bridge.html"
     extra = bridge.read_text(encoding="utf-8")
-    head = head.replace("汇报 PPT 模板", esc(scope["decision"]))
-    return (head + '<div id="deck">' + "".join(slides + findings + proposals) +
+    head = head.replace("汇报 PPT 模板", esc(prompt))
+    return (head + '<div id="deck">' + "".join(slides + findings + proposals + appendix) +
             '</div><div hidden>' + "".join(originals.values()) + '</div>' + extra + tail)

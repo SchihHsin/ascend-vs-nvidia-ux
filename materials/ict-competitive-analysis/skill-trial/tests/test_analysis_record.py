@@ -139,7 +139,8 @@ class AnalysisRecordTest(unittest.TestCase):
         html = build(self.doc, [], "", "")
         body = "".join(Page(html).texts)
         for value in (brief["basis"], brief["targets"]["乙"]["limit"], check["state"],
-                      check["note"], "结构层", layer["why"], "E1、E2", *design.values()):
+                      check["note"], "结构层", layer["why"], "E1、E2",
+                      *(v for v in design.values() if isinstance(v, str))):
             self.assertIn(value, body)
             if "<b>" in value:
                 self.assertNotIn(value, html)

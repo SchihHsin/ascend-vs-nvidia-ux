@@ -4,6 +4,7 @@ import json
 import re
 from pathlib import Path
 from analysis_record import brief_lines, validate_analysis, interpretations, design_details
+from design_plan import plan_lines
 
 
 def require(valid, message):
@@ -193,7 +194,7 @@ def render(doc):
     for key, v in doc["findings"].items():
         yield row(f'{key} {v["task"]}（{v["status"]}）{v["claim"]}', "、".join(v["refs"]),
                   v["impact"], f'{v["condition"]}：{v["advice"]}', v["fallback"], v["verify"])
-        for name, detail in (*interpretations(v), *design_details(v)):
+        for name, detail in (*interpretations(v), *design_details(v), *plan_lines(v)):
             yield row(name, detail, "", "", "", "")
         if "assessment" in v:
             from ux_metrics import assess
@@ -220,6 +221,7 @@ def main():
     parser.add_argument("--format", choices=("read", "deck"), help="滚动查阅（默认）或正式汇报")
     parser.add_argument("--deck-template", type=Path, help="指定公开版 report-ppt-skill 的原始模板")
     parser.add_argument("--focus", action="append", default=[], metavar="ID", help="汇报重点判断，可重复")
+    parser.add_argument("--story", type=Path, help="AI 根据受众、目的和研究记录整理的汇报提纲 JSON")
     parser.add_argument("--previous")
     parser.add_argument("--change", action="append", default=[], metavar="ID")
     parser.add_argument("--rescope", action="store_true")
@@ -241,9 +243,12 @@ def main():
             print("必看：" + "、".join(scope["tasks"]), "排除：" + ("、".join(scope["exclude"]) or "无"),
                   "验收：" + scope["acceptance"], sep="\n")
             return
-        require(args.html or not (args.format or args.deck_template or args.focus), "交付选项需要 --html")
-        require(args.format == "deck" or not (args.deck_template or args.focus),
-                "模板或重点判断仅用于 --format deck")
+        require(args.html or not (args.format or args.deck_template or args.focus or args.story),
+                "交付选项需要 --html")
+        require(args.format == "deck" or not (args.deck_template or args.focus or args.story),
+                "模板、重点判断或汇报提纲仅用于 --format deck")
+        require(not args.story or not (args.summary or args.focus),
+                "--story 已指定主张和选例，不能同时使用 --focus 或 --summary")
         doc = read(args.record)
         if args.approved_scope:
             check_scope(read_scope(args.approved_scope), doc["scope"])
@@ -257,8 +262,13 @@ def main():
             if args.format == "deck":
                 from deck_html import build_deck
                 require(args.deck_template, "请用 --deck-template 指定已核验的公开版汇报模板")
+                story = (json.loads(args.story.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
+                         if args.story else None)
+                require(not args.story or isinstance(story, dict), "汇报提纲需要一个对象")
                 page = build_deck(doc, args.image, args.summary, args.edition, args.notes,
-                                  args.deck_template, args.focus)
+                                  args.deck_template, args.focus, story)
+                if story:
+                    args.focus = [item["id"] for item in story["main"]]
             else:
                 from report_html import build
                 page = build(doc, args.image, args.summary, args.edition, args.notes)

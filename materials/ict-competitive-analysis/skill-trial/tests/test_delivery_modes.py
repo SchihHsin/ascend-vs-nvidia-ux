@@ -73,7 +73,8 @@ class DeliveryModes(unittest.TestCase):
             self.assertNotIn("data:image/", html)
             self.assertNotIn("KEI 试评", html)
             for text in [doc["scope"]["brief"]["signal"], self.row["crosscheck"]["note"],
-                         self.row["layers"]["结构层"]["why"], *self.row["design"].values(),
+                         self.row["layers"]["结构层"]["why"],
+                         *(v for v in self.row["design"].values() if isinstance(v, str)),
                          self.row["verify"]]:
                 self.assertIn(text, html)
 

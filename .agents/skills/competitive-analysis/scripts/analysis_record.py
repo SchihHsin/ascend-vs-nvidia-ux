@@ -1,6 +1,7 @@
 """Business alignment and traceability checks, shared by both delivery modes."""
 from ux_metrics import require, words, strings
 from rubric import DIMENSIONS
+from design_plan import validate_plan
 
 LEVELS = ("战略层", "范围层", "结构层", "框架层", "表现层")
 TARGETS = ("直接竞品", "替代方案", "业务流程", "设计做法", "行业规范", "自身现状")
@@ -69,6 +70,8 @@ def validate_analysis(key, row, evidence, scope):
                         for reading in readings.values()), key + name + " 请引用该指标各方依据，未知项不可解释分差")
     if full or "design" in row:
         has_fields(row.get("design"), "where borrow limit baseline signal", key + ".design")
+        if "plan" in row["design"]:
+            validate_plan(row["design"]["plan"], key + ".design.plan")
 
 
 def interpretations(row):

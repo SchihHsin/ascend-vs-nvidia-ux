@@ -12,7 +12,7 @@
 
 ```sh
 python3 -B "$SKILL/scripts/review.py" review.json --format read --html report-v1.html
-python3 -B "$SKILL/scripts/review.py" review.json --format deck --deck-template "$PUBLIC/assets/deck-template.html" --focus F2 --html briefing-v1.html
+python3 -B "$SKILL/scripts/review.py" review.json --format deck --deck-template "$PUBLIC/assets/deck-template.html" --story story.json --html briefing-v1.html
 ```
 
 `PUBLIC` 指上面的公开提交在独立缓存中的只读副本。无缓存时通过 GitHub 获取指定提交下所需文件或使用下面的命令（目标为空的新临时目录，不能指向个人 Skill）：
@@ -26,7 +26,13 @@ git -C "$PUBLIC" switch --detach a36cbff394ce616a306777108a9ec22089a59961
 
 ## 汇报取舍
 
-先写清听众要做的决定，选最能说明问题的判断 ID。用一次或多次 `--focus` 按指定顺序讲重点，其他判断与原图不嵌入；不指定才包含全部。摘要、边界和备注也要符合所选范围。操作和截图属于同一步时一起看；方案、前提、验证方式与依据一一对应。保留限制条件，不把假设说成实测。只做定性对比时不放评分页。
+由执行分析的 AI 根据已确认材料起草[提纲](../assets/story-example.json)，不要求业务方填表。先定 audience（听众）、decision（这次要作的决定）、takeaway（有边界的主张）。在 main 里按说服顺序选择判断，每项写 id、headline（换成听众能直接理解的一句话）、relevance（为何影响取舍）。不能删去会改变决策的反例，必要时将反例也选入 main。区分已观察的差异、推断和建议。
+
+例如，设计师按四个步骤核查端口；业务负责人只需要决定是否加“继续排查”入口。汇报选第二步，先提建议，再展示两边都只点一次却要从不同位置找入口，最后讨论交互方案与验证。不能据此声称用户更快。若换成技术评审，优先讲何时能唯一确定下一段、分支和缺测时如何处理，不能沿用同一套摘要。
+
+脚本核对编号，按“决策摘要 → 关键发现 → 设计方案 → 备查依据”组织。每项只在主线展示首组对照，按任务把最能说明问题的证据排在前面；操作记录通过按钮查看，其余引用、计分和解释在备查。未选项的详情和图片不打包。提纲与研究记录分存，脚本不能核实新措辞是否忠于原文，须逐项反查。纯定性比较不放评分页。
+
+`--story` 只用于翻页 HTML，不与 `--summary` 或 `--focus` 并用。沿用旧提纲时仍可重复传 `--focus` 按编号选例，不传则保留全部。只按编号筛选不能代替针对受众组织内容。
 
 适配器保留公开版模板的翻页、导航、三列缩略图总览、底部悬浮控件、全屏和页码定位。已有精调报告、原型或非任务型材料不适合记录格式时，直接按所选视觉 Skill 编排原件，不能把定制 HTML 覆盖为通用模板。
 

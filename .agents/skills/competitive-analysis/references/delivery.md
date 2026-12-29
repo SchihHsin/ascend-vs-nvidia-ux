@@ -8,6 +8,8 @@
 2. **证据关系**：每条判断写 `crosscheck: {state, note}`，说明材料能否互证及判断止于哪里。state 取单源、互补、交叉印证、冲突或不足。交叉印证时在每份直接证据上写 origin（原始来源组），同一操作和截帧、转载和原稿共享一个标识；每个对象至少两组，还须人工检查是否证明同一事实。跨对象的材料本身不能互证。同条件冲突或不足时判断仅能写假设或证据不足，受影响的指标填 unknown。
 3. **差异解释**：每条判断写 `layers`，键为所选体验层次，值含 refs 和 why，说明如何影响下一步，未实测时明确为假设。用分差解释时另列 metrics，例如 `"结构层":{"refs":["A2","B2"],"metrics":["continuity"],"why":"两边均点一次，但只有一边能沿用当前对象。" }`。指标名和双方实际引用都要与本步 assessment 一致，未知项不作分差解释。层次本身不打分。
 4. **方案转化**：每条判断写 `design` 对象，where 说明位置与触发时机，borrow 写可迁移做法，limit 写不可照搬的条件，baseline 与 signal 写对照基准和可观察行为。与既有 advice、condition、fallback、verify 配合；依据不足时写下一步怎么补查，不宣称方案已生效。
+   - 对有依据、准备讨论的具体方案，在 design 内写 plan：strategy（策略）、priority（先做什么）、reason（为什么）、guardrail（需防止什么误用）、steps（至少两步，每步含 state、action、feedback）。新方案不得写入走查记录或评分。旧记录无方案时不补造。
+   - 查阅版用 `#plan-F2` 直达 F2 的设计示意。汇报版按[汇报取舍](visualize.md#汇报取舍)另编提纲，不改研究记录。
 
 有已确认的预研究文件时，交付前用 `python3 -B "$SKILL/scripts/review.py" review.json --approved-scope scope.json` 对照业务决策、角色、条件、验收点、名单、任务、排除项和对标依据。此选项可与两种 HTML 导出合用。范围变化时先重新对齐，保留原文件；评分标准另用 `journey.py --plan` 对照原计划。脚本不判断业务授权是否真实。
 

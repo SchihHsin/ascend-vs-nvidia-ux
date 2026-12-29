@@ -5,6 +5,7 @@ from pathlib import Path
 from string import Template
 from urllib.parse import urlsplit
 from analysis_record import brief_lines, interpretations, design_details
+from design_plan import render_flow
 
 
 def image_url(path):
@@ -148,6 +149,17 @@ def analysis_panel(row):
     return f'<div class="interpretation">{content}</div>' if content else ""
 
 
+def proposed_plan(key, plan):
+    return f"""<div class="design-plan" id="plan-{key}">
+            <div class="plan-heading">
+              <span>设计示意 · 待验证</span>
+              <h3>{escape(plan["strategy"])}</h3>
+            </div>
+            <p>建议优先级：<b>{escape(plan["priority"])}</b>。{escape(plan["reason"])}</p>
+            {render_flow(plan["steps"])}
+          </div>"""
+
+
 def build(doc, images, summary, edition, notes=""):
     template = Path(__file__).resolve().parents[2] / "competitive-report-skill/assets/task-report.html"
     if not template.is_file():
@@ -181,6 +193,9 @@ def build(doc, images, summary, edition, notes=""):
         highlights.append(f'<a href="#finding-{key}"><span>{text["task"]} · {text["status"]}</span>'
                           f'<strong>{text["claim"]}</strong></a>')
         extra = [f'<p class="alt">{label}：{escape(value)}</p>' for label, value in design_details(row)]
+        plan = row.get("design", {}).get("plan")
+        if plan:
+            extra.append(f'<p class="alt">同时检查：{escape(plan["guardrail"])}</p>')
         refs = path_panel(doc, key, points[key]) if "journey" in scope else ""
         refs += comparison(row, evidence, index, embedded, scope["products"])
         if "assessment" in row:
@@ -193,6 +208,7 @@ def build(doc, images, summary, edition, notes=""):
           <p class="claim">{text['claim']}</p>
           {analysis_panel(row)}
           {refs}
+          {proposed_plan(key, plan) if plan else ""}
           <div class="decision">
             <div><h3>对用户的影响</h3><p>{text['impact']}</p></div>
             <div><h3>设计建议</h3>{''.join(extra[:1])}<p><strong>{text['advice']}</strong></p>
