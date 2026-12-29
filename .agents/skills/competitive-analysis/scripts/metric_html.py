@@ -1,6 +1,7 @@
 """Render a finding's validated observations next to the evidence."""
 from html import escape as esc
 
+from rubric import TASK_VERSION
 from ux_metrics import assess, criteria, MIN_ITEMS, rule
 
 
@@ -57,9 +58,13 @@ def score_panel(doc, finding, key=None, result=None):
     heading = "任务指标"
     if "rubric" in doc["scope"]:
         heading = "关键体验指标（KEI）· 维度评分"
-        summary = (f"至少 {MIN_ITEMS} 个维度且全部可比才计算触点分。本次不汇总。"
-                   if totals is None else "触点分（维度等权）：" + "　".join(
-                       f"{esc(p)} {n:.1f}" for p, n in totals.items()) + "。")
+        if totals is not None:
+            summary = "触点分（维度等权）：" + "　".join(
+                f"{esc(p)} {n:.1f}" for p, n in totals.items()) + "。"
+        elif version == TASK_VERSION:
+            summary = "有计划内维度缺少共同证据，不计算触点分。"
+        else:
+            summary = f"至少 {MIN_ITEMS} 个维度且全部可比才计算触点分。本次不汇总。"
     lines = []
     for mid, row in result["results"].items():
         spec = catalog[mid]

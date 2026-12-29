@@ -230,7 +230,7 @@ def build_deck(doc, images, summary, edition, notes, template, focus, story=None
         if "layers" in row or "crosscheck" in row:
             body = f'<p class="ca-lead">{esc(row["impact"])}</p>'
             appendix.append(slide("备查依据", row["task"] + " · 差异解释", body +
-                                  '<div class="ca-list">' + pairs(interpretations(row)) + '</div>', foot, key))
+                                  '<div class="ca-list">' + pairs(interpretations(row, scope)) + '</div>', foot, key))
         proposals.extend(plan_pages(key, row, foot))
         info = [("影响", row["impact"]), ("适用条件", row["condition"]), ("备选", row["fallback"])]
         details = list(design_details(row))

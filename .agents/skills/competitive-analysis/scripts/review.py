@@ -194,7 +194,7 @@ def render(doc):
     for key, v in doc["findings"].items():
         yield row(f'{key} {v["task"]}（{v["status"]}）{v["claim"]}', "、".join(v["refs"]),
                   v["impact"], f'{v["condition"]}：{v["advice"]}', v["fallback"], v["verify"])
-        for name, detail in (*interpretations(v), *design_details(v), *plan_lines(v)):
+        for name, detail in (*interpretations(v, s), *design_details(v), *plan_lines(v)):
             yield row(name, detail, "", "", "", "")
         if "assessment" in v:
             from ux_metrics import assess

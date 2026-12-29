@@ -78,13 +78,16 @@ def validate_analysis(key, row, evidence, scope):
                         key + " 的示例图必须来自本项引用的截图或抽帧")
 
 
-def interpretations(row):
+def interpretations(row, scope):
     """Readable labels; values are plain text, never trusted HTML."""
     if "crosscheck" in row:
         check = row["crosscheck"]
         yield "来源核对 · " + check["state"], check["note"]
+    step = row.get("assessment", {}).get("step")
+    checks = scope.get("rubric", {}).get("steps", {}).get(step, {}).get("checks", {})
     for name, layer in row.get("layers", {}).items():
-        labels = [DIMENSIONS.get(m, {}).get("name", m) for m in layer.get("metrics", [])]
+        labels = [checks.get(m, {}).get("dimension") or DIMENSIONS.get(m, {}).get("name", m)
+                  for m in layer.get("metrics", [])]
         title = " · ".join([name, *labels])
         yield title, layer["why"] + "（" + "、".join(layer["refs"]) + "）"
 

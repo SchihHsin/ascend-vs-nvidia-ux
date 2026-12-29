@@ -114,13 +114,15 @@ def criteria(doc, finding):
     """新旅程使用任务自带的口径，历史记录仍使用原版指标库。"""
     plan = finding["assessment"]
     if "rubric" in doc["scope"]:
-        from rubric import VERSION as method, specs
+        from rubric import TASK_VERSION, VERSION as method, specs
+        rubric = doc["scope"]["rubric"]
         require(isinstance(plan, dict) and plan.keys() == {"version", "step", "condition", "metrics"}
-                and plan["version"] == method and words(plan["step"]) and words(plan["condition"]),
-                "v0.2 需指定步骤、共同条件及逐维度结果")
-        step = doc["scope"]["rubric"]["steps"].get(plan["step"])
+                and plan["version"] in (method, TASK_VERSION) and plan["version"] == rubric["version"]
+                and words(plan["step"]) and words(plan["condition"]),
+                "评分版本须与计划一致，并指定步骤、共同条件及逐维度结果")
+        step = rubric["steps"].get(plan["step"])
         require(step and step["task"] == finding["task"], "判断与计划不一致")
-        definitions = specs(step)
+        definitions = specs(step, rubric["version"])
         require(isinstance(plan["metrics"], dict) and plan["metrics"]
                 and plan["metrics"].keys() == definitions.keys(), "不得增删已定维度，缺证据请记未知")
         return definitions
@@ -137,6 +139,7 @@ def criteria(doc, finding):
 
 def assess(doc, finding):
     """检查一条判断。只对全部适用项均有共同证据的任务作等权汇总。"""
+    from rubric import TASK_VERSION
     specs = criteria(doc, finding)
     rows = finding["assessment"]["metrics"]
     products = doc["scope"]["products"]
@@ -154,7 +157,8 @@ def assess(doc, finding):
         if all(v["score"] is not None for v in result.values()):
             common += 1
     totals = None
-    if common == len(results) and common >= MIN_ITEMS:
+    minimum = 1 if finding["assessment"]["version"] == TASK_VERSION else MIN_ITEMS
+    if common == len(results) and common >= minimum:
         totals = {p: sum(r[p]["score"] for r in results.values()) / common for p in products}
     return dict(common=common, applicable=len(results), results=results, excluded=excluded, totals=totals)
 

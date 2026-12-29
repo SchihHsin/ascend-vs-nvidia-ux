@@ -1,6 +1,7 @@
 """Render the journey, child paths and heatmap from the same checked observations."""
 from html import escape as esc
 
+from flow_html import legend, notes, stage_actions
 from journey import flow_paths, profile
 
 COLORS = ("#5656C4", "#157A88", "#3a5dad", "#9152a0", "#866013")
@@ -17,7 +18,7 @@ def scores(totals, products):
     return "".join(f"<span>{esc(p)} {num(totals[p])}</span>" for p in products)
 
 
-def curve(stages, products):
+def curve(stages, products, *, kei=False):
     """Only draw adjacent known points. Use a fixed 0–100 scale, never a mood estimate."""
     n = sum(len(s["touchpoints"]) for s in stages)
     series = []
@@ -27,14 +28,21 @@ def curve(stages, products):
     legend = '<div class="jrn-legend">' + "".join(series) + '</div>'
     if not any(s["totals"] for s in stages):
         return '<div class="jrn-empty">没有可汇总的阶段分。下方热力图列出可比的单项分和证据缺口。</div>'
-    lines, labels = [], []
+    lines, labels, numbers = [], [], []
     start = last_x = 0
     for j, s in enumerate(stages):
         span = len(s["touchpoints"])
         x = (start + span / 2) * 100 / n
         start += span
+        if kei:
+            values = "".join(f'<a href="#kei-stage-{j}" style="color:{COLORS[i % len(COLORS)]}" '
+                             f'aria-label="{esc(p)} · {esc(s["name"])} · {num(s["totals"][p])} 分">'
+                             f'{esc(p) if len(products)>2 else ""} {num(s["totals"][p])} 分</a>'
+                             for i, p in enumerate(products)) if s["totals"] else "未汇总"
+            numbers.append(f'<div style="grid-column:span {span}">{values}</div>')
         if not s["totals"]:
-            labels.append(f'<span class="jrn-unknown" style="left:{x}%">未汇总</span>')
+            if not kei:
+                labels.append(f'<span class="jrn-unknown" style="left:{x}%">未汇总</span>')
             continue
         for i, p in enumerate(products):
             color = COLORS[i % len(COLORS)]
@@ -48,10 +56,49 @@ def curve(stages, products):
             labels.append(f'<i class="jrn-dot" style="top:{y}%;left:{x}%;background:{color};'
                           f'width:{14 if i%2==0 else 8}px" title="{esc(p)} · {num(v)}"></i>')
         last_x = x
+    values = f'<div class="jrn-values">{"".join(numbers)}</div>' if kei else ""
     return (f'{legend}<div class="jrn-plot"><div class="jrn-scale">'
             '<span>100</span><span>50</span><span>0</span></div>'
             f'<svg width="100%" height="100%" aria-hidden="true">{"".join(lines)}</svg>'
-            f'{"".join(labels)}</div>')
+            f'{"".join(labels)}</div>{values}')
+
+
+def kei_summary(plan, result):
+    """Only fully scored main stages contribute; never present coverage as a score."""
+    model = plan["model"]
+    stages = result["stages"]
+    scored = sum(s["totals"] is not None for s in stages)
+    if result["totals"]:
+        values = "".join(f'<a href="#kei-proof" style="color:{COLORS[i % len(COLORS)]}">{esc(p)} '
+                         f'<strong>{num(v)}</strong> 分</a>'
+                         for i, (p, v) in enumerate(result["totals"].items()))
+        message = f'<div class="jrn-totals"><b>本次任务 KEI 总分</b>{values}</div>'
+        detail = "主线阶段等权，贯穿项单列。分数表示对本次任务的支持程度，不代表满意度。"
+    else:
+        message = ""
+        detail = f'主线 {len(stages)} 个阶段中 {scored} 个可汇总，不计算整程总分。'
+    return (f'<div class="jrn-summary">{message}<p><b>{esc(model["name"])}</b> · '
+            f'{esc(model["reason"])}</p><small>{detail}</small></div>')
+
+
+def kei_proof(doc, result):
+    """Give aggregate links a short, navigable breakdown in the existing appendix."""
+    if "totals" not in result or not any(s["totals"] for s in result["stages"]):
+        return ""
+    products = doc["scope"]["products"]
+    parts = ['<section class="reference kei-proof" id="kei-proof"><header><h3>KEI 计分依据</h3>'
+             '<a href="#journey">返回旅程 ↑</a></header>'
+             '<p>各步按维度等权，阶段按步骤等权，整程按主线阶段等权。缺测不计零，也不补算均值。</p>']
+    for j, stage in enumerate(result["stages"]):
+        links = []
+        for key in stage["touchpoints"]:
+            point = result["points"][key]
+            anchor = "score" if point["applicable"] else "finding"
+            links.append(f'<a href="#{anchor}-{key}">{esc(doc["findings"][key]["task"])} ↘</a>'
+                         f' {scores(point["totals"], products)}')
+        parts.append(f'<div id="kei-stage-{j}"><b>{esc(stage["name"])} · {scores(stage["totals"], products)}</b>'
+                     f'<p>{"<br>".join(links)}</p></div>')
+    return "".join(parts) + '</section>'
 
 
 def task_summary(doc, result):
@@ -131,18 +178,18 @@ def stage_map(doc, result, images, assessments):
         for i, p in enumerate(products):
             add(f'<span style="color:{COLORS[i % len(COLORS)]}">{esc(p)}</span>', "screen",
                 [screen(doc, key, p, images) for key in keys])
-    paths = [flow_paths(stage) for stage in stages]
     # Keep one shared row for existing records. If any stage branches, line up
     # each product across all stages, including the shared portions of its path.
-    separate = any(None not in group for group in paths)
-    for i, p in enumerate(products if separate else [None]):
+    lanes = products if any(None not in flow_paths(s) for s in stages) else [None]
+    actions = [stage_actions(doc, s, j, images, lanes) for j, s in enumerate(stages)]
+    for i, p in enumerate(lanes):
         label = "用户行为"
         if p is not None:
             label += f'<br><span style="color:{COLORS[i % len(COLORS)]}">{esc(p)}</span>'
-        add(label, "fc", [
-            '<div class="jrn-flow">' + '<span class="jrn-arr">↓</span>'.join(
-                f'<div class="jrn-node">{esc(x)}</div>' for x in group[p if p in group else None]) + '</div>'
-            for group in paths], True)
+        add(label, "fc", [column[i] for column in actions], True)
+    if "totals" in result and any(s["totals"] for s in result["stages"]):
+        rows.append('<div class="jrn-grid"><b class="jrn-rl">KEI 阶段分</b><div class="jrn-ec">'
+                    + curve(result["stages"], products, kei=True) + '</div></div>')
     if modern and any(k in assessments for k in keys):
         for i, p in enumerate(products):
             add(f'KEI<br><span style="color:{COLORS[i % len(COLORS)]}">{esc(p)}</span>', "checks",
@@ -152,9 +199,11 @@ def stage_map(doc, result, images, assessments):
         # The legacy plot has one point per stage, even when their touchpoint counts differ.
         rows.append('<div class="jrn-grid"><b class="jrn-rl">任务支持度</b><div class="jrn-ec">'
                     + curve(result["stages"], products) + '</div></div>')
-    add("痛点", "pc", [esc(s["pain"]) for s in stages], True)
-    add("机会点", "oc", [esc(s["opportunity"]) for s in stages], True)
-    return (f'<div class="jrn-scroll" tabindex="0" aria-label="按步骤横向浏览">'
+    add("痛点", "pc", [notes(s["pain"], "痛点") for s in stages], True)
+    add("机会点", "oc", [notes(s["opportunity"], "机会点") for s in stages], True)
+    key = legend() if any(isinstance(a, dict) for s in stages
+                          for path in flow_paths(s).values() for a in path) else ""
+    return (f'{key}<div class="jrn-scroll" tabindex="0" aria-label="按步骤横向浏览">'
             f'<div class="jrn-wrap" style="--jc:{len(keys)}">{"".join(rows)}</div></div>')
 
 
@@ -200,7 +249,12 @@ def overview(doc, images, assessments):
     plan = doc["scope"].get("rubric")
     goal = f'<p class="jrn-info">{esc(plan["goal"])}</p>' if plan else ""
     note = matrix = summary = ""
-    if assessments:
+    if "totals" in result:
+        summary = kei_summary(plan, result)
+        if assessments:
+            note = ('各阶段按本步任务选择指标，分差请对照同一步的证据。'
+                    '点击读数查看判定依据，未知不计零分。')
+    elif assessments:
         if plan:
             summary = f'<div id="heatmap">{task_summary(doc, result)}</div>'
             note = ('KEI 试评：每项显示满足数 / 检查数，操作数单列。'
@@ -213,9 +267,13 @@ def overview(doc, images, assessments):
         links = "　".join(f'<a href="#finding-{k}">{esc(doc["findings"][k]["task"])} ↘</a>'
                          for k in result["cross"])
         note += f' 贯穿项单列：{links}'
+    if plan:
+        for step in plan["steps"].values():
+            if "qualitativeReason" in step:
+                note += f' 「{esc(step["task"])}」仅定性：{esc(step["qualitativeReason"])}'
     return (f'<section id="journey"><header><h2>用户旅程</h2><small>{len(result["stages"])} 个阶段 · '
             f'{n} 个主线触点</small></header>{goal}{summary}{stage_map(doc, result, images, assessments)}'
-            f'<p class="jrn-info">{note}</p></section>{matrix}'), result["points"]
+            f'<p class="jrn-info">{note}</p></section>{matrix}'), result
 
 
 def path_panel(doc, key, point):

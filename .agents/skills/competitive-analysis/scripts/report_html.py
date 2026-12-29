@@ -164,9 +164,9 @@ def brief_panel(scope):
     return f'<section class="brief"><h2>对标依据与边界</h2>{body}</section>'
 
 
-def analysis_panel(row):
+def analysis_panel(row, scope):
     content = "".join(f"<p><b>{escape(label)}</b>　{escape(value)}</p>"
-                      for label, value in interpretations(row))
+                      for label, value in interpretations(row, scope))
     return f'<div class="interpretation">{content}</div>' if content else ""
 
 
@@ -212,18 +212,25 @@ def build(doc, images, summary, edition, notes=""):
     nav, parts, highlights, ideas, proof = [], [], [], [], []
     assessments = {k: assess(doc, row) for k, row in doc["findings"].items() if "assessment" in row}
     styles = template.with_name("metrics.css").read_text(encoding="utf-8") if assessments else ""
-    proposal_js = ""
+    interactions = []
     order = doc["findings"]
     children = {}
     if "journey" in scope:
-        from journey_html import overview, path_panel
-        intro, points = overview(doc, index, assessments)
+        from journey_html import overview, path_panel, kei_proof
+        intro, profile = overview(doc, index, assessments)
+        points = profile["points"]
+        breakdown = kei_proof(doc, profile)
+        if breakdown:
+            proof.append(breakdown)
         order = points
         parts.append(intro)
         nav.append('<a href="#journey">用户旅程</a>')
         if assessments and "rubric" not in scope:
             nav.append('<a href="#heatmap">触点热力图</a>')
         styles += template.with_name("journey.css").read_text(encoding="utf-8")
+        if ' data-walk="' in intro:
+            styles += template.with_name("walk.css").read_text(encoding="utf-8")
+            interactions.append(template.with_name("walk.js").read_text(encoding="utf-8"))
         for i, stage in enumerate(scope["journey"]["stages"], 1):
             if len(stage["touchpoints"]) > 1:
                 children[stage["touchpoints"][0]] = f' id="child-{i}"'
@@ -273,20 +280,20 @@ def build(doc, images, summary, edition, notes=""):
           <p class="claim"><b>对比发现</b>　{text['claim']}</p>
           {f'<a class="try" href="#plan-{key}">{link} ↓</a>' if plan else ""}
           {refs}
-          {analysis_panel(row)}
+          {analysis_panel(row, scope)}
           {decision}
         </section>""")
     if ideas:
         nav.append('<a href="#ideas">设计建议</a>')
         parts.append(f'<section id="ideas"><h2>设计建议</h2>{"".join(ideas)}</section>')
         styles += template.with_name("proposal.css").read_text(encoding="utf-8")
-        proposal_js = template.with_name("proposal.js").read_text(encoding="utf-8")
+        interactions.append(template.with_name("proposal.js").read_text(encoding="utf-8"))
     if proof:
         name = "评分依据与走查记录" if assessments else "走查记录"
         parts.append(f'<details class="appendix"><summary>{name}</summary>{"".join(proof)}</details>')
     excluded = "、".join(scope["exclude"])
     return Template(template.read_text(encoding="utf-8")).substitute(
-        metric_styles=styles, proposal_js=proposal_js,
+        metric_styles=styles, proposal_js="\n".join(interactions),
         title=escape(scope["decision"]), names=escape(" × ".join(scope["products"])),
         role=escape(scope["role"]), conditions=escape(scope["conditions"]),
         edition=escape(edition), summary=escape(summary), notes=escape(notes), nav="".join(nav),

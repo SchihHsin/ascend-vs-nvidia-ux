@@ -1,10 +1,14 @@
 """生成角色走查计划；校验逐触点证据并计算旅程剖面。"""
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
+from rubric import TASK_VERSION
 from ux_metrics import DOMAINS, assess, library, require, strings, words
+
+ACTION_TYPES = {"查阅": "read", "选择": "pick", "改道": "turn", "回退": "back", "受阻": "stop"}
 
 
 def plan(domain):
@@ -94,6 +98,52 @@ def flow_paths(stage):
     return flow if isinstance(flow, dict) else {None: flow}
 
 
+def check_actions(doc, stage):
+    """Stage notes and display actions never enter the scoring data."""
+    paths = flow_paths(stage)
+    label = stage["name"] + " 的 flow"
+    require(paths.keys() == {None} or paths.keys() == set(doc["scope"]["products"]),
+            label + " 需给出共用路径或按全部产品分别列出行为")
+    refs = {ref for key in stage["touchpoints"] for ref in doc["findings"][key]["refs"]}
+    for product, actions in paths.items():
+        require(isinstance(actions, list) and actions, label + " 需有用户行为")
+        for action in actions:
+            if words(action):
+                continue  # Legacy text has no inferred interaction type or screenshot.
+            require(isinstance(action, dict) and action.keys() <= {"text", "kind", "focus", "frames"}
+                    and words(action.get("text")) and words(action.get("kind"))
+                    and action["kind"] in ACTION_TYPES, label + " 需要动作文字及有效类型")
+            if "focus" in action:
+                require(words(action["focus"]) and action["focus"] in action["text"],
+                        label + " 高亮文字必须是动作原文的一部分")
+            frames = action.get("frames", [])
+            require(isinstance(frames, list), label + " 的 frames 应为画面列表")
+            for frame in frames:
+                require(isinstance(frame, dict) and frame.keys() <= {"ref", "note", "box", "crop", "opens", "previousBox"}
+                        and words(frame.get("ref")) and frame["ref"] in refs,
+                        label + " 的画面需引用本阶段证据")
+                item = doc["evidence"][frame["ref"]]
+                require(product is None or item["product"] == product, label + " 不可引用其他产品的画面")
+                require(item["kind"] in ("截图", "抽帧", "实操", "视频"), label + " 需要真实画面依据")
+                if "note" in frame:
+                    require(words(frame["note"]), label + " 画面说明不能为空")
+                if "opens" in frame:
+                    require(type(frame["opens"]) is bool and "box" in frame, label + " 标明入口时需给出位置框")
+                if "previousBox" in frame:
+                    require("box" in frame and action["kind"] in ("回退", "改道"), label + " 仅在改选时标出原入口")
+                for field in ("crop", "box", "previousBox"):
+                    if field in frame:
+                        rect = frame[field]
+                        require(isinstance(rect, list) and len(rect) == 4
+                                and all(type(x) in (int, float) and 0 <= x < math.inf for x in rect)
+                                and min(rect[2:]) > 0, label + " 坐标需为 [左,上,宽,高]")
+                        if field != "crop" and "crop" in frame:
+                            x, y, w, h = rect
+                            l, t, width, height = frame["crop"]
+                            require(x >= l and y >= t and x+w <= l+width and y+h <= t+height,
+                                    label + " 标注框必须位于展示区域内")
+
+
 def check_flow_depth(doc):
     """非阻断复核提醒，不能按节点数推断证据完整性或操作次数。"""
     short = []
@@ -117,16 +167,16 @@ def profile(doc):
     cross = route.get("cross", [])
     require(strings(cross), "贯穿触点需列出编号")
     for s in route["stages"]:
-        require(isinstance(s, dict) and all(words(s.get(k)) for k in ("name", "pain", "opportunity"))
-                and strings(s.get("touchpoints")) and s["touchpoints"], "阶段需有名称、痛点、机会点和触点")
-        paths = flow_paths(s)
-        require((paths.keys() == {None} or paths.keys() == set(scope["products"]))
-                and all(strings(actions) and actions for actions in paths.values()),
-                s["name"] + " 的 flow 需给出非空的用户行为列表，或按全部产品分别列出行为")
+        require(isinstance(s, dict) and words(s.get("name"))
+                and strings(s.get("touchpoints")) and s["touchpoints"], "阶段需有名称和触点")
+        for field in ("pain", "opportunity"):
+            value = s.get(field)
+            require(words(value) or strings(value), f'{s["name"]} 的 {field} 需为文字或分条列表')
         keys = s["touchpoints"]
         for key in keys:
             require(key in doc["findings"] and key not in points, "未知或重复触点：" + key)
             points[key] = walk_point(doc, key, route.get("domain"), previous)
+        check_actions(doc, s)
         scored = [points[k]["totals"] for k in keys if points[k]["totals"] is not None]
         totals = None
         if len(scored) == len(keys):
@@ -138,7 +188,13 @@ def profile(doc):
     require(points.keys() == doc["findings"].keys(), "请让每个判断都归属一个触点")
     if "order" in scope.get("rubric", {}):
         require(scope["rubric"]["order"] == list(points), "实际顺序与已确认计划不一致")
-    return dict(stages=stages, points=points, cross=cross)
+    result = dict(stages=stages, points=points, cross=cross)
+    if scope.get("rubric", {}).get("version") == TASK_VERSION:
+        result["totals"] = None
+        if all(s["totals"] for s in stages):
+            result["totals"] = {p: sum(s["totals"][p] for s in stages) / len(stages)
+                                for p in scope["products"]}
+    return result
 
 
 if __name__ == "__main__":

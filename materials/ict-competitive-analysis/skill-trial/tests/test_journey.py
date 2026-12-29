@@ -1,8 +1,11 @@
 """旅程的连续性、证据边界和分层复算。所有记录合成于内存，不是产品实测。"""
 from copy import deepcopy
 from contextlib import redirect_stderr
+from html import unescape
 from io import StringIO
+import json
 from pathlib import Path
+import re
 import sys
 import unittest
 
@@ -105,6 +108,54 @@ class JourneyTest(unittest.TestCase):
             with self.subTest(flow=flow), self.assertRaisesRegex(ValueError, "flow"):
                 self.stages[0]["flow"] = flow
                 review.validate(self.doc)
+
+    def test_notes_grow_independently_and_no_finding_is_not_fabricated(self):
+        baseline = self.result()
+        stage = self.stages[0]
+        stage["pain"] = [f"第 {i} 个 <问题>" for i in range(5)]
+        stage["opportunity"] = ["明确方向", "记录端口"]
+        self.stages[1]["opportunity"] = []
+        self.assertEqual(baseline, self.result())
+        page = build(self.doc, [], "", "")
+        self.assertEqual(page.count("个 &lt;问题&gt;</li>"), 5)
+        self.assertIn("<li>明确方向</li><li>记录端口</li>", page)
+        self.assertIn("暂无可确认的机会点", page)
+        for malformed in (None, " ", ["a", " "], [42], {"a": "b"}):
+            stage["pain"] = malformed
+            with self.assertRaises(ValueError):
+                self.result()
+
+    def test_walk_metadata_uses_only_authorized_images_without_changing_scores(self):
+        from journey_html import stage_map
+        baseline = self.result()
+        self.stages[0]["flow"] = {
+            "A": [dict(text="返回 <列表>", kind="回退", focus="返回",
+                       frames=[dict(ref="A1S", note='"><input>', box=[1, 2, 5, 7], crop=[0, 0, 12, 10.5]),
+                               dict(ref="A2S")])],
+            "B": ["打开设备", dict(text="选端口", kind="选择", frames=[dict(ref="B2S")])]}
+        result = self.result()
+        self.assertEqual(baseline, result)
+        self.assertNotIn("data-walk=", stage_map(self.doc, result, {}, {}))
+        page = stage_map(self.doc, result, {"A1S": (1, None), "B2S": (2, None)}, {})
+        self.assertIn("<strong>返回</strong> &lt;列表&gt;", page)
+        self.assertNotIn("<input>", page)
+        config, = re.findall('data-walk="([^"]+)"', page)
+        paths = json.loads(unescape(config))["paths"]
+        self.assertEqual([[(f["ref"], f["target"]) for f in p["frames"]] for p in paths],
+                         [[("A1S", "finding-F1")], [("B2S", "finding-F2")]])
+        self.assertEqual(page.count('aria-haspopup="dialog"'), 4)
+
+    def test_frame_validation_rejects_wrong_product_stage_or_geometry(self):
+        for ref in ("B1S", "A3S", "wrong"):
+            self.stages[0]["flow"] = {"A": [dict(text="选择", kind="选择", frames=[dict(ref=ref)])],
+                                      "B": ["打开"]}
+            with self.assertRaises(ValueError):
+                self.result()
+        for frame in (dict(box=[0, 0, 3, 4], crop=[0, 0, 2, 4]), dict(box=[0, 0, True, 3]),
+                      dict(opens=True), dict(box=[0, 0, 1, 2], previousBox=[0, 2, 1, 1])):
+            self.stages[0]["flow"] = [dict(text="打开", kind="选择", frames=[dict(ref="A1S", **frame)])]
+            with self.assertRaises(ValueError):
+                self.result()
 
     def test_ordered_cards_match_stages_and_curve_with_drill_down(self):
         self.findings["F2"]["walk"]["paths"] = {"B": ["B2"], "A": ["A2"]}
