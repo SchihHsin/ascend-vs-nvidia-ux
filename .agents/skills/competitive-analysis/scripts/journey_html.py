@@ -74,6 +74,9 @@ def kei_summary(plan, result):
                          for i, (p, v) in enumerate(result["totals"].items()))
         message = f'<div class="jrn-totals"><b>本次任务 KEI 总分</b>{values}</div>'
         detail = "主线阶段等权，贯穿项单列。分数表示对本次任务的支持程度，不代表满意度。"
+        totals = result["totals"].values()
+        if len(totals) > 1 and len({num(v) for v in totals}) == 1:
+            detail += " 总分相同，不能据此判断优劣或优先级。"
     else:
         message = ""
         detail = f'主线 {len(stages)} 个阶段中 {scored} 个可汇总，不计算整程总分。'

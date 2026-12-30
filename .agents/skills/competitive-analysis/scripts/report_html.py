@@ -146,7 +146,7 @@ def comparison(doc, key, evidence, images, embedded, assessment):
     path_ids = {k for ids in row.get("walk", {}).get("paths", {}).values() for k in ids}
     # Interleave equivalent frames in reading order, including on phones. Never
     # pair a later document or a walk log with the other side's extra screenshot.
-    groups = [{p: [] for p in products} for _ in range(2)]
+    groups = {}
     for ref in row["refs"]:
         item = evidence[ref]
         if (item["kind"] == "文档" and ref not in images and "image_gap" not in item
@@ -154,9 +154,16 @@ def comparison(doc, key, evidence, images, embedded, assessment):
             documents.append(observation(ref, item, images, embedded))
         else:
             visual = ref in images or item["kind"] in ("截图", "抽帧")
-            groups[0 if visual else 1][item["product"]].append(ref)
+            # Different states must not face each other just because they were
+            # uploaded in that order. Preserve the legacy grouping without unit.
+            unit = item.get("unit", "")
+            if not isinstance(unit, str):
+                raise ValueError(f"{ref} 的 unit 需要文字")
+            group = (not visual, unit.strip())
+            groups.setdefault(group, {p: [] for p in products})[item["product"]].append(ref)
     scored = set()
-    for columns in groups:
+    for group in sorted(groups, key=lambda g: g[0]):
+        columns = groups[group]
         if not any(columns.values()):
             continue
         for i in range(max(map(len, columns.values()))):

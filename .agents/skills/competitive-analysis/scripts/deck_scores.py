@@ -149,8 +149,11 @@ def score_slides(doc, selected, profile, slide, boundary) -> list[str]:
             blocks = []
             if total:
                 values = [total[p] for p in group]
+                note = "按主线阶段等权平均，阶段内各步骤等权。"
+                if len(total) > 1 and len({f"{v:.1f}" for v in total.values()}) == 1:
+                    note = "总分相同，不据此排序。主线阶段等权。"
                 blocks.append(("整程总分", "主线阶段等权", [("任务支持度", difference(values), values,
-                               "按主线阶段等权平均，阶段内各步骤等权。", True)], True))
+                               note, True)], True))
             for key, data in measured.items():
                 finding = findings[key]
                 rows = list(comparison(criteria(doc, finding), data, group))

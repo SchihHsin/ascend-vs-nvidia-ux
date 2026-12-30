@@ -32,6 +32,33 @@ def validate_plan(plan, label):
         check_fields(demo, f"{label}.demo")
 
 
+def check_demos(doc):
+    """Opt-in check for new, validated reviews; legacy step previews are not demos."""
+    def visible(text):
+        return " ".join(text.split())
+
+    groups = {}
+    for key, row in doc["findings"].items():
+        plan = row.get("design", {}).get("plan", {})
+        if "demo" not in plan:
+            continue
+        defaults = plan["demo"].get("fields", {})
+        cases = set()
+        for step in plan["steps"]:
+            # Match proposal.js: each branch starts from the same initial fields.
+            fields = {**defaults, **step.get("fields", {})}
+            values = tuple(sorted((visible(k), visible(v)) for k, v in fields.items()))
+            result = visible(step.get("result", step["feedback"]))
+            outcome = (result, visible(step["feedback"]), values)
+            cases.add((visible(step.get("button", step["action"])), outcome))
+        require(len({outcome for _, outcome in cases}) > 1,
+                f"{key} 的 Demo 所有操作都给出相同结果、反馈和字段，请展示不同操作后的实际变化，或移除示意。")
+        groups.setdefault(frozenset(cases), []).append(key)
+    for keys in groups.values():
+        require(len(keys) == 1,
+                f"{'、'.join(keys)} 的 Demo 交互重复，请只保留一个主方案，或展示各自不同的操作与反馈。")
+
+
 def plan_lines(row):
     """Plain-text review preview. Never imply the task has been executed."""
     plan = row.get("design", {}).get("plan")

@@ -186,6 +186,8 @@ def score_line(doc, keys, journey):
     result = "不计算整程总分"
     if totals:
         result = "整程总分：" + "　".join(f"{p} {v:.1f}" for p, v in totals.items())
+        if len(totals) > 1 and len({f"{v:.1f}" for v in totals.values()}) == 1:
+            result += "（同分，不据此排序）"
     elif scored < len(main):
         result += "（部分步骤未达到计分条件）"
     return f'<p class="ca-reading">任务支持度 · 所选主线 {scored}/{len(main)} 步可计分。{esc(result)}</p>'

@@ -245,6 +245,7 @@ def main():
     parser.add_argument("record")
     parser.add_argument("--product", action="store_true", help="选例前只生成我方产品预研究页，需指定 --html")
     parser.add_argument("--brief", action="store_true", help="取证前仅检查 scope 和预研究对标依据")
+    parser.add_argument("--preflight", action="store_true", help="交付前核对对照层级、配图、评分用途和重复示意")
     parser.add_argument("--approved-scope", type=Path, help="核对已确认的预研究范围文件")
     parser.add_argument("--rehearsal", type=Path, help="仅演练：独立模拟业务方核对产品后的答复 JSON")
     parser.add_argument("--format", choices=("read", "deck"), help="滚动查阅（默认）或正式汇报")
@@ -311,14 +312,28 @@ def main():
         if "journey" in doc["scope"]:
             from journey import check_flow_depth
             check_flow_depth(doc)
-        if args.html:
+        if args.preflight and not args.html:
+            require(not (args.summary or args.edition or args.notes), "摘要和版本信息需要 --html")
+            from report_html import image_index
+            from preflight import check_draft
+            check_draft(doc, image_index(doc["evidence"], args.image))
+            print("结构自检通过。仍需目视核对原件、正文与按钮反馈。")
+        elif args.html:
             require(args.html.suffix.lower() == ".html", "正式交付需要 .html 文件")
+            story = None
             if args.format == "deck":
                 from deck_html import build_deck
                 require(args.deck_template, "请用 --deck-template 指定已核验的公开版汇报模板")
                 story = (json.loads(args.story.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
                          if args.story else None)
                 require(not args.story or isinstance(story, dict), "汇报提纲需要一个对象")
+            if args.preflight or any("unit" in e for e in doc["evidence"].values()):
+                from preflight import check_draft
+                if story is not None:
+                    from deck_html import storyline
+                    storyline(story, doc["findings"], [])
+                check_draft(doc, {pair.partition("=")[0] for pair in args.image}, story)
+            if args.format == "deck":
                 page = build_deck(doc, args.image, args.summary, args.edition, args.notes,
                                   args.deck_template, args.focus, story)
                 if story:
