@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>$name · 自身产品预研究</title>
+<style>
+:root{--ink:#172139;--text:#3b4a63;--muted:#586a83;--line:#dbe1ef;--accent:#5144c2;--gap:clamp(20px,3vw,40px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);background:radial-gradient(ellipse 48% 350px at 78% 0,#e1e1ffb5,transparent),linear-gradient(#fafbff,#f1f4fa);
+  min-height:100vh;font:16px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main{width:min(1160px,90%);margin:auto;padding:var(--gap) 0}
+h1,h2,p,ol,ul{margin:0;padding:0}h1,h2,strong{color:var(--ink)}
+h1{font-size:clamp(32px,4vw,48px);line-height:1.18;letter-spacing:-.035em;margin:20px 0 10px}
+h2{font-size:18px;margin-bottom:6px}
+a{color:var(--accent);text-decoration:none}a:hover,a:focus-visible{text-decoration:underline;text-underline-offset:4px}
+header,footer,ul{display:flex;align-items:baseline;flex-wrap:wrap;gap:9px 20px;font-size:14px}
+header{justify-content:space-between;color:var(--accent);font-weight:650;border-bottom:1px solid var(--line);padding-bottom:14px}
+header span{color:var(--muted);font-weight:400}
+.intro{font-size:clamp(17px,1.5vw,20px);max-width:53em}
+.facts{display:grid;grid-template-columns:1fr 1.25fr;gap:var(--gap);margin:24px 0}
+.route{background:#ffffffed;border-radius:18px;padding:22px clamp(20px,2.3vw,32px);box-shadow:0 9px 26px #21396508}
+ol,ul{list-style:none}
+ol{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:20px;margin:18px 0;counter-reset:step}
+ol:where(:has(li:nth-child(7))){grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+ol li{counter-increment:step;position:relative}
+ol li:before{content:counter(step,decimal-leading-zero);display:block;width:32px;line-height:32px;text-align:center;
+  border-radius:50%;background:#eeecff;color:var(--accent);font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+ol li:not(:last-child):after{content:"";position:absolute;top:16px;left:42px;right:0;height:1px;background:#d8d5f9}
+ol strong,ol span{display:block}ol strong{margin:10px 0 3px}ol span{font-size:15px}
+.note{border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:14px}
+.decision{margin:26px 0 18px}.decision h2{font-size:clamp(20px,2.1vw,26px);line-height:1.45}
+.confirm{padding:3px 0 3px 16px;border-left:3px solid var(--accent);font-size:17px;font-weight:600;color:var(--ink)}
+.confirm b{color:var(--accent);margin-right:12px}
+footer{border-top:1px solid var(--line);padding-top:16px;margin-top:26px;color:var(--muted)}
+@media(max-width:900px){.route ol{grid-auto-flow:row;grid-template-columns:1fr;gap:0}ol li{padding:0 0 18px 46px}ol li:last-child{padding-bottom:0}
+  ol li:before{position:absolute;left:0}ol li:not(:last-child):after{left:16px;top:38px;bottom:6px;width:1px;height:auto}
+  ol strong{margin:0 0 3px}.facts{gap:18px}}
+@media(max-width:630px){.facts{grid-template-columns:1fr}.confirm b{display:block}.intro{font-size:16px}ul{gap:6px 16px}}
+@media print{body{background:white;font-size:11pt}main{width:100%;padding:0}.route{border:1px solid var(--line);box-shadow:none}
+  li,.confirm,.decision{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+  <header>自身产品预研究 <span>资料入口　$entry</span></header>
+  <h1>$name</h1>
+  <p class="intro">$positioning</p>
+  <div class="facts">
+    <section><h2>目标用户</h2><p>$audience</p></section>
+    <section><h2>已有能力</h2><p>$capabilities</p></section>
+  </div>
+  <section class="route">
+    <h2>用户如何完成任务</h2>
+    <ol>$journey</ol>
+    <p class="note">$limits</p>
+  </section>
+  <section class="decision"><h2>$decision</h2><p>$change</p></section>
+  <p class="confirm"><b>请确认</b>$question</p>
+  <footer>核对依据<ul>$sources</ul></footer>
+</main>
+</body>
+</html>

@@ -4,7 +4,7 @@ from html import escape
 from pathlib import Path
 from string import Template
 from urllib.parse import urlsplit
-from analysis_record import brief_lines, interpretations, design_details
+from analysis_record import brief_lines, interpretations, design_details, has_fields, validate_product
 from design_plan import render_demo
 from metric_html import readings, score_panel
 from ux_metrics import assess
@@ -74,13 +74,38 @@ def picture(key, item, image, embedded):
       </figure>"""
 
 
-def source_label(value):
+def source_label(value, label=None, *, full=False):
     url = urlsplit(value)
     if url.scheme in ("http", "https") and url.hostname and not url.username:
-        return f'<a href="{escape(value)}" rel="noreferrer" target="_blank">{escape(url.hostname)} ↗</a>'
+        title = label or (value if full else url.hostname)
+        return f'<a href="{escape(value)}" rel="noreferrer" target="_blank">{escape(title)} ↗</a>'
     if url.scheme == "file" or value.startswith(("/", "~")) or "\\" in value:
         value = value.replace("\\", "/").rsplit("/", 1)[-1]
-    return escape(value)
+    return escape(f"{label} · {value}" if label else value)
+
+
+def product_preview(data):
+    """Internal review before any comparators exist; never publish approval records."""
+    has_fields(data, "name question", "产品预研究")
+    if data.keys() != {"name", "identity", "question"}:
+        raise ValueError("产品预研究只包含 name、identity、question，不接受竞品名单或结论")
+    product = data["identity"]
+    validate_product(data["name"], product, draft=True)
+    items = []
+    for step in product["journey"]:
+        title, _, note = step.partition("：")
+        items.append(f"<li><strong>{escape(title)}</strong><span>{escape(note)}</span></li>")
+    refs = []
+    for source in product["sources"]:
+        label, _, link = source.rpartition(" | ")
+        refs.append(f"<li>{source_label(link, label)}</li>")
+    template = Path(__file__).resolve().parents[1] / "assets/product-review.html"
+    return Template(template.read_text(encoding="utf-8")).substitute(
+        name=escape(data["name"]), question=escape(data["question"]),
+        entry=source_label(product["entry"], full=True),
+        journey="".join(items), sources="".join(refs),
+        **{key: escape(product[key]) for key in
+           ("positioning", "audience", "capabilities", "change", "decision", "limits")})
 
 
 def observation(key, item, images, embedded, walking=False, score=""):

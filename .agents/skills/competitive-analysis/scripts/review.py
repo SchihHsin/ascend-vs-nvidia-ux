@@ -223,6 +223,7 @@ def render(doc):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("record")
+    parser.add_argument("--product", action="store_true", help="选例前只生成我方产品预研究页，需指定 --html")
     parser.add_argument("--brief", action="store_true", help="取证前仅检查 scope 和预研究对标依据")
     parser.add_argument("--approved-scope", type=Path, help="核对已确认的预研究范围文件")
     parser.add_argument("--format", choices=("read", "deck"), help="滚动查阅（默认）或正式汇报")
@@ -240,6 +241,17 @@ def main():
     parser.add_argument("--edition", default="", help="日期、版本与复核状态")
     args = parser.parse_args()
     try:
+        if args.product:
+            require(args.html and args.html.suffix.lower() == ".html"
+                    and not any(v for k, v in vars(args).items() if k not in ("product", "record", "html")),
+                    "产品预研究只需 product.json --product --html 确认稿.html，不与正式分析混用")
+            from report_html import product_preview
+            raw = json.loads(Path(args.record).read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
+            page = product_preview(raw)
+            with args.html.open("x", encoding="utf-8") as output:
+                output.write(page)
+            print(f"产品预研究：{args.html}。请先交用户核对，再选择对标对象。")
+            return
         if args.brief:
             require(not any(v for k, v in vars(args).items() if k not in ("brief", "record")),
                     "预研究核对不可同时生成报告或修订")

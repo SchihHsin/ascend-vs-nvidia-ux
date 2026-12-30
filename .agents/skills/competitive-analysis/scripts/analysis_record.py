@@ -13,18 +13,35 @@ def has_fields(data, keys, label):
             f"{label} 需要非空文本：{keys}")
 
 
-def validate_identity(name, target):
+def validate_product(name, identity, *, draft=False):
+    """A supplied entry identifies the product, not approval of the research."""
+    statuses = ("用户指定", "用户确认", "待确认") if draft else ("用户指定", "用户确认")
+    require(isinstance(identity, dict) and identity.get("status") in statuses,
+            f"{name} 尚未核实我方产品。请让用户确认入口和改版对象，模拟确认无效。")
+    keys = "entry positioning audience capabilities change decision limits"
+    if not draft:
+        require(words(identity.get("confirmation")),
+                f"{name} 缺少用户对产品预研究的确认。先用 --product 展示产品页，核对后再选对标对象。")
+        keys += " basis confirmation"
+    has_fields(identity, keys, name + " 的产品预研究")
+    placeholders = ("未知", "待定", "待确认", "未确认", "待核实", "模拟确认", "无", "-")
+    for field in keys.split():
+        require(identity[field].strip() not in placeholders,
+                f"{name} 的 identity.{field} 尚未明确，请先核对产品预研究")
+    for field in ("journey", "sources"):
+        values = identity.get(field)
+        require(strings(values) and values and len(set(values)) == len(values)
+                and all(v == v.strip() and v not in placeholders for v in values),
+                f"{name} 的 identity.{field} 需要非空、无重复的文字列表")
+
+
+def validate_identity(name, target, decision):
     if target["type"] != "自身现状":
         require("identity" not in target, f"{name} 不是自身现状，不能绑定我方产品身份")
         return
     identity = target.get("identity")
-    require(isinstance(identity, dict) and identity.get("status") in ("用户指定", "用户确认"),
-            f"{name} 尚未核实我方产品。请让真实用户确认入口和改版对象，模拟确认无效。")
-    keys = "entry positioning capabilities change basis"
-    has_fields(identity, keys, name + " 的 identity")
-    for field in keys.split():
-        require(identity[field].strip() not in ("未知", "待定", "待确认", "未确认", "待核实", "无", "-"),
-                f"{name} 的 identity.{field} 尚未明确，暂停取证")
+    validate_product(name, identity)
+    require(identity["decision"] == decision, f"{name} 的业务问题与产品预研究不一致，请重新确认")
 
 
 def own_entries(scope):
@@ -46,7 +63,7 @@ def brief_lines(scope):
         t = targets[name]
         has_fields(t, "type match limit", name)
         require(t["type"] in TARGETS, f"{name} 请选择对标类型：{'、'.join(TARGETS)}")
-        validate_identity(name, t)
+        validate_identity(name, t, scope["decision"])
         lines.append(f'{name}（{t["type"]}）：{t["match"]}；边界：{t["limit"]}')
     return lines
 

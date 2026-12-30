@@ -26,9 +26,43 @@ class AnalysisRecordTest(unittest.TestCase):
     def own_product(self):
         identity = dict(entry=self.doc["evidence"]["E1"]["source"], positioning="报表工作台",
                         capabilities="提交导出、查看进度", change="导出后的提示区",
-                        basis="内部确认单甲-01", status="用户确认")
+                        audience="有导出权限的报表查看者", decision=self.scope["decision"],
+                        journey=["打开周报", "申请导出", "查看生成状态"],
+                        sources=["报表原型第 3 页", "导出需求第 2 条"],
+                        limits="未核实文件生成后的下载权限",
+                        basis="内部确认单甲-01", status="用户确认",
+                        confirmation="用户复核预研究的回执甲-02")
         self.scope["brief"]["targets"]["甲"].update(type="自身现状", identity=identity)
         return identity
+
+    def test_own_entry_alone_does_not_confirm_the_product_research(self):
+        identity = self.own_product()
+        target = self.scope["brief"]["targets"]["甲"]
+        legacy = ("entry", "positioning", "capabilities", "change", "status", "basis")
+        target["identity"] = {key: identity[key] for key in legacy}
+        with self.assertRaises(ValueError):
+            review.validate_scope(self.scope)
+        target["identity"] = identity
+        self.scope["decision"] = "是否允许批量导出？"
+        with self.assertRaises(ValueError):
+            review.validate(self.doc)
+
+    def test_product_research_needs_specific_text_and_distinct_list_items(self):
+        identity = self.own_product()
+        for key in ("audience", "decision", "limits", "confirmation", "journey", "sources"):
+            invalid = ["待确认", "未知", 42]
+            if key == "confirmation":
+                invalid.append("模拟确认")
+            if key in ("journey", "sources"):
+                item = identity[key][0]
+                invalid = [item, [], [item, "  "], [item, "待确认"], [item, 42], [item, item]]
+            for value in invalid:
+                scope = deepcopy(self.scope)
+                scope["brief"]["targets"]["甲"]["identity"][key] = value
+                if key == "decision":
+                    scope["decision"] = value
+                with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                    review.validate_scope(scope)
 
     def test_every_own_product_requires_confirmed_identity(self):
         identity = self.own_product()
@@ -79,7 +113,7 @@ class AnalysisRecordTest(unittest.TestCase):
         identity = self.own_product()
         review.validate(self.doc)
         html = build(self.doc, [], "", "")
-        for field in ("basis", "status"):
+        for field in ("basis", "status", "confirmation"):
             self.assertNotIn(identity[field], html)
         planned = deepcopy(self.scope)
         review.check_scope(planned, self.scope)
@@ -87,6 +121,62 @@ class AnalysisRecordTest(unittest.TestCase):
         review.validate(self.doc)
         with self.assertRaises(ValueError):
             review.check_scope(planned, self.scope)
+
+    def export_preview(self, data, html, *options):
+        record = html.with_suffix(".json")
+        record.write_text(json.dumps(data), encoding="utf-8")
+        return subprocess.run(
+            [sys.executable, "-B", str(SKILL / "scripts/review.py"), str(record),
+             *options, "--html", str(html)], capture_output=True, text=True, timeout=10)
+
+    def test_product_preview_precedes_competitor_selection_and_keeps_confirmations_private(self):
+        confirmed = self.own_product()
+        confirmed["positioning"] += ' <script>alert("预览")</script>'
+        confirmed["sources"].extend(['<img src="https://example.invalid/x.png">', "javascript:alert(1)"])
+        assigned = dict(confirmed, status="用户指定")
+        del assigned["confirmation"]
+        pending = dict(assigned, status="待确认")
+        del pending["basis"]
+        for identity in (pending, assigned, confirmed):
+            with self.subTest(status=identity["status"]), tempfile.TemporaryDirectory() as folder:
+                draft = dict(name="甲", identity=identity, question="你要改哪里？")
+                html = Path(folder) / "preview.html"
+                run = self.export_preview(draft, html, "--product")
+                self.assertEqual(run.returncode, 0, run.stderr)
+                source = html.read_text(encoding="utf-8")
+                page = Page(source)
+                body = "".join(page.texts)
+                for value in (draft["name"], draft["question"], identity["entry"], identity["change"],
+                              identity["positioning"], identity["audience"], identity["capabilities"],
+                              identity["decision"], identity["limits"],
+                              *identity["journey"], *identity["sources"]):
+                    self.assertIn(value, body)
+                self.assertFalse(page.external)
+                for value in (confirmed["basis"], confirmed["confirmation"], "<script>alert(",
+                              '<img src="https:', 'href="javascript:'):
+                    self.assertNotIn(value, source)
+                draft["question"] = "要换另一个入口吗？"
+                self.assertNotEqual(self.export_preview(draft, html, "--product").returncode, 0)
+                self.assertEqual(html.read_text(encoding="utf-8"), source)
+
+    def test_product_draft_and_analysis_record_are_not_interchangeable(self):
+        draft = dict(name="甲", identity=self.own_product(), question="你要改哪里？")
+        with tempfile.TemporaryDirectory() as folder:
+            html = Path(folder) / "preview.html"
+            cases = {
+                "草稿冒充正式记录": (draft, []),
+                "范围冒充草稿": ({"scope": self.scope}, ["--product"]),
+                "夹带对标对象": (dict(draft, scope=self.scope), ["--product"]),
+                "缺名称": (dict(draft, name=""), ["--product"]),
+                "缺问题": (dict(draft, question=""), ["--product"]),
+                "缺旅程": (dict(draft, identity=dict(draft["identity"], journey=[])), ["--product"]),
+            }
+            for case, (data, options) in cases.items():
+                with self.subTest(case=case):
+                    run = self.export_preview(data, html, *options)
+                    self.assertNotEqual(run.returncode, 0)
+                    self.assertNotIn("Traceback", run.stderr)
+                    self.assertFalse(html.exists())
 
     def test_own_product_html_needs_an_independent_matching_scope(self):
         identity = self.own_product()
