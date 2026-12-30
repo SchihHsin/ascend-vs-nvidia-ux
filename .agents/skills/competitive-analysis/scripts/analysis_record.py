@@ -1,4 +1,5 @@
 """Business alignment and traceability checks, shared by both delivery modes."""
+from contextvars import ContextVar
 from ux_metrics import require, words, strings
 from rubric import DIMENSIONS
 from design_plan import validate_plan
@@ -6,6 +7,7 @@ from design_plan import validate_plan
 LEVELS = ("战略层", "范围层", "结构层", "框架层", "表现层")
 TARGETS = ("直接竞品", "替代方案", "业务流程", "设计做法", "行业规范", "自身现状")
 DIRECT_EVIDENCE = {"实操", "视频", "截图", "文档", "抽帧"}
+REHEARSAL = ContextVar("rehearsal", default=None)
 
 
 def has_fields(data, keys, label):
@@ -16,14 +18,21 @@ def has_fields(data, keys, label):
 def validate_product(name, identity, *, draft=False):
     """A supplied entry identifies the product, not approval of the research."""
     statuses = ("用户指定", "用户确认", "待确认") if draft else ("用户指定", "用户确认")
+    receipts = REHEARSAL.get()
+    if receipts is not None and not draft:
+        require(name in receipts and receipts[name] == identity, f"{name} 与演练答复不一致")
+        statuses = ("演练确认",)
     require(isinstance(identity, dict) and identity.get("status") in statuses,
             f"{name} 尚未核实我方产品。请让用户确认入口和改版对象，模拟确认无效。")
-    keys = "entry positioning audience capabilities change decision limits"
+    keys = "entry positioning audience capabilities start outcome change outOfScope decision limits"
     if not draft:
         require(words(identity.get("confirmation")),
                 f"{name} 缺少用户对产品预研究的确认。先用 --product 展示产品页，核对后再选对标对象。")
         keys += " basis confirmation"
     has_fields(identity, keys, name + " 的产品预研究")
+    require(identity["start"].strip() != identity["entry"].strip()
+            and identity["change"].strip() != identity["outOfScope"].strip(),
+            f"{name} 请区分资料地址与实际起点、改动与不改的部分")
     placeholders = ("未知", "待定", "待确认", "未确认", "待核实", "模拟确认", "无", "-")
     for field in keys.split():
         require(identity[field].strip() not in placeholders,
@@ -58,6 +67,9 @@ def brief_lines(scope):
     targets = brief.get("targets")
     require(isinstance(targets, dict) and targets.keys() == set(scope["products"]),
             "预研究对标对象须与已选名单一致；排除项留在跟踪表")
+    if REHEARSAL.get() is not None:
+        require(set(REHEARSAL.get()) == {k for k, v in targets.items()
+                if isinstance(v, dict) and v.get("type") == "自身现状"}, "演练答复与自身产品名单不一致")
     lines = [f'业务背景：{brief["background"]}', f'初步线索：{brief["signal"]}（{brief["basis"]}）']
     for name in scope["products"]:
         t = targets[name]

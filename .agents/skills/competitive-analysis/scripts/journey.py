@@ -202,9 +202,11 @@ if __name__ == "__main__":
     parser.add_argument("--domain", choices=[k for k in DOMAINS if k != "general"], help="仅查旧版案例")
     parser.add_argument("--plan", type=Path, help="预检任务计划；与 --record 同用时核对原计划")
     parser.add_argument("--record", help="含 scope.journey 的 review JSON")
+    parser.add_argument("--rehearsal", help="演练记录对应的独立业务答复 JSON")
     args = parser.parse_args()
     try:
-        from review import read, unique_keys
+        from review import read_for_metrics, unique_keys
+        require(not args.rehearsal or args.record, "演练复核需要 --record")
         from rubric import DIMENSIONS, preview
         require(not args.domain or not (args.record or args.plan), "查案例和验证任务请分开")
         output = plan(args.domain) if args.domain else DIMENSIONS
@@ -212,7 +214,7 @@ if __name__ == "__main__":
             approved = json.loads(args.plan.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
             output = preview(approved)
         if args.record:
-            doc = read(args.record)
+            doc = read_for_metrics(args.record, args.rehearsal)
             if args.plan:
                 require(doc["scope"].get("rubric") == approved, "报告口径与原计划不一致")
             output = profile(doc)

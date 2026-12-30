@@ -26,6 +26,8 @@ class AnalysisRecordTest(unittest.TestCase):
     def own_product(self):
         identity = dict(entry=self.doc["evidence"]["E1"]["source"], positioning="报表工作台",
                         capabilities="提交导出、查看进度", change="导出后的提示区",
+                        start="在当月用量页选择报表", outcome="看到完成提示，未下载文件",
+                        outOfScope="下载服务不改",
                         audience="有导出权限的报表查看者", decision=self.scope["decision"],
                         journey=["打开周报", "申请导出", "查看生成状态"],
                         sources=["报表原型第 3 页", "导出需求第 2 条"],
@@ -34,6 +36,30 @@ class AnalysisRecordTest(unittest.TestCase):
                         confirmation="用户复核预研究的回执甲-02")
         self.scope["brief"]["targets"]["甲"].update(type="自身现状", identity=identity)
         return identity
+
+    def test_rehearsal_requires_independent_matching_receipt_and_marks_output(self):
+        identity = self.own_product()
+        identity.update(status="演练确认", confirmation="模拟业务方第二轮确认仅改用量页")
+        with self.assertRaises(ValueError):
+            review.validate(self.doc)
+        with tempfile.TemporaryDirectory() as folder:
+            plan, receipt, out = (Path(folder) / x for x in ("scope.json", "reply.json", "out.html"))
+            plan.write_text(json.dumps({"scope": self.scope}))
+            args = ("--approved-scope", str(plan), "--rehearsal", str(receipt))
+            receipt.write_text(json.dumps({"甲": dict(identity, change="另一处")}))
+            self.assertNotEqual(self.export_preview(self.doc, out, *args).returncode, 0)
+            receipt.write_text(json.dumps({"甲": identity}))
+            result = self.export_preview(self.doc, out, *args)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("模拟业务评审 · 非真人确认", out.read_text())
+
+    def test_entry_only_and_unbounded_product_drafts_stop_before_selection(self):
+        product = dict(self.own_product(), status="待确认")
+        for override in ({"start": product["entry"]}, {"outcome": "待定"},
+                         {"outOfScope": product["change"]}):
+            with self.assertRaises(ValueError):
+                from report_html import product_preview
+                product_preview(dict(name="甲", identity=dict(product, **override), question="请核对"))
 
     def test_own_entry_alone_does_not_confirm_the_product_research(self):
         identity = self.own_product()
@@ -147,6 +173,7 @@ class AnalysisRecordTest(unittest.TestCase):
                 page = Page(source)
                 body = "".join(page.texts)
                 for value in (draft["name"], draft["question"], identity["entry"], identity["change"],
+                              identity["start"], identity["outcome"], identity["outOfScope"],
                               identity["positioning"], identity["audience"], identity["capabilities"],
                               identity["decision"], identity["limits"],
                               *identity["journey"], *identity["sources"]):

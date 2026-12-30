@@ -105,7 +105,8 @@ def product_preview(data):
         entry=source_label(product["entry"], full=True),
         journey="".join(items), sources="".join(refs),
         **{key: escape(product[key]) for key in
-           ("positioning", "audience", "capabilities", "change", "decision", "limits")})
+           ("positioning", "audience", "capabilities", "start", "outcome", "change",
+            "outOfScope", "decision", "limits")})
 
 
 def observation(key, item, images, embedded, walking=False, score=""):

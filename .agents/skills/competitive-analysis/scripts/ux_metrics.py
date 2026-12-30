@@ -168,14 +168,16 @@ def main():
     select = parser.add_mutually_exclusive_group(required=True)
     select.add_argument("--domain", choices=DOMAINS, help="列出该领域的旅程或推荐项")
     select.add_argument("--record", help="复算 review JSON 中的所有 assessment")
+    parser.add_argument("--rehearsal", help="演练记录对应的独立业务答复 JSON")
     parser.add_argument("--step", type=int, help="从 1 开始；developer 仅查上手引导内的 5 步，完整主线用 journey.py")
     args = parser.parse_args()
     try:
+        require(not args.rehearsal or args.record, "演练复核需要 --record")
         groups, catalog = library()
         if args.record:
-            from review import read
+            from review import read_for_metrics
             require(args.step is None, "按步骤查询需指定 --domain")
-            doc = read(args.record)
+            doc = read_for_metrics(args.record, args.rehearsal)
             output = {k: assess(doc, v) for k, v in doc["findings"].items() if "assessment" in v}
             require(output, "记录中没有 assessment")
         else:

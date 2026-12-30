@@ -52,12 +52,14 @@ footer{border-top:1px solid var(--line);padding-top:16px;margin-top:26px;color:v
     <section><h2>已有能力</h2><p>$capabilities</p></section>
   </div>
   <section class="route">
-    <h2>用户如何完成任务</h2>
+    <h2>用户从哪里开始</h2><p>$start</p>
     <ol>$journey</ol>
+    <p><strong>任务结果与核实进度　</strong>$outcome</p>
     <p class="note">$limits</p>
   </section>
-  <section class="decision"><h2>$decision</h2><p>$change</p></section>
-  <p class="confirm"><b>请确认</b>$question</p>
+  <section class="decision"><h2>$decision</h2><p><strong>建议改动　</strong>$change</p>
+    <p><strong>暂不调整　</strong>$outOfScope</p></section>
+  <p class="confirm"><b>请核对用户、起点、终点和改动范围</b>$question</p>
   <footer>核对依据<ul>$sources</ul></footer>
 </main>
 </body>

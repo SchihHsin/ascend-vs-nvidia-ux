@@ -3,7 +3,7 @@ import argparse
 import json
 import re
 from pathlib import Path
-from analysis_record import (DIRECT_EVIDENCE, brief_lines, own_entries, validate_analysis,
+from analysis_record import (DIRECT_EVIDENCE, REHEARSAL, brief_lines, own_entries, validate_analysis,
                              interpretations, design_details)
 from design_plan import plan_lines
 
@@ -19,6 +19,26 @@ def unique_keys(pairs):
         require(key not in item, f"重复字段：{key}")
         item[key] = value
     return item
+
+
+def load_receipts(path, *other):
+    path = Path(path)
+    receipts = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
+    require(isinstance(receipts, dict) and receipts and all(
+        not path.samefile(p) for p in other if p), "演练需要独立业务答复文件")
+    return receipts
+
+
+def read_for_metrics(record, rehearsal):
+    if not rehearsal:
+        return read(record)
+    token = REHEARSAL.set(load_receipts(rehearsal, record))
+    try:
+        doc = read(record)
+        require(own_entries(doc["scope"]), "演练须核对自身现状")
+        return doc
+    finally:
+        REHEARSAL.reset(token)
 
 
 def text(value):
@@ -226,6 +246,7 @@ def main():
     parser.add_argument("--product", action="store_true", help="选例前只生成我方产品预研究页，需指定 --html")
     parser.add_argument("--brief", action="store_true", help="取证前仅检查 scope 和预研究对标依据")
     parser.add_argument("--approved-scope", type=Path, help="核对已确认的预研究范围文件")
+    parser.add_argument("--rehearsal", type=Path, help="仅演练：独立模拟业务方核对产品后的答复 JSON")
     parser.add_argument("--format", choices=("read", "deck"), help="滚动查阅（默认）或正式汇报")
     parser.add_argument("--deck-template", type=Path, help="指定公开版 report-ppt-skill 的原始模板")
     parser.add_argument("--focus", action="append", default=[], metavar="ID", help="汇报重点判断，可重复")
@@ -240,7 +261,11 @@ def main():
     parser.add_argument("--notes", default="", help="页尾的证据局限与共同验证条件")
     parser.add_argument("--edition", default="", help="日期、版本与复核状态")
     args = parser.parse_args()
+    token = None
     try:
+        if args.rehearsal:
+            token = REHEARSAL.set(load_receipts(args.rehearsal, args.record, args.approved_scope))
+            print("模拟业务评审 · 非真人确认")
         if args.product:
             require(args.html and args.html.suffix.lower() == ".html"
                     and not any(v for k, v in vars(args).items() if k not in ("product", "record", "html")),
@@ -253,7 +278,7 @@ def main():
             print(f"产品预研究：{args.html}。请先交用户核对，再选择对标对象。")
             return
         if args.brief:
-            require(not any(v for k, v in vars(args).items() if k not in ("brief", "record")),
+            require(not any(v for k, v in vars(args).items() if k not in ("brief", "record", "rehearsal")),
                     "预研究核对不可同时生成报告或修订")
             scope = read_scope(args.record)
             print("预研究 · 仅核对结构，不代表已获确认")
@@ -269,6 +294,10 @@ def main():
         require(not args.story or not (args.summary or args.focus),
                 "--story 已指定主张和选例，不能同时使用 --focus 或 --summary")
         doc = read(args.record)
+        if args.rehearsal:
+            require(own_entries(doc["scope"]), "演练须核对自身现状")
+            if args.html:
+                args.edition = "模拟业务评审 · 非真人确认　" + args.edition
         if args.html and own_entries(doc["scope"]):
             require(args.approved_scope and not args.approved_scope.samefile(args.record),
                     "包含自身现状，需用 --approved-scope 指定独立保存的已确认范围文件")
@@ -314,6 +343,9 @@ def main():
             print("\n".join(render(doc)))
     except (ValueError, OSError) as e:
         parser.error(str(e))
+    finally:
+        if token is not None:
+            REHEARSAL.reset(token)
 
 
 if __name__ == "__main__":
