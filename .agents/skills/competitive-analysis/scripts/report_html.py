@@ -274,10 +274,10 @@ def build(doc, images, summary, edition, notes=""):
                     f'<p class="alt">备选：{text["fallback"]}</p>')
         checks = f'<h3>如何验证</h3><p>{text["verify"]}</p>{"".join(extra[3:])}'
         if plan:
-            notes = (f'<div class="decision"><div><h3>改在哪里</h3>{extra[0]}{extra[1]}</div>'
+            details = (f'<div class="decision"><div><h3>改在哪里</h3>{extra[0]}{extra[1]}</div>'
                      f'<div><h3>适用边界</h3>{guidance}{extra[2]}</div>'
                      f'<div>{checks}<p class="alt">同时检查：{escape(plan["guardrail"])}</p></div></div>')
-            ideas.append(proposed_plan(key, plan, notes, evidence, index))
+            ideas.append(proposed_plan(key, plan, details, evidence, index))
             link = "试用方案" if "demo" in plan else "预演步骤"
             decision = (f'<div class="takeaway"><p><b>对用户的影响</b>　{text["impact"]}</p>'
                         f'<p><b>设计建议</b>　{text["advice"]} '

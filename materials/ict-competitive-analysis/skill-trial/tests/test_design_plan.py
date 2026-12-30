@@ -67,6 +67,12 @@ class DesignPlanTest(unittest.TestCase):
         self.assertFalse(page.images)
         self.assertEqual(len(self.plan["steps"]) + 3, len(list(plan_lines(self.row))))
 
+    def test_proposal_markup_never_replaces_the_footer(self):
+        for notes in ("", "公开资料 < 未实测"):
+            html = build(self.doc, [], "", "", notes)
+            self.assertIn('class="notes">' + notes.replace("<", "&lt;") + '</p>', html)
+            self.assertNotIn('&lt;div class=&quot;decision', html)
+
     def test_no_flow_when_legacy_design_has_no_plan(self):
         del self.design["plan"]
         review.validate(self.doc)
