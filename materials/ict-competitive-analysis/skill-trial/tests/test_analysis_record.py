@@ -196,6 +196,8 @@ class AnalysisRecordTest(unittest.TestCase):
                 "夹带对标对象": (dict(draft, scope=self.scope), ["--product"]),
                 "缺名称": (dict(draft, name=""), ["--product"]),
                 "缺问题": (dict(draft, question=""), ["--product"]),
+                "入口夹带说明": (dict(draft, identity=dict(draft["identity"],
+                     entry="https://example.org/start，Git 提交 abc 的首页")), ["--product"]),
                 "缺旅程": (dict(draft, identity=dict(draft["identity"], journey=[])), ["--product"]),
             }
             for case, (data, options) in cases.items():

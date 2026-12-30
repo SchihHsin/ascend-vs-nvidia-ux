@@ -27,6 +27,17 @@ class PreflightTest(unittest.TestCase):
             e.update(unit="查余票", caption="午间场次余票")
         review.validate(self.doc)
 
+    def test_reject_note_embedded_in_source_url(self):
+        item = self.doc["evidence"]["Aimg"]
+        for src in ("https://example.org/repo，Git 提交 abc", "https://example.org/#段落（图） 版本",
+                    "https://example.org/页，见首段", "https://[invalid"):
+            item["source"] = src
+            with self.assertRaisesRegex(ValueError, "Aimg 的 source"):
+                check_draft(self.doc, self.images)
+        for src in ("https://example.org/入门%20指南?ids=a,b#第1节", "获授权的演示 第 3 页"):
+            item["source"] = src
+            check_draft(self.doc, self.images)
+
     def test_mismatched_unit_stops_observation_and_metric(self):
         check_draft(self.doc, self.images)
         self.doc["evidence"]["Bimg"]["unit"] = "下单成功"

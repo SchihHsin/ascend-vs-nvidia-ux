@@ -1,7 +1,23 @@
 """Structural checks on new drafts, not a substitute for seeing the rendered evidence."""
+from urllib.parse import urlsplit
+
 from analysis_record import DIRECT_EVIDENCE
 from design_plan import check_demos
 from ux_metrics import assess, require, words
+
+
+def check_source(ref, source):
+    """A citation may be plain text or a URL, never a URL with a note appended."""
+    if not source.lstrip().lower().startswith(("http:", "https:")):
+        return
+    try:
+        url = urlsplit(source)
+        valid = (url.hostname and url.username is None and
+                 not any(c.isspace() for c in source) and
+                 not any(c in source for c in "，。；【】《》<>"))
+    except ValueError:
+        valid = False
+    require(valid, f"{ref} 仅填完整网址；版本和定位说明请分开记录，网址中的特殊字符应编码")
 
 
 def aligned(key, refs, evidence):
@@ -35,6 +51,7 @@ def check_draft(doc, bound, story=None):
     check_demos(doc)
     evidence = doc["evidence"]
     for ref, item in evidence.items():
+        check_source(f"{ref} 的 source", item["source"])
         if "unit" in item:
             require(words(item["unit"]), f"{ref} 的 unit 必须为非空文字")
     visual = {m["id"]: m.get("visual", {}) for m in story["main"]} if story else {}

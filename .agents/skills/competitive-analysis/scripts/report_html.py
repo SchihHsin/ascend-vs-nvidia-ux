@@ -86,11 +86,14 @@ def source_label(value, label=None, *, full=False):
 
 def product_preview(data):
     """Internal review before any comparators exist; never publish approval records."""
+    from preflight import check_source
+
     has_fields(data, "name question", "产品预研究")
     if data.keys() != {"name", "identity", "question"}:
         raise ValueError("产品预研究只包含 name、identity、question，不接受竞品名单或结论")
     product = data["identity"]
     validate_product(data["name"], product, draft=True)
+    check_source("identity.entry", product["entry"])
     items = []
     for step in product["journey"]:
         title, _, note = step.partition("：")
@@ -98,6 +101,7 @@ def product_preview(data):
     refs = []
     for source in product["sources"]:
         label, _, link = source.rpartition(" | ")
+        check_source("identity.sources 的网址", link)
         refs.append(f"<li>{source_label(link, label)}</li>")
     template = Path(__file__).resolve().parents[1] / "assets/product-review.html"
     return Template(template.read_text(encoding="utf-8")).substitute(
