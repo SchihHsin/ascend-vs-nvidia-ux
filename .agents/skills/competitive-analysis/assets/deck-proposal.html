@@ -1,0 +1,132 @@
+<style>
+.ca-proposal{--glow-white-int:.22;--glow-color-int:.52;--glow-spread:48;overflow-wrap:anywhere}
+.ca-proposal .chrome{
+  top:4vh;gap:2vw;letter-spacing:.05em;font-family:inherit;
+  font-size:var(--fs-sm);line-height:1.4;text-transform:none;color:#ffffffb8
+}
+.ca-proposal .chrome span:last-child{flex:none}
+.ca-proposal .inner.stack{padding-top:3vh;grid-template-rows:auto minmax(0,1fr) auto}
+.ca-proposal .inner.stack *{min-width:0;min-height:0}
+.ca-proposal .stack-head .h-title{text-wrap:balance;word-break:keep-all}
+.ca-proposal .inner.stack .stack-head .body{
+  align-self:center;text-wrap:balance;color:#ffffffc9;font-weight:400;max-width:none
+}
+.ca-proposal .inner.stack .shot{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  width:100%;aspect-ratio:auto;padding:1vh;border-radius:22px;
+  background:linear-gradient(130deg,#ffffff1a,#ffffff07),#11121dcc
+}
+.ca-proposal .ca-foot{padding:0;color:#fffc}
+.ca-proposal .proposal-demo{
+  height:100%;display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);
+  font-size:var(--fs-body);line-height:1.5
+}
+.ca-proposal :is(.demo-preview,.demo-cases){overflow:auto;scrollbar-width:thin}
+.ca-proposal .demo-preview{
+  color:var(--ink);border-radius:16px;padding:3vh 2vw;display:flex;flex-direction:column;
+  gap:2vh;background:radial-gradient(120% 84% at 100% 105%,var(--accent-soft),transparent),var(--card)
+}
+.ca-proposal .demo-preview>*{flex:none}
+.ca-proposal .demo-toolbar,.ca-proposal .demo-current dl>div{
+  display:flex;align-items:center;justify-content:space-between;gap:1em
+}
+.ca-proposal .demo-toolbar,.ca-proposal .demo-progress{
+  display:flex;align-items:center;gap:.7em;font-size:var(--fs-sm);color:var(--ink-2);font-weight:500
+}
+.ca-proposal .demo-preview h4{font-size:var(--fs-h1);line-height:1.3}
+.ca-proposal .demo-current dl>div{border-bottom:1px solid var(--paper);padding:1.1vh 0}
+.ca-proposal .demo-preview:not(:has(.demo-media)) .demo-current dl>div{padding-block:1.6vh}
+.ca-proposal .demo-current dt{color:var(--ink-2)}
+.ca-proposal .demo-current dd{text-align:right;font-weight:600}
+.ca-proposal .demo-current .changed dd{color:var(--c-indigo)}
+.ca-proposal .demo-status{
+  margin-top:auto;padding:1.9vh 1.2vw;border-radius:12px;border:1px solid var(--line);background:#fffa
+}
+.ca-proposal .demo-status.is-previewed{border-color:transparent;background:var(--g-ink);color:white}
+.ca-proposal .is-previewed .demo-progress{color:#fffc}
+.ca-proposal .demo-response{display:block;font-size:var(--fs-h2);font-weight:600;margin-top:.35em}
+.ca-proposal .demo-cases{
+  padding:0 1.2vw 0 2vw;display:grid;grid-auto-rows:minmax(min-content,1fr);list-style:none;counter-reset:demo
+}
+.ca-proposal .demo-cases li{
+  counter-increment:demo;display:grid;align-content:center;gap:.4vh 1vw;
+  grid-template-columns:minmax(0,27fr) minmax(0,26fr) minmax(0,47fr);
+  grid-template-areas:"state button result" "action button result";padding-block:1.5vh
+}
+.ca-proposal .demo-cases li+li{border-top:1px solid #fff2}
+.ca-proposal .demo-cases li>div:first-child{display:contents}
+.ca-proposal .demo-cases dl{display:none}
+.ca-proposal .demo-state{grid-area:state;font-size:var(--fs-h3)}
+.ca-proposal .demo-state::before{
+  content:counter(demo,decimal-leading-zero);display:block;font-size:var(--fs-sm);font-weight:500;
+  color:var(--c-neutral);font-variant-numeric:tabular-nums;margin-bottom:.25em
+}
+.ca-proposal .demo-instruction{grid-area:action;color:#fff9}
+.ca-proposal .demo-expected{grid-area:result;align-self:center;color:#fffc}
+.ca-proposal .demo-result{display:block;color:white;margin-bottom:.35em}
+.ca-proposal :is(.demo-action,.demo-reset){
+  border-radius:9px;cursor:pointer;font:inherit;font-weight:600;max-width:100%;overflow-wrap:anywhere
+}
+.ca-proposal .demo-action{
+  grid-area:button;align-self:center;width:100%;padding:.7em .5em;
+  border:1px solid #fff4;background:#ffffff0d;color:white
+}
+.ca-proposal .demo-action:hover{background:#fff2}
+.ca-proposal .demo-action[aria-pressed=true]{background:var(--g-accent);border-color:transparent}
+.ca-proposal .demo-reset{border:1px solid var(--line);background:none;color:inherit;padding:.3em .9em}
+.ca-proposal .demo-reset:hover{background:var(--paper)}
+.ca-proposal button:focus-visible{outline:3px solid var(--c-blue);outline-offset:2px}
+.ca-proposal .demo-media .ca-pic{margin:0;font-size:var(--fs-sm)}
+.ca-proposal .demo-media .ca-region{height:12vh}
+.ca-proposal .demo-media :is(img,canvas){position:static;max-height:100%;object-fit:contain}
+.ca-proposal .demo-preview:has(.demo-media){gap:1vh;padding-block:2vh}
+@media(min-width:901px){
+  .ca-proposal .demo-cases:has(li:nth-child(5)) li{
+    grid-template-columns:minmax(0,25fr) minmax(0,22fr) minmax(0,53fr);
+    padding-block:.3vh;line-height:1.34
+  }
+  .ca-proposal .demo-cases:has(li:nth-child(5)) .demo-state::before{display:inline;margin-right:.6em}
+  .ca-proposal .demo-cases:has(li:nth-child(5)) .demo-result{margin-bottom:.1em}
+}
+@media(max-width:900px){
+  .ca-proposal .inner.stack .stack-head{grid-template-columns:1fr;gap:1vh}
+  .ca-proposal .demo-cases li{grid-template-columns:1fr 1fr;grid-template-areas:"state button" "action button" "result result"}
+}
+</style>
+<script>
+(()=>{
+  for(const demo of document.querySelectorAll('.ca-proposal .proposal-demo')){
+    const cases=[...demo.querySelectorAll('.demo-cases li')];
+    const current=demo.querySelector('.demo-current');
+    const progress=demo.querySelector('.demo-progress');
+    const response=demo.querySelector('.demo-response');
+    const intro=progress.textContent, prompt=response.textContent;
+    const fields=node=>[...node.querySelectorAll('dl>div')].map(row=>[row.firstElementChild.textContent,row]);
+    const defaults=fields(current);
+
+    function show(selected){
+      if(document.body.classList.contains('overview'))return;
+      // Each button simulates a separate state, not a transaction on the previous one.
+      const changes=new Map(selected ? fields(selected) : []);
+      const list=document.createElement('dl');
+      for(const [key,row] of new Map([...defaults,...changes])){
+        const copy=row.cloneNode(true);
+        copy.classList.toggle('changed',changes.has(key));
+        list.append(copy);
+      }
+      current.replaceChildren(list);
+      for(const item of cases){
+        item.querySelector('.demo-action').setAttribute('aria-pressed',String(item===selected));
+      }
+      progress.textContent=selected ? selected.querySelector('.demo-state').textContent+
+        ' · '+selected.querySelector('.demo-action').textContent : intro;
+      response.textContent=selected ?
+        selected.querySelector('.demo-result,.demo-expected>span').textContent : prompt;
+      response.parentElement.classList.toggle('is-previewed',!!selected);
+    }
+    for(const item of cases)item.querySelector('.demo-action').addEventListener('click',()=>show(item));
+    demo.querySelector('.demo-reset').addEventListener('click',()=>show(null));
+    show(null);
+  }
+})();
+</script>

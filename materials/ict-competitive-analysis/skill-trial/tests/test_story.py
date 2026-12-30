@@ -177,6 +177,67 @@ class StoryTest(unittest.TestCase):
             self.assertNotIn('class="plan-flow"', html)
             self.assertNotIn(self.rows["F2"]["claim"], html)
 
+    def test_text_keeps_pictures_for_lookup_without_forcing_plans_or_charts(self):
+        for message in self.story["main"]:
+            message.update(visual={"type": "text"}, proposal="summary")
+        photo = SKILL.parents[2] / "materials/ascend-vs-nvidia/screenshots/08-ascend-dev-nav.png"
+        html = self.render([f"E1={photo}"])
+        main, appendix = html.split('data-part="备查依据"', 1)
+        self.assertNotIn('class="ca-pic"', main)
+        self.assertNotIn('class="ca-kei"', main)
+        self.assertNotIn('class="proposal-demo"', main)
+        self.assertIn('class="ca-pic"', appendix)
+        self.assertIn(self.rows["F1"]["design"]["plan"]["strategy"], appendix)
+
+    def test_selected_click_result_beats_order_and_preserves_all_sources(self):
+        row = self.rows["F1"]
+        self.doc["evidence"]["result"] = dict(self.doc["evidence"]["E1"], observed="文件生成中")
+        row["refs"].append("result")
+        review.validate(self.doc)
+        photo = SKILL.parents[2] / "materials/ascend-vs-nvidia/screenshots/08-ascend-dev-nav.png"
+        images = [f"E1={photo}", f"result={photo}"]
+        with self.assertRaisesRegex(ValueError, "visual"):
+            self.render(images)
+        panel = dict(ref="result", caption="等待 <b>文件</b>", crop=[1, 2, 20, 12],
+                     steps=[dict(ref="E1", label="提交"), dict(ref="result", label="等待")])
+        self.story["main"][1]["visual"] = dict(type="path", panels=[panel])
+        before = deepcopy(self.doc)
+        html = self.render(images)
+        main, appendix = html.split('data-part="备查依据"', 1)
+        self.assertIn('data-ref="result"', main)
+        self.assertNotIn('data-ref="E1"', main)
+        self.assertIn('data-step-ref="E1"', main)
+        self.assertIn('data-boxes="1,2,20,12"', main)
+        self.assertIn('等待 &lt;b&gt;文件&lt;/b&gt;', main)
+        self.assertIn('data-ref="E1"', appendix)
+        self.assertEqual(html.count("data:image/png;base64,"), 1)
+        self.assertEqual(html.count('data-part="备查依据"'), 1)
+        self.assertEqual(before, self.doc)
+        panel["steps"][0]["ref"] = "E2"
+        with self.assertRaisesRegex(ValueError, "不属于"):
+            self.render(images)
+
+    def test_visual_choice_never_extends_the_allowed_evidence(self):
+        msg = self.story["main"][1]
+        panel = dict(ref="E1", caption="文件状态")
+        for visual in [dict(type="focus", panels=[panel]),
+                       dict(type="focus", panels=[dict(panel, ref="E3")]),
+                       dict(type="compare", panels=[panel, panel]),
+                       dict(type="path", panels=[panel]),
+                       dict(type="focus", panels=[dict(panel, crop=[0, 0, -2, 1])]),
+                       dict(type="text", panels=[panel])]:
+            msg["visual"] = visual
+            with self.subTest(visual=visual), self.assertRaises(ValueError):
+                self.render()
+        del msg["visual"]
+        self.story["cover"] = dict(panel, ref="E3")
+        with self.assertRaises(ValueError):
+            self.render()
+        del self.story["cover"]
+        msg["headline"] = self.story["main"][0]["headline"]
+        with self.assertRaisesRegex(ValueError, "标题重复"):
+            self.render()
+
 
 if __name__ == "__main__":
     unittest.main()

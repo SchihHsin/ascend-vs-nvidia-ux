@@ -12,6 +12,8 @@ import review
 import rubric
 import ux_metrics
 from report_html import build
+from deck_html import score_line, step_line
+from deck_scores import score_slides
 
 
 class TaskKeiTest(unittest.TestCase):
@@ -47,6 +49,28 @@ class TaskKeiTest(unittest.TestCase):
                         assessment=dict(version="0.3", step="F1", condition="公开资料", metrics=self.metrics))
         self.doc = dict(synthetic=True, scope=scope, evidence=evidence, findings={"F1": self.row})
 
+    def test_deck_keeps_scores_visible_without_turning_missing_data_into_zero(self):
+        review.validate(self.doc)
+        profile = journey.profile(self.doc)
+        selected = {"F1": {}}
+        summary = score_line(self.doc, selected, profile)
+        self.assertIn("1/1", summary)
+        self.assertIn("B 75.0", summary)
+        self.assertIn("A 100.0", step_line(self.doc, self.row))
+
+        def chart():
+            return "".join(score_slides(self.doc, selected, journey.profile(self.doc),
+                                        lambda part, title, content, foot: content, ""))
+
+        self.assertIn("整程总分", chart())
+        self.metrics["compatibility"]["B"] = dict(refs=["Bdoc"], unknown="版本 <未核实>")
+        review.validate(self.doc)
+        self.assertNotIn('class="ks-total"', chart())
+        self.assertIn("不计算整程总分", chart())
+        self.assertIn("版本 &lt;未核实&gt;", chart())
+        self.assertIn("本步不计分", step_line(self.doc, self.row))
+        self.assertIn("0/1", score_line(self.doc, selected, journey.profile(self.doc)))
+
     def test_dynamic_composite_weights_dimensions_not_checks_or_flow(self):
         review.validate(self.doc)
         result = journey.profile(self.doc)
@@ -80,6 +104,12 @@ class TaskKeiTest(unittest.TestCase):
         stages.extend(dict(stages[0], name=key, touchpoints=[key]) for key in ("F3", "F4"))
         route["cross"] = ["F5"]
         review.validate(self.doc)
+        partial = score_line(self.doc, ["F1"], journey.profile(self.doc))
+        self.assertIn("不计算整程总分", partial)
+        self.assertNotIn("A 100.0", partial)
+        charts = score_slides(self.doc, ["F1"], journey.profile(self.doc),
+                              lambda part, title, content, foot: content, "")
+        self.assertNotIn('class="ks-total"', "".join(charts))
         totals = journey.profile(self.doc)["totals"]
         self.assertAlmostEqual(totals["A"], (75+100+100)/3)
         self.assertAlmostEqual(totals["B"], (50+75+75)/3)

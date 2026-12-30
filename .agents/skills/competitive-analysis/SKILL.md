@@ -65,7 +65,7 @@ description: 竞品分析、业务对标与体验评估。先研究自身产品�
 按[交付规范](references/delivery.md)核对记录、授权原图及限制；有已确认的预研究范围时用 `--approved-scope scope.json` 检查是否偏离，再按[场景选择与命令](references/visualize.md)只调用需要的视觉 Skill：
 
 - 快速对齐、设计讨论、日常查阅 → [competitive-report-skill](../competitive-report-skill/SKILL.md)，纵向滚动 HTML。只说“出报告”时默认此项。体验旅程采用**任务与结论 → 带真图的旅程总览 → 按步骤逐页对照 → 建议 Demo → 复核记录**。首页也是一个步骤。总览保留原旅程结构，行为区用轻量路径线。可核算的任务总分、阶段分与逐步 KEI 常显；不用 Tab 或折叠隐藏主要内容。
-- 业务汇报、正式评审、网页 PPT → [report-ppt-skill 公开版](https://github.com/SchihHsin/report-ppt-skill)，全屏翻页 HTML。只用指定公开版，不加载同名个人改版。
+- 业务汇报、正式评审、网页 PPT → [report-ppt-skill 公开版](https://github.com/SchihHsin/report-ppt-skill)，全屏翻页 HTML。只用指定公开版，不加载同名个人改版。按[汇报取舍](references/visualize.md#汇报取舍)选最直接的表达。短句能说清就用短句，原图能说明就直接展示；只有图解能让人更容易看出差异、转折或数量关系时再画。先不点开任何控件看一遍，再验原件。不要按截图数量分页。
 - 需要两份时才分别生成；后续转版复用同一份记录与授权素材，不重做研究和人工评分。只说 HTML 不代表需要两种。具体场景不清且会影响交付时再问。
 
 交付前在离线浏览器核查主张、适用条件、原图和指标、窄屏或投屏下的交互与裁切。无法验证的部分如实说明。记录实际路径和验收反馈；生成不代表验收。需要验证提效时按[计时说明](references/delivery.md#可选试点记录)用 `scripts/time_summary.py` 统计接题至验收的实际记录，未实测留空，生成速度和 Token 不折算工时。

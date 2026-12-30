@@ -294,6 +294,8 @@ git init && git add -A && git commit -m "init: 昇腾 vs 英伟达 官网体验�
 
 ## 竞速圈 QCC 汇报（2026-12-29）
 
+- 用户要求的竞品分析 Skill 案例试跑（包括改版后重新出样）用独立新对话，不继承当前上下文，不用本会话或子 Agent 代替。Before / After 互相隔离，需求、模型和权限一致。主对话负责统筹、修改 Skill、代码检查与最终验收；试跑的模型配置先与用户商量。
+- 项目版竞品分析的评审稿沿用指定公开版 Report PPT。提纲按观点选短句、原图、对照或路径；图解没有额外解释价值就不加。多图不按文件顺序配对；核对不点开时的可读性。计分默认随判断展示，必要时集中对比；只讲取舍时可省略方案演示。其余证据放备查索引，查阅版和历史试跑原件不改。
 - 项目版 `.agents/skills/competitive-analysis`：涉及我方业务时，先用 `review.py product.json --product --html product-v1.html` 独立展示定位、用户、能力、当前旅程和业务问题，用户核对后再选对标对象。资料入口不等于改版对象，模拟业务方不代替确认。每个“自身现状”的 `identity` 分开记录入口依据与预研究确认，取证前用 `--brief` 核对，交付时核对直接证据及独立的 `--approved-scope`。CANN Learning Hub 的源仓与昇腾官网学习中心不可混用，原试跑评分不代表源仓体验。
 - 竞品分析 Skill 的五项修改见 `materials/ict-competitive-analysis/skill-change-plan.md`。项目版先读业务资料、供设计师初筛和业务方圈选，按任务优先核查获权的演示和文档，有条件才补实操。推荐维度、分层解释与 KEI 试评不能替代用户实测。关键建议可附 `design.plan` 展示拟议交互，勿混入观察或评分。
 - 正式材料为 `reports/ict-competitive-analysis-qcc-v2.html`，推演稿为 `reports/ict-competitive-analysis-qcc-simulation.html`。更新试验时同步核对两份汇报与 `reports/ict-competitive-analysis-qcc-verification.md`，不只发布独立报告。
