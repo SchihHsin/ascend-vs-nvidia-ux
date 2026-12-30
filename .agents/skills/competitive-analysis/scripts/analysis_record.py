@@ -5,11 +5,33 @@ from design_plan import validate_plan
 
 LEVELS = ("战略层", "范围层", "结构层", "框架层", "表现层")
 TARGETS = ("直接竞品", "替代方案", "业务流程", "设计做法", "行业规范", "自身现状")
+DIRECT_EVIDENCE = {"实操", "视频", "截图", "文档", "抽帧"}
 
 
 def has_fields(data, keys, label):
     require(isinstance(data, dict) and all(words(data.get(k)) for k in keys.split()),
             f"{label} 需要非空文本：{keys}")
+
+
+def validate_identity(name, target):
+    if target["type"] != "自身现状":
+        require("identity" not in target, f"{name} 不是自身现状，不能绑定我方产品身份")
+        return
+    identity = target.get("identity")
+    require(isinstance(identity, dict) and identity.get("status") in ("用户指定", "用户确认"),
+            f"{name} 尚未核实我方产品。请让真实用户确认入口和改版对象，模拟确认无效。")
+    keys = "entry positioning capabilities change basis"
+    has_fields(identity, keys, name + " 的 identity")
+    for field in keys.split():
+        require(identity[field].strip() not in ("未知", "待定", "待确认", "未确认", "待核实", "无", "-"),
+                f"{name} 的 identity.{field} 尚未明确，暂停取证")
+
+
+def own_entries(scope):
+    """Extract confirmed sources from a validated brief; legacy records may lack one."""
+    targets = scope.get("brief", {}).get("targets", {})
+    return {name: target["identity"]["entry"] for name, target in targets.items()
+            if target["type"] == "自身现状"}
 
 
 def brief_lines(scope):
@@ -24,6 +46,7 @@ def brief_lines(scope):
         t = targets[name]
         has_fields(t, "type match limit", name)
         require(t["type"] in TARGETS, f"{name} 请选择对标类型：{'、'.join(TARGETS)}")
+        validate_identity(name, t)
         lines.append(f'{name}（{t["type"]}）：{t["match"]}；边界：{t["limit"]}')
     return lines
 
@@ -44,7 +67,7 @@ def validate_analysis(key, row, evidence, scope):
             for ref in row["refs"]:
                 e = evidence[ref]
                 group = origins[e["product"]]
-                if e["kind"] in ("实操", "视频", "截图", "文档", "抽帧"):
+                if e["kind"] in DIRECT_EVIDENCE:
                     has_fields(e, "origin", ref)
                     group.add(e["origin"].strip())
             require(all(len(group) >= 2 for group in origins.values()),

@@ -3,7 +3,8 @@ import argparse
 import json
 import re
 from pathlib import Path
-from analysis_record import brief_lines, validate_analysis, interpretations, design_details
+from analysis_record import (DIRECT_EVIDENCE, brief_lines, own_entries, validate_analysis,
+                             interpretations, design_details)
 from design_plan import plan_lines
 
 
@@ -120,7 +121,7 @@ def validate(doc):
         if "annotation" in row:
             validate_annotation(key, row, doc.get("synthetic", False))
         require(row["product"] in products and row["task"] in tasks, f"{key} 超出范围")
-        require(row["kind"] in ("截图", "文档", "实操", "视频", "抽帧", "字幕", "宣传", "受阻", "未找到"),
+        require(row["kind"] in DIRECT_EVIDENCE or row["kind"] in ("字幕", "宣传", "受阻", "未找到"),
                 f"{key} 未区分证据类型")
         if row["kind"] in ("实操", "视频", "抽帧"):
             fields(row, "before action feedback after", key)
@@ -130,6 +131,7 @@ def validate(doc):
                     all(type(t) in (int, float) for t in times)
                     and 0 <= times[0] < times[1] < times[2] < float("inf"),
                     f"{key} 需要递增的起点、动作、终点（秒）")
+    pending = own_entries(scope)
     covered = set()
     for key, row in findings.items():
         fields(row, "task status claim impact advice condition fallback verify", key)
@@ -138,6 +140,10 @@ def validate(doc):
         refs = names(row, "refs")
         require(refs <= evidence.keys(), f"{key} 引用不存在：{sorted(refs - evidence.keys())}")
         require(all(evidence[r]["task"] == row["task"] for r in refs), f"{key} 混合不同任务")
+        for ref in refs:
+            item = evidence[ref]
+            if item["kind"] in DIRECT_EVIDENCE and pending.get(item["product"]) == item["source"]:
+                del pending[item["product"]]
         if "assessment" in row:
             from ux_metrics import assess
             assess(doc, row)
@@ -146,13 +152,14 @@ def validate(doc):
         validate_analysis(key, row, evidence, scope)
         if doc.get("synthetic"):
             require(row["status"] in ("假设", "证据不足"), "合成演示不能作为观察或实测")
-        direct = {"实操", "视频", "截图", "文档", "抽帧"}
+        direct = DIRECT_EVIDENCE
         if row["status"] == "操作实测":
             direct = {"实操"}
         if row["status"] in ("观察", "操作实测"):
             supported = {evidence[r]["product"] for r in refs if evidence[r]["kind"] in direct}
             require(products <= supported, f"{key} 缺对应产品的直接依据，需缩小判断或标明证据不足")
     require(tasks == covered, f"遗漏任务：{sorted(tasks - covered)}")
+    require(not pending, "未引用来自已确认入口的本产品直接证据，请核对改版对象：" + "、".join(pending))
     if "journey" in scope or any("walk" in row for row in findings.values()):
         from journey import profile
         profile(doc)
@@ -250,6 +257,9 @@ def main():
         require(not args.story or not (args.summary or args.focus),
                 "--story 已指定主张和选例，不能同时使用 --focus 或 --summary")
         doc = read(args.record)
+        if args.html and own_entries(doc["scope"]):
+            require(args.approved_scope and not args.approved_scope.samefile(args.record),
+                    "包含自身现状，需用 --approved-scope 指定独立保存的已确认范围文件")
         if args.approved_scope:
             check_scope(read_scope(args.approved_scope), doc["scope"])
         if args.previous:

@@ -8,7 +8,7 @@
 
 ## 两条路径，复用同一份材料
 
-`SKILL` 为本分析 Skill 的目录。下列命令择一运行，按[交付说明](delivery.md)追加授权的 `--image ID=路径`（可重复）及必要的 `--summary`、`--edition`、`--notes`。图片授权不随对外受众自动扩大。未授权时保留判断限制，不嵌入图像。
+`SKILL` 为本分析 Skill 的目录。下列命令择一运行。含自身现状时追加 `--approved-scope scope.json`，核对[我方产品与改版范围](delivery.md#我方产品确认)。按交付需要追加授权的 `--image ID=路径`（可重复）及必要的 `--summary`、`--edition`、`--notes`。图片授权不随对外受众自动扩大。未授权时保留判断限制，不嵌入图像。
 
 ```sh
 python3 -B "$SKILL/scripts/review.py" review.json --format read --html report-v1.html

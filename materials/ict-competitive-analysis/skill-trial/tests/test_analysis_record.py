@@ -23,6 +23,94 @@ class AnalysisRecordTest(unittest.TestCase):
         self.scope = self.doc["scope"]
         self.row = self.doc["findings"]["F1"]
 
+    def own_product(self):
+        identity = dict(entry=self.doc["evidence"]["E1"]["source"], positioning="报表工作台",
+                        capabilities="提交导出、查看进度", change="导出后的提示区",
+                        basis="内部确认单甲-01", status="用户确认")
+        self.scope["brief"]["targets"]["甲"].update(type="自身现状", identity=identity)
+        return identity
+
+    def test_every_own_product_requires_confirmed_identity(self):
+        identity = self.own_product()
+        review.validate_scope(self.scope)
+        target = self.scope["brief"]["targets"]["乙"]
+        target.update(type="自身现状", limit="仅以公开版本为参照")
+        with self.assertRaises(ValueError):
+            review.validate_scope(self.scope)
+        valid = dict(identity, entry="乙使用手册", status="用户指定")
+        target["identity"] = valid
+        review.validate(self.doc)
+        for key in valid:
+            for value in (None, "  "):
+                target["identity"] = dict(valid)
+                if value is None:
+                    del target["identity"][key]
+                else:
+                    target["identity"][key] = value
+                with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                    review.validate_scope(self.scope)
+        for status in ("模拟确认", "待确认"):
+            target["identity"] = dict(valid, status=status)
+            with self.subTest(status=status), self.assertRaises(ValueError):
+                review.validate_scope(self.scope)
+
+    def test_own_entry_requires_cited_direct_evidence_from_same_product(self):
+        identity = self.own_product()
+        evidence = self.doc["evidence"]
+        identity["entry"] = "https://example.invalid/reports"
+        evidence["E1"]["source"] = identity["entry"] + "/public"
+        evidence["E2"]["source"] = identity["entry"]  # 乙的引用不能证明甲。
+        evidence["E3"] = dict(evidence["E1"], source=identity["entry"])
+        with self.assertRaises(ValueError):
+            review.validate(self.doc)  # 甲的 E3 尚未引用。
+        self.row["refs"].append("E3")
+        for kind in ("宣传", "字幕", "受阻", "未找到"):
+            evidence["E3"]["kind"] = kind
+            with self.subTest(kind=kind), self.assertRaises(ValueError):
+                review.validate(self.doc)
+        evidence["E3"].update(before="查看报表", action="导出", feedback="已提交",
+                              after="等待生成", seconds=[0, 1, 2])
+        for kind in ("截图", "文档", "实操", "视频", "抽帧"):
+            evidence["E3"]["kind"] = kind
+            with self.subTest(kind=kind):
+                review.validate(self.doc)
+
+    def test_own_entry_is_fixed_and_confirmation_stays_internal(self):
+        identity = self.own_product()
+        review.validate(self.doc)
+        html = build(self.doc, [], "", "")
+        for field in ("basis", "status"):
+            self.assertNotIn(identity[field], html)
+        planned = deepcopy(self.scope)
+        review.check_scope(planned, self.scope)
+        identity["entry"] = self.doc["evidence"]["E1"]["source"] = "甲新版.png"
+        review.validate(self.doc)
+        with self.assertRaises(ValueError):
+            review.check_scope(planned, self.scope)
+
+    def test_own_product_html_needs_an_independent_matching_scope(self):
+        identity = self.own_product()
+        with tempfile.TemporaryDirectory() as folder:
+            record, plan, html = (Path(folder) / name for name in ("review.json", "scope.json", "out.html"))
+            record.write_text(json.dumps(self.doc), encoding="utf-8")
+
+            def export(*args):
+                return subprocess.run(
+                    [sys.executable, "-B", str(SKILL / "scripts/review.py"), str(record),
+                     "--html", str(html), *args], capture_output=True, text=True, timeout=10)
+
+            original = json.dumps({"scope": self.scope})
+            identity["change"] = "改下载中心"
+            plan.write_text(json.dumps({"scope": self.scope}), encoding="utf-8")
+            for args in ([], ["--approved-scope", str(record)], ["--approved-scope", str(plan)]):
+                with self.subTest(args=args):
+                    self.assertNotEqual(export(*args).returncode, 0)
+                    self.assertFalse(html.exists())
+            plan.write_text(original, encoding="utf-8")
+            run = export("--approved-scope", str(plan))
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertNotIn(identity["basis"], html.read_text(encoding="utf-8"))
+
     def test_brief_checks_only_scope_and_never_grants_approval(self):
         with tempfile.TemporaryDirectory() as folder:
             record = Path(folder) / "plan.json"
